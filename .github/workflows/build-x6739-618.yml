@@ -111,6 +111,12 @@ jobs:
             exit 1
           fi
 
+      - name: Upload mediatek source artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: mediatek
+          path: mediatek
+
       - name: Build unified MT6893 module tree
         uses: feicong/android-kernel-build-action@v2
         with:
