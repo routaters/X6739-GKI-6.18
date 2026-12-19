@@ -50,12 +50,37 @@ dvfsrc/infracfg files are genuine upstream/vendor sources.
 |--------|-------|--------|
 | `clk` | `clk-mt6893.c` (2781 lines, GPL-2.0 Owen Chen), `clk-mtk.c/.h`, `clk-mux.c/.h`, `clk-gate.c/.h`, `clk-pll.c`, `mt-plat/aee.h`, `mt6893-clk.h`, `mmdvfs_v3.h`, `mtk_ccu.h` | Addster09/mtk-kernel-modules-bsp-6.6 @ 1561b421959f35203d9df6de53e0fe85cc4739aa |
 | `dramc` | `dramc.c` (20125 bytes), `dramc.h` | xiaomi_mt6893 |
-| `emi` | `emi-cen.c` (35895 bytes), `emi.h` (3344 bytes) | xiaomi_mt6893 |
-| `scpsys` | `mtk-scpsys.c` (34056 bytes), `mtk-scpsys-mt6893.c` (17830 bytes), `include/drivers/soc/mediatek/mtk-scpsys.h` (5527 bytes) | xiaomi_mt6893 core; BSP `mtk-scpsys-mt6893.c` |
-| `dvfsrc` | `helio-dvfsrc-mt6893.c` (17017 bytes), `helio-dvfsrc-opp-mt6893.c` (7144 bytes) | xiaomi_mt6893 `drivers/devfreq/helio-dvfsrc-v3/` |
-| `infracfg` | `mtk-infracfg.c` (3754 bytes, GPL-2.0 Pengutronix helper library) | xiaomi_mt6893 |
+| `emi` | `emi.c` (was `emi-cen.c`, 35895 bytes), `emi.h` (3344 bytes) | xiaomi_mt6893 |
+| `scpsys` | `scpsys.c` (was `mtk-scpsys-mt6893.c`, 17830 bytes, arch_initcall), `mtk-scpsys.c` (34056 bytes), `include/drivers/soc/mediatek/mtk-scpsys.h` (5527 bytes) | xiaomi_mt6893 core; BSP `mtk-scpsys-mt6893.c` |
+| `dvfsrc` | `dvfsrc.c` (was `helio-dvfsrc-mt6893.c`, 17017 bytes), `helio-dvfsrc-opp-mt6893.c` (7144 bytes) | xiaomi_mt6893 `drivers/devfreq/helio-dvfsrc-v3/` |
+| `infracfg` | `infracfg.c` (was `mtk-infracfg.c`, 3754 bytes, GPL-2.0 Pengutronix helper library) | xiaomi_mt6893 |
 
 Each module has a real `Makefile` with `obj-m += <name>.o` and a `<obj>-y :=` source list.
+
+## GitHub Actions failure (run 50459889527, commit 7b05aed) — root cause and fixes
+
+Full log saved to `ci_error.md` (untracked, via `.git/info/exclude`).
+
+5 `build-module` jobs failed. Two distinct root causes:
+
+1. **dramc — circular object dependency.** Its Makefile had `obj-m += dramc.o` *and*
+   `dramc-y := dramc.o`, so make saw `dramc.o <- dramc.o` ("Circular dramc.o <- dramc.o
+   dependency dropped") and the linker got a missing `dramc.o`:
+   `ld.lld: error: cannot open ./dramc.o: No such file or directory`.
+   Fix: removed the redundant `dramc-y := dramc.o` line (source is `dramc.c`, built implicitly).
+
+2. **emi / scpsys / dvfsrc / infracfg — wrong source filename.** The droid-ddk action
+   (`feicong/android-kernel-build-action@v2`) requires `<module-name>.c` in the module
+   directory, e.g. `emi/emi.c`, `scpsys/scpsys.c`, `dvfsrc/dvfsrc.c`, `infracfg/infracfg.c`,
+   but the sources were named `emi-cen.c`, `mtk-scpsys-mt6893.c`,
+   `helio-dvfsrc-mt6893.c`, `mtk-infracfg.c`. The action aborted with
+   `Module source does not exist: <dir>/<dir>.c` before invoking make.
+   Fix: renamed each primary driver source to `<mod>.c` (preserving the real driver body
+   with its initcall/arch_initcall and 6.18 `void` remove) and set each Makefile's
+   `<mod>-y :=` list to the real source objects (e.g. `scpsys-y := scpsys.o mtk-scpsys.o`).
+
+No API-level or compile errors were present in the failing jobs — all five failed before
+the kernel make step (four) or on the Makefile dependency cycle (dramc).
 
 ## Validation
 

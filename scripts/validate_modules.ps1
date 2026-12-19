@@ -40,7 +40,17 @@ foreach ($d in $dirs) {
     } else {
         $failures.Add("[$mod] Makefile missing obj-m target")
     }
-    if ($mkText -match '-y\s*:=') {
+    # Single-source modules (obj-m name matches a .c file) don't need a -y list.
+    $hasYList = $mkText -match '-y\s*:=' -or $mkText -match '-objs\s*:='
+    $singleSourceOk = $false
+    if (-not $hasYList) {
+        $m = [regex]::Match($mkText, 'obj-m\s*\+=\s*([A-Za-z0-9_]+)\.o')
+        if ($m.Success) {
+            $expected = Join-Path $d.FullName ($m.Groups[1].Value + '.c')
+            if (Test-Path $expected) { $singleSourceOk = $true }
+        }
+    }
+    if ($hasYList -or $singleSourceOk) {
         $passes.Add("[$mod] Makefile lists source objects")
     } else {
         $failures.Add("[$mod] Makefile missing source list")
@@ -99,7 +109,7 @@ foreach ($d in $dirs) {
         } elseif ($cName -match 'opp|table|dvfsrc') {
             $passes.Add("[$mod/$cName] DT/opp data-table file (initcall not required)")
         } else {
-            $isHelper = ($cName -match 'clk-mtk|clk-mux|clk-gate|clk-pll|mmdvfs|mtk-scpsys\.c|mtk-infracfg')
+            $isHelper = ($cName -match 'clk-mtk|clk-mux|clk-gate|clk-pll|mmdvfs|mtk-scpsys\.c|mtk-infracfg|infracfg')
             if ($isHelper) {
                 $passes.Add("[$mod/$cName] helper/core file (initcall not required)")
             } else {
