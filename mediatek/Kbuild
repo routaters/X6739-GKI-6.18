@@ -1,3 +1,1 @@
-# SPDX-License-Identifier: GPL-2.0
-ccflags-y += -I$(src)/compat -I$(src)/include -Wno-missing-prototypes
-obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o
+obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o x6739_stubs.o

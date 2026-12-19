@@ -1,279 +1,304 @@
-﻿2026-12-19T10:16:06.8043172Z Current runner version: '2.338.2'
-2026-12-19T10:16:06.8061154Z ##[group]Runner Image Provisioner
-2026-12-19T10:16:06.8061842Z Hosted Compute Agent
-2026-12-19T10:16:06.8062298Z Version: 20261111.635
-2026-12-19T10:16:06.8062762Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
-2026-12-19T10:16:06.8063318Z Build Date: 2026-11-11T01:49:01Z
-2026-12-19T10:16:06.8064072Z Worker ID: {66693596-f8e7-4f75-b541-52cf90f2e6cc}
-2026-12-19T10:16:06.8064579Z Region: us-west-2
-2026-12-19T10:16:06.8064966Z Cloud: AWS
-2026-12-19T10:16:06.8065371Z ##[endgroup]
-2026-12-19T10:16:06.8066382Z ##[group]Operating System
-2026-12-19T10:16:06.8067056Z Ubuntu
-2026-12-19T10:16:06.8067447Z 24.04.5
-2026-12-19T10:16:06.8067794Z LTS
-2026-12-19T10:16:06.8068177Z ##[endgroup]
-2026-12-19T10:16:06.8068563Z ##[group]Runner Image
-2026-12-19T10:16:06.8069000Z Image: ubuntu-24.04
-2026-12-19T10:16:06.8069450Z Version: 20261129.29.1
-2026-12-19T10:16:06.8070373Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
-2026-12-19T10:16:06.8071453Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
-2026-12-19T10:16:06.8072147Z ##[endgroup]
-2026-12-19T10:16:06.8073003Z ##[group]GITHUB_TOKEN Permissions
-2026-12-19T10:16:06.8074717Z Contents: read
-2026-12-19T10:16:06.8075125Z Metadata: read
-2026-12-19T10:16:06.8075530Z Packages: read
-2026-12-19T10:16:06.8075957Z ##[endgroup]
-2026-12-19T10:16:06.8077680Z Secret source: Actions
-2026-12-19T10:16:06.8078513Z Cache mode: write
-2026-12-19T10:16:06.8079108Z Prepare workflow directory
-2026-12-19T10:16:06.8309839Z Prepare all required actions
-2026-12-19T10:16:06.8361541Z Getting action download info
-2026-12-19T10:16:07.2592230Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
-2026-12-19T10:16:08.4864409Z Complete job name: lint
-2026-12-19T10:16:08.5448653Z ##[group]Run actions/checkout@v7
-2026-12-19T10:16:08.5449239Z with:
-2026-12-19T10:16:08.5449717Z   repository: routaters/X6739-GKI-6.18
-2026-12-19T10:16:08.5452115Z   token: ***
-2026-12-19T10:16:08.5452455Z   ssh-strict: true
-2026-12-19T10:16:08.5452800Z   ssh-user: git
-2026-12-19T10:16:08.5453146Z   persist-credentials: true
-2026-12-19T10:16:08.5453537Z   clean: true
-2026-12-19T10:16:08.5453897Z   sparse-checkout-cone-mode: true
-2026-12-19T10:16:08.5454270Z   fetch-depth: 1
-2026-12-19T10:16:08.5454605Z   fetch-tags: false
-2026-12-19T10:16:08.5454943Z   show-progress: true
-2026-12-19T10:16:08.5455289Z   lfs: false
-2026-12-19T10:16:08.5455628Z   submodules: false
-2026-12-19T10:16:08.5455951Z   set-safe-directory: true
-2026-12-19T10:16:08.5456343Z   allow-unsafe-pr-checkout: false
-2026-12-19T10:16:08.5457029Z ##[endgroup]
-2026-12-19T10:16:10.8994920Z Syncing repository: routaters/X6739-GKI-6.18
-2026-12-19T10:16:10.8996278Z ##[group]Getting Git version info
-2026-12-19T10:16:10.8997130Z Working directory is '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
-2026-12-19T10:16:10.8997829Z [command]/usr/bin/git version
-2026-12-19T10:16:11.0970937Z git version 2.56.1
-2026-12-19T10:16:11.0985713Z ##[endgroup]
-2026-12-19T10:16:11.0995528Z Temporarily overriding HOME='/home/runner/work/_temp/c8ab91f7-ebe1-4360-b93f-773f2ddb2928' before making global git config changes
-2026-12-19T10:16:11.0996530Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-19T10:16:11.1000705Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
-2026-12-19T10:16:11.1425610Z Deleting the contents of '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
-2026-12-19T10:16:11.1428292Z ##[group]Determining repository object format
-2026-12-19T10:16:11.1429022Z Detected SHA-256 repository object format
-2026-12-19T10:16:11.1429666Z ##[endgroup]
-2026-12-19T10:16:11.1430137Z ##[group]Initializing the repository
-2026-12-19T10:16:11.1434075Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
-2026-12-19T10:16:11.1911022Z hint: Using 'master' as the name for the initial branch. This default branch name
-2026-12-19T10:16:11.1912106Z hint: will change to "main" in Git 3.0. To configure the initial branch name
-2026-12-19T10:16:11.1912575Z hint: to use in all of your new repositories, which will suppress this warning,
-2026-12-19T10:16:11.1913001Z hint: call:
-2026-12-19T10:16:11.1913275Z hint:
-2026-12-19T10:16:11.1913691Z hint: 	git config --global init.defaultBranch <name>
-2026-12-19T10:16:11.1914058Z hint:
-2026-12-19T10:16:11.1914382Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
-2026-12-19T10:16:11.1914905Z hint: 'development'. The just-created branch can be renamed via this command:
-2026-12-19T10:16:11.1915312Z hint:
-2026-12-19T10:16:11.1915592Z hint: 	git branch -m <name>
-2026-12-19T10:16:11.1915919Z hint:
-2026-12-19T10:16:11.1916355Z hint: Disable this message with "git config set advice.defaultBranchName false"
-2026-12-19T10:16:11.1925546Z Initialized empty Git repository in /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/
-2026-12-19T10:16:11.1934020Z [command]/usr/bin/git remote add origin https://github.com/routaters/X6739-GKI-6.18
-2026-12-19T10:16:11.1978824Z ##[endgroup]
-2026-12-19T10:16:11.1979514Z ##[group]Disabling automatic garbage collection
-2026-12-19T10:16:11.1981412Z [command]/usr/bin/git config --local gc.auto 0
-2026-12-19T10:16:11.2004760Z ##[endgroup]
-2026-12-19T10:16:11.2005239Z ##[group]Setting up auth
-2026-12-19T10:16:11.2005621Z Removing SSH command configuration
-2026-12-19T10:16:11.2008617Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-19T10:16:11.2037693Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-19T10:16:11.4384608Z Removing HTTP extra header
-2026-12-19T10:16:11.4390442Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-19T10:16:11.4417516Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-19T10:16:11.4563974Z Removing includeIf entries pointing to credentials config files
-2026-12-19T10:16:11.4568109Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-19T10:16:11.4598380Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-19T10:16:11.4746589Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
-2026-12-19T10:16:11.4773450Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path /home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:11.4794303Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:11.4816986Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:11.4839372Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:11.4859474Z ##[endgroup]
-2026-12-19T10:16:11.4860009Z ##[group]Fetching the repository
-2026-12-19T10:16:11.4864627Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a:refs/remotes/origin/main
-2026-12-19T10:16:11.9243491Z From https://github.com/routaters/X6739-GKI-6.18
-2026-12-19T10:16:11.9244446Z  * [new ref]         49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a -> origin/main
-2026-12-19T10:16:11.9257982Z [command]/usr/bin/git branch --list --remote origin/main
-2026-12-19T10:16:11.9290998Z   origin/main
-2026-12-19T10:16:11.9296390Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
-2026-12-19T10:16:11.9316296Z 49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a
-2026-12-19T10:16:11.9318111Z ##[endgroup]
-2026-12-19T10:16:11.9318626Z ##[group]Determining the checkout info
-2026-12-19T10:16:11.9319213Z ##[endgroup]
-2026-12-19T10:16:11.9322121Z [command]/usr/bin/git sparse-checkout disable
-2026-12-19T10:16:11.9380195Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
-2026-12-19T10:16:11.9401437Z ##[group]Checking out the ref
-2026-12-19T10:16:11.9403497Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
-2026-12-19T10:16:11.9474230Z Switched to a new branch 'main'
-2026-12-19T10:16:11.9483967Z branch 'main' set up to track 'origin/main'.
-2026-12-19T10:16:11.9486461Z ##[endgroup]
-2026-12-19T10:16:11.9537881Z [command]/usr/bin/git log -1 --format=%H
-2026-12-19T10:16:11.9539861Z 49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a
-2026-12-19T10:16:11.9705883Z ##[group]Run set -e
-2026-12-19T10:16:11.9706250Z [36;1mset -e[0m
-2026-12-19T10:16:11.9706474Z [36;1mfail=0[0m
-2026-12-19T10:16:11.9707100Z [36;1mfor f in mediatek/wave2/*/Makefile mediatek/wave2/*/*.c mediatek/wave2/*/*.h; do[0m
-2026-12-19T10:16:11.9707496Z [36;1m  [ -f "$f" ] || continue[0m
-2026-12-19T10:16:11.9707834Z [36;1m  if grep -qU $'\r' "$f"; then echo "CRLF in $f"; fail=1; fi[0m
-2026-12-19T10:16:11.9708257Z [36;1m  if head -c 3 "$f" | od -An -tx1 | grep -q 'ef bb bf'; then echo "BOM in $f"; fail=1; fi[0m
-2026-12-19T10:16:11.9708772Z [36;1m  if grep -qiE 'synthetic|placeholder dummy|DUMMY_STUB' "$f"; then echo "synthetic marker in $f"; fail=1; fi[0m
-2026-12-19T10:16:11.9709247Z [36;1mdone[0m
-2026-12-19T10:16:11.9709509Z [36;1mif [ "$fail" -ne 0 ]; then exit 1; fi[0m
-2026-12-19T10:16:11.9709849Z [36;1mecho "LINT OK: no CRLF, no BOM, no synthetic markers"[0m
-2026-12-19T10:16:12.3013904Z shell: /usr/bin/bash -e {0}
-2026-12-19T10:16:12.3014589Z ##[endgroup]
-2026-12-19T10:16:12.3870571Z LINT OK: no CRLF, no BOM, no synthetic markers
-2026-12-19T10:16:12.3903772Z ##[group]Run if command -v pwsh >/dev/null 2>&1; then
-2026-12-19T10:16:12.3904147Z [36;1mif command -v pwsh >/dev/null 2>&1; then[0m
-2026-12-19T10:16:12.3904604Z [36;1m  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_modules.ps1[0m
-2026-12-19T10:16:12.3904977Z [36;1melse[0m
-2026-12-19T10:16:12.3905253Z [36;1m  echo "pwsh not present; skipping PowerShell validator"[0m
-2026-12-19T10:16:12.3905572Z [36;1mfi[0m
-2026-12-19T10:16:12.3935149Z shell: /usr/bin/bash -e {0}
-2026-12-19T10:16:12.3935440Z ##[endgroup]
-2026-12-19T10:16:17.5634885Z Validating real MT6893 modules under /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/mediatek/wave2
-2026-12-19T10:16:17.6426659Z 
-2026-12-19T10:16:17.6439233Z PASS (93):
-2026-12-19T10:16:17.6468440Z   OK [clk] Makefile declares obj-m target
-2026-12-19T10:16:17.6469085Z   OK [clk] Makefile lists source objects
-2026-12-19T10:16:17.6477949Z   OK [clk/clk-gate.c] LF-only line endings
-2026-12-19T10:16:17.6478773Z   OK [clk/clk-gate.c] no BOM
-2026-12-19T10:16:17.6479368Z   OK [clk/clk-gate.c] GPL license referenced
-2026-12-19T10:16:17.6479871Z   OK [clk/clk-gate.c] no synthetic markers
-2026-12-19T10:16:17.6480401Z   OK [clk/clk-gate.c] remove callback is void or absent
-2026-12-19T10:16:17.6480947Z   OK [clk/clk-gate.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6481570Z   OK [clk/clk-mt6893.c] LF-only line endings
-2026-12-19T10:16:17.6487785Z   OK [clk/clk-mt6893.c] no BOM
-2026-12-19T10:16:17.6488418Z   OK [clk/clk-mt6893.c] GPL license referenced
-2026-12-19T10:16:17.6505593Z   OK [clk/clk-mt6893.c] no synthetic markers
-2026-12-19T10:16:17.6506254Z   OK [clk/clk-mt6893.c] remove callback is void or absent
-2026-12-19T10:16:17.6507638Z   OK [clk/clk-mt6893.c] has driver registration/initcall
-2026-12-19T10:16:17.6508252Z   OK [clk/clk-mtk.c] LF-only line endings
-2026-12-19T10:16:17.6508708Z   OK [clk/clk-mtk.c] no BOM
-2026-12-19T10:16:17.6509502Z   OK [clk/clk-mtk.c] GPL license referenced
-2026-12-19T10:16:17.6510155Z   OK [clk/clk-mtk.c] no synthetic markers
-2026-12-19T10:16:17.6510611Z   OK [clk/clk-mtk.c] remove callback is void or absent
-2026-12-19T10:16:17.6511064Z   OK [clk/clk-mtk.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6511522Z   OK [clk/clk-mux.c] LF-only line endings
-2026-12-19T10:16:17.6511870Z   OK [clk/clk-mux.c] no BOM
-2026-12-19T10:16:17.6512180Z   OK [clk/clk-mux.c] GPL license referenced
-2026-12-19T10:16:17.6512543Z   OK [clk/clk-mux.c] no synthetic markers
-2026-12-19T10:16:17.6512918Z   OK [clk/clk-mux.c] remove callback is void or absent
-2026-12-19T10:16:17.6513355Z   OK [clk/clk-mux.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6513754Z   OK [clk/clk-pll.c] LF-only line endings
-2026-12-19T10:16:17.6514108Z   OK [clk/clk-pll.c] no BOM
-2026-12-19T10:16:17.6514461Z   OK [clk/clk-pll.c] GPL license referenced
-2026-12-19T10:16:17.6514825Z   OK [clk/clk-pll.c] no synthetic markers
-2026-12-19T10:16:17.6515273Z   OK [clk/clk-pll.c] remove callback is void or absent
-2026-12-19T10:16:17.6515747Z   OK [clk/clk-pll.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6516283Z   OK [clk] module contains real driver .c source
-2026-12-19T10:16:17.6516695Z   OK [dramc] Makefile declares obj-m target
-2026-12-19T10:16:17.6517293Z   OK [dramc] Makefile lists source objects
-2026-12-19T10:16:17.6517683Z   OK [dramc/dramc.c] LF-only line endings
-2026-12-19T10:16:17.6518013Z   OK [dramc/dramc.c] no BOM
-2026-12-19T10:16:17.6518331Z   OK [dramc/dramc.c] GPL license referenced
-2026-12-19T10:16:17.6518728Z   OK [dramc/dramc.c] no synthetic markers
-2026-12-19T10:16:17.6519237Z   OK [dramc/dramc.c] remove callback is void or absent
-2026-12-19T10:16:17.6519667Z   OK [dramc/dramc.c] has driver registration/initcall
-2026-12-19T10:16:17.6520090Z   OK [dramc] module contains real driver .c source
-2026-12-19T10:16:17.6520510Z   OK [dvfsrc] Makefile declares obj-m target
-2026-12-19T10:16:17.6520881Z   OK [dvfsrc] Makefile lists source objects
-2026-12-19T10:16:17.6521433Z   OK [dvfsrc/dvfsrc.c] LF-only line endings
-2026-12-19T10:16:17.6521731Z   OK [dvfsrc/dvfsrc.c] no BOM
-2026-12-19T10:16:17.6522004Z   OK [dvfsrc/dvfsrc.c] GPL license referenced
-2026-12-19T10:16:17.6522300Z   OK [dvfsrc/dvfsrc.c] no synthetic markers
-2026-12-19T10:16:17.6522640Z   OK [dvfsrc/dvfsrc.c] remove callback is void or absent
-2026-12-19T10:16:17.6523004Z   OK [dvfsrc/dvfsrc.c] DT/opp data-table file (initcall not required)
-2026-12-19T10:16:17.6523426Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] LF-only line endings
-2026-12-19T10:16:17.6523802Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] no BOM
-2026-12-19T10:16:17.6524243Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] GPL license referenced
-2026-12-19T10:16:17.6524663Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] no synthetic markers
-2026-12-19T10:16:17.6525055Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] remove callback is void or absent
-2026-12-19T10:16:17.6525512Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] DT/opp data-table file (initcall not required)
-2026-12-19T10:16:17.6526014Z   OK [dvfsrc] DT/opp data or GPL helper library module (no initcall)
-2026-12-19T10:16:17.6526375Z   OK [emi] Makefile declares obj-m target
-2026-12-19T10:16:17.6526696Z   OK [emi] Makefile lists source objects
-2026-12-19T10:16:17.6527192Z   OK [emi/emi.c] LF-only line endings
-2026-12-19T10:16:17.6527462Z   OK [emi/emi.c] no BOM
-2026-12-19T10:16:17.6527726Z   OK [emi/emi.c] GPL license referenced
-2026-12-19T10:16:17.6528021Z   OK [emi/emi.c] no synthetic markers
-2026-12-19T10:16:17.6528324Z   OK [emi/emi.c] remove callback is void or absent
-2026-12-19T10:16:17.6528692Z   OK [emi/emi.c] has driver registration/initcall
-2026-12-19T10:16:17.6529113Z   OK [emi] module contains real driver .c source
-2026-12-19T10:16:17.6529673Z   OK [infracfg] Makefile declares obj-m target
-2026-12-19T10:16:17.6530107Z   OK [infracfg] Makefile lists source objects
-2026-12-19T10:16:17.6530545Z   OK [infracfg/infracfg.c] LF-only line endings
-2026-12-19T10:16:17.6530968Z   OK [infracfg/infracfg.c] no BOM
-2026-12-19T10:16:17.6531345Z   OK [infracfg/infracfg.c] GPL license referenced
-2026-12-19T10:16:17.6531800Z   OK [infracfg/infracfg.c] no synthetic markers
-2026-12-19T10:16:17.6532250Z   OK [infracfg/infracfg.c] remove callback is void or absent
-2026-12-19T10:16:17.6532809Z   OK [infracfg/infracfg.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6533339Z   OK [infracfg] DT/opp data or GPL helper library module (no initcall)
-2026-12-19T10:16:17.6533797Z   OK [scpsys] Makefile declares obj-m target
-2026-12-19T10:16:17.6534251Z   OK [scpsys] Makefile lists source objects
-2026-12-19T10:16:17.6534640Z   OK [scpsys/mtk-scpsys.c] LF-only line endings
-2026-12-19T10:16:17.6535370Z   OK [scpsys/mtk-scpsys.c] no BOM
-2026-12-19T10:16:17.6535802Z   OK [scpsys/mtk-scpsys.c] GPL license referenced
-2026-12-19T10:16:17.6536221Z   OK [scpsys/mtk-scpsys.c] no synthetic markers
-2026-12-19T10:16:17.6537027Z   OK [scpsys/mtk-scpsys.c] remove callback is void or absent
-2026-12-19T10:16:17.6537565Z   OK [scpsys/mtk-scpsys.c] helper/core file (initcall not required)
-2026-12-19T10:16:17.6538043Z   OK [scpsys/scpsys-ext.c] LF-only line endings
-2026-12-19T10:16:17.6538455Z   OK [scpsys/scpsys-ext.c] no BOM
-2026-12-19T10:16:17.6538893Z   OK [scpsys/scpsys-ext.c] GPL license referenced
-2026-12-19T10:16:17.6539370Z   OK [scpsys/scpsys-ext.c] no synthetic markers
-2026-12-19T10:16:17.6539853Z   OK [scpsys/scpsys-ext.c] remove callback is void or absent
-2026-12-19T10:16:17.6540297Z   OK [scpsys/scpsys.c] LF-only line endings
-2026-12-19T10:16:17.6540728Z   OK [scpsys/scpsys.c] no BOM
-2026-12-19T10:16:17.6541119Z   OK [scpsys/scpsys.c] GPL license referenced
-2026-12-19T10:16:17.6541532Z   OK [scpsys/scpsys.c] no synthetic markers
-2026-12-19T10:16:17.6541918Z   OK [scpsys/scpsys.c] remove callback is void or absent
-2026-12-19T10:16:17.6542237Z 
-2026-12-19T10:16:17.6542373Z FAIL (3):
-2026-12-19T10:16:17.6542758Z   !! [scpsys/scpsys-ext.c] missing driver registration/initcall
-2026-12-19T10:16:17.6543236Z   !! [scpsys/scpsys.c] missing driver registration/initcall
-2026-12-19T10:16:17.6543882Z   !! [scpsys] no real driver .c found (only data tables)
-2026-12-19T10:16:17.6544177Z 
-2026-12-19T10:16:17.6544337Z VALIDATION FAILED: 3 issue(s).
-2026-12-19T10:16:17.7337089Z ##[error]Process completed with exit code 1.
-2026-12-19T10:16:17.7442971Z Post job cleanup.
-2026-12-19T10:16:17.8105129Z [command]/usr/bin/git version
-2026-12-19T10:16:17.8143033Z git version 2.56.1
-2026-12-19T10:16:17.8166360Z Temporarily overriding HOME='/home/runner/work/_temp/b30a8a4d-0ca3-4a7b-ba45-0ed4654c9175' before making global git config changes
-2026-12-19T10:16:17.8167513Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-19T10:16:17.8169127Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
-2026-12-19T10:16:17.8194243Z Removing SSH command configuration
-2026-12-19T10:16:17.8198042Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-19T10:16:17.8228552Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-19T10:16:17.8380103Z Removing HTTP extra header
-2026-12-19T10:16:17.8383399Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-19T10:16:17.8405751Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-19T10:16:17.8584586Z Removing includeIf entries pointing to credentials config files
-2026-12-19T10:16:17.8589918Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-19T10:16:17.8612511Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
-2026-12-19T10:16:17.8613364Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
-2026-12-19T10:16:17.8614120Z includeif.gitdir:/github/workspace/.git.path
-2026-12-19T10:16:17.8614673Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-12-19T10:16:17.8619218Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
-2026-12-19T10:16:17.8644023Z /home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:17.8651633Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-50bf1a3b\-4b7e\-43b6\-bf01\-0257b2dadc5c\.config
-2026-12-19T10:16:17.8676503Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
-2026-12-19T10:16:17.8700425Z /home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:17.8716326Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-50bf1a3b\-4b7e\-43b6\-bf01\-0257b2dadc5c\.config
-2026-12-19T10:16:17.8762451Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
-2026-12-19T10:16:17.8769248Z /github/runner_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:17.8778811Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-50bf1a3b\-4b7e\-43b6\-bf01\-0257b2dadc5c\.config
-2026-12-19T10:16:17.8798901Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-12-19T10:16:17.8823503Z /github/runner_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config
-2026-12-19T10:16:17.8834050Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-50bf1a3b\-4b7e\-43b6\-bf01\-0257b2dadc5c\.config
-2026-12-19T10:16:17.8853165Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-19T10:16:17.9026344Z Removing credentials config '/home/runner/work/_temp/git-credentials-50bf1a3b-4b7e-43b6-bf01-0257b2dadc5c.config'
-2026-12-19T10:16:17.9135277Z Cleaning up orphan processes
+﻿2026-12-19T15:58:07.8836870Z Current runner version: '2.338.2'
+2026-12-19T15:58:07.8865098Z ##[group]Runner Image Provisioner
+2026-12-19T15:58:07.8865989Z Hosted Compute Agent
+2026-12-19T15:58:07.8866588Z Version: 20261111.635
+2026-12-19T15:58:07.8867279Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T15:58:07.8868004Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T15:58:07.8868668Z Worker ID: {50238ec8-1853-4dc7-8f17-a51d3243683b}
+2026-12-19T15:58:07.8869454Z Region: eastus
+2026-12-19T15:58:07.8870017Z Cloud: Azure
+2026-12-19T15:58:07.8870665Z ##[endgroup]
+2026-12-19T15:58:07.8872476Z ##[group]Operating System
+2026-12-19T15:58:07.8873096Z Ubuntu
+2026-12-19T15:58:07.8873763Z 24.04.5
+2026-12-19T15:58:07.8874282Z LTS
+2026-12-19T15:58:07.8874837Z ##[endgroup]
+2026-12-19T15:58:07.8875415Z ##[group]Runner Image
+2026-12-19T15:58:07.8876033Z Image: ubuntu-24.04
+2026-12-19T15:58:07.8876809Z Version: 20261129.29.1
+2026-12-19T15:58:07.8878089Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T15:58:07.8879643Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T15:58:07.8880589Z ##[endgroup]
+2026-12-19T15:58:07.8882109Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T15:58:07.8884272Z Contents: read
+2026-12-19T15:58:07.8885022Z Metadata: read
+2026-12-19T15:58:07.8885892Z Packages: read
+2026-12-19T15:58:07.8886559Z ##[endgroup]
+2026-12-19T15:58:07.8889122Z Secret source: Actions
+2026-12-19T15:58:07.8890175Z Cache mode: write
+2026-12-19T15:58:07.8891486Z Prepare workflow directory
+2026-12-19T15:58:07.9215729Z Prepare all required actions
+2026-12-19T15:58:07.9282629Z Getting action download info
+2026-12-19T15:58:08.2076009Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T15:58:08.4404115Z Complete job name: lint
+2026-12-19T15:58:08.5385350Z ##[group]Run actions/checkout@v7
+2026-12-19T15:58:08.5386357Z with:
+2026-12-19T15:58:08.5386782Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T15:58:08.5390217Z   token: ***
+2026-12-19T15:58:08.5390621Z   ssh-strict: true
+2026-12-19T15:58:08.5391302Z   ssh-user: git
+2026-12-19T15:58:08.5391713Z   persist-credentials: true
+2026-12-19T15:58:08.5392153Z   clean: true
+2026-12-19T15:58:08.5392560Z   sparse-checkout-cone-mode: true
+2026-12-19T15:58:08.5393027Z   fetch-depth: 1
+2026-12-19T15:58:08.5393416Z   fetch-tags: false
+2026-12-19T15:58:08.5393817Z   show-progress: true
+2026-12-19T15:58:08.5394222Z   lfs: false
+2026-12-19T15:58:08.5394596Z   submodules: false
+2026-12-19T15:58:08.5395005Z   set-safe-directory: true
+2026-12-19T15:58:08.5395469Z   allow-unsafe-pr-checkout: false
+2026-12-19T15:58:08.5396163Z ##[endgroup]
+2026-12-19T15:58:08.7851318Z Syncing repository: routaters/X6739-GKI-6.18
+2026-12-19T15:58:08.7853760Z ##[group]Getting Git version info
+2026-12-19T15:58:08.7854662Z Working directory is '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:58:08.7855923Z [command]/usr/bin/git version
+2026-12-19T15:58:08.7945391Z git version 2.56.1
+2026-12-19T15:58:08.7963982Z ##[endgroup]
+2026-12-19T15:58:08.7973799Z Temporarily overriding HOME='/home/runner/work/_temp/39413151-f7b0-46a5-b232-cc93006f741f' before making global git config changes
+2026-12-19T15:58:08.7976139Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T15:58:08.7979483Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:08.8026734Z Deleting the contents of '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:58:08.8029958Z ##[group]Determining repository object format
+2026-12-19T15:58:08.8031119Z Detected SHA-256 repository object format
+2026-12-19T15:58:08.8032494Z ##[endgroup]
+2026-12-19T15:58:08.8033602Z ##[group]Initializing the repository
+2026-12-19T15:58:08.8035592Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:08.8182793Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T15:58:08.8184697Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T15:58:08.8186397Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T15:58:08.8187650Z hint: call:
+2026-12-19T15:58:08.8188332Z hint:
+2026-12-19T15:58:08.8189110Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T15:58:08.8190136Z hint:
+2026-12-19T15:58:08.8191279Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T15:58:08.8192940Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T15:58:08.8194384Z hint:
+2026-12-19T15:58:08.8195516Z hint: 	git branch -m <name>
+2026-12-19T15:58:08.8196319Z hint:
+2026-12-19T15:58:08.8197375Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T15:58:08.8199064Z Initialized empty Git repository in /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/
+2026-12-19T15:58:08.8202180Z [command]/usr/bin/git remote add origin https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:58:08.8239353Z ##[endgroup]
+2026-12-19T15:58:08.8240741Z ##[group]Disabling automatic garbage collection
+2026-12-19T15:58:08.8243106Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T15:58:08.8278486Z ##[endgroup]
+2026-12-19T15:58:08.8279605Z ##[group]Setting up auth
+2026-12-19T15:58:08.8282406Z Removing SSH command configuration
+2026-12-19T15:58:08.8284334Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T15:58:08.8325335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T15:58:08.8724064Z Removing HTTP extra header
+2026-12-19T15:58:08.8734812Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T15:58:08.8812212Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T15:58:08.9055107Z Removing includeIf entries pointing to credentials config files
+2026-12-19T15:58:08.9061193Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T15:58:08.9111521Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T15:58:08.9382047Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T15:58:08.9434861Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path /home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:08.9478162Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:08.9525006Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:08.9575503Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:08.9624136Z ##[endgroup]
+2026-12-19T15:58:08.9624885Z ##[group]Fetching the repository
+2026-12-19T15:58:08.9631254Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6:refs/remotes/origin/main
+2026-12-19T15:58:09.1645565Z From https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:58:09.1647553Z  * [new ref]         b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6 -> origin/main
+2026-12-19T15:58:09.1655178Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T15:58:09.1699721Z   origin/main
+2026-12-19T15:58:09.1707301Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T15:58:09.1742930Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:58:09.1752798Z ##[endgroup]
+2026-12-19T15:58:09.1753971Z ##[group]Determining the checkout info
+2026-12-19T15:58:09.1755265Z ##[endgroup]
+2026-12-19T15:58:09.1757744Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T15:58:09.1829374Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T15:58:09.1876535Z ##[group]Checking out the ref
+2026-12-19T15:58:09.1879164Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T15:58:09.2020787Z Switched to a new branch 'main'
+2026-12-19T15:58:09.2024439Z branch 'main' set up to track 'origin/main'.
+2026-12-19T15:58:09.2030678Z ##[endgroup]
+2026-12-19T15:58:09.2083663Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T15:58:09.2120957Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:58:09.2374633Z ##[group]Run python3 - <<'PY'
+2026-12-19T15:58:09.2375800Z [36;1mpython3 - <<'PY'[0m
+2026-12-19T15:58:09.2376745Z [36;1mimport os[0m
+2026-12-19T15:58:09.2377590Z [36;1mimport sys[0m
+2026-12-19T15:58:09.2378414Z [36;1m[0m
+2026-12-19T15:58:09.2379144Z [36;1mfail = 0[0m
+2026-12-19T15:58:09.2380203Z [36;1mroots = ["mediatek", "port_618", "compat", "archive"][0m
+2026-12-19T15:58:09.2381777Z [36;1mexts = (".c", ".h", "Makefile", "Kbuild")[0m
+2026-12-19T15:58:09.2382904Z [36;1m[0m
+2026-12-19T15:58:09.2383652Z [36;1mfor root in roots:[0m
+2026-12-19T15:58:09.2384623Z [36;1m    if not os.path.isdir(root):[0m
+2026-12-19T15:58:09.2385692Z [36;1m        continue[0m
+2026-12-19T15:58:09.2386734Z [36;1m    for dirpath, _, filenames in os.walk(root):[0m
+2026-12-19T15:58:09.2388011Z [36;1m        for filename in filenames:[0m
+2026-12-19T15:58:09.2389511Z [36;1m            if filename.endswith(exts) or filename in ("Makefile", "Kbuild"):[0m
+2026-12-19T15:58:09.2391283Z [36;1m                path = os.path.join(dirpath, filename)[0m
+2026-12-19T15:58:09.2392561Z [36;1m                with open(path, "rb") as f:[0m
+2026-12-19T15:58:09.2393726Z [36;1m                    content = f.read()[0m
+2026-12-19T15:58:09.2394838Z [36;1m                if b"\r" in content:[0m
+2026-12-19T15:58:09.2395986Z [36;1m                    print(f"CRLF in {path}")[0m
+2026-12-19T15:58:09.2397174Z [36;1m                    fail = 1[0m
+2026-12-19T15:58:09.2398548Z [36;1m                if content.startswith(b"\xef\xbb\xbf"):[0m
+2026-12-19T15:58:09.2400095Z [36;1m                    print(f"BOM in {path}")[0m
+2026-12-19T15:58:09.2401325Z [36;1m                    fail = 1[0m
+2026-12-19T15:58:09.2402432Z [36;1m                lower_content = content.lower()[0m
+2026-12-19T15:58:09.2403711Z [36;1m                if (b"synthetic" in lower_content[0m
+2026-12-19T15:58:09.2405047Z [36;1m                        or b"placeholder dummy" in lower_content[0m
+2026-12-19T15:58:09.2406447Z [36;1m                        or b"dummy_stub" in lower_content):[0m
+2026-12-19T15:58:09.2407795Z [36;1m                    print(f"synthetic marker in {path}")[0m
+2026-12-19T15:58:09.2408995Z [36;1m                    fail = 1[0m
+2026-12-19T15:58:09.2409978Z [36;1m[0m
+2026-12-19T15:58:09.2410702Z [36;1mif fail:[0m
+2026-12-19T15:58:09.2411606Z [36;1m    sys.exit(1)[0m
+2026-12-19T15:58:09.2412736Z [36;1mprint("LINT OK: no CRLF, no BOM, no synthetic markers")[0m
+2026-12-19T15:58:09.2413995Z [36;1mPY[0m
+2026-12-19T15:58:09.2461099Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:58:09.2462093Z ##[endgroup]
+2026-12-19T15:58:09.2708096Z LINT OK: no CRLF, no BOM, no synthetic markers
+2026-12-19T15:58:09.2802263Z ##[group]Run if command -v pwsh >/dev/null 2>&1; then
+2026-12-19T15:58:09.2803700Z [36;1mif command -v pwsh >/dev/null 2>&1; then[0m
+2026-12-19T15:58:09.2805257Z [36;1m  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_modules.ps1[0m
+2026-12-19T15:58:09.2806723Z [36;1melse[0m
+2026-12-19T15:58:09.2807674Z [36;1m  echo "pwsh not present; skipping PowerShell validator"[0m
+2026-12-19T15:58:09.2808844Z [36;1mfi[0m
+2026-12-19T15:58:09.2849014Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:58:09.2849863Z ##[endgroup]
+2026-12-19T15:58:12.9647537Z Validating real MT6893 modules under /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/mediatek/wave2
+2026-12-19T15:58:13.0734715Z 
+2026-12-19T15:58:13.0751829Z PASS (100):
+2026-12-19T15:58:13.0790728Z   OK [clk] Makefile declares obj-m target
+2026-12-19T15:58:13.0792345Z   OK [clk] Makefile lists source objects
+2026-12-19T15:58:13.0796304Z   OK [clk/clk-gate.c] LF-only line endings
+2026-12-19T15:58:13.0797325Z   OK [clk/clk-gate.c] no BOM
+2026-12-19T15:58:13.0797811Z   OK [clk/clk-gate.c] GPL license referenced
+2026-12-19T15:58:13.0798365Z   OK [clk/clk-gate.c] no synthetic markers
+2026-12-19T15:58:13.0800388Z   OK [clk/clk-gate.c] remove callback is void or absent
+2026-12-19T15:58:13.0802565Z   OK [clk/clk-gate.c] helper/core file (initcall not required)
+2026-12-19T15:58:13.0804328Z   OK [clk/clk-mt6893.c] LF-only line endings
+2026-12-19T15:58:13.0806031Z   OK [clk/clk-mt6893.c] no BOM
+2026-12-19T15:58:13.0807744Z   OK [clk/clk-mt6893.c] GPL license referenced
+2026-12-19T15:58:13.0809650Z   OK [clk/clk-mt6893.c] no synthetic markers
+2026-12-19T15:58:13.0811650Z   OK [clk/clk-mt6893.c] remove callback is void or absent
+2026-12-19T15:58:13.0813359Z   OK [clk/clk-mt6893.c] has driver registration/initcall
+2026-12-19T15:58:13.0814942Z   OK [clk/clk-mtk.c] LF-only line endings
+2026-12-19T15:58:13.0816957Z   OK [clk/clk-mtk.c] no BOM
+2026-12-19T15:58:13.0819021Z   OK [clk/clk-mtk.c] GPL license referenced
+2026-12-19T15:58:13.0854832Z   OK [clk/clk-mtk.c] no synthetic markers
+2026-12-19T15:58:13.0872155Z   OK [clk/clk-mtk.c] remove callback is void or absent
+2026-12-19T15:58:13.0898938Z   OK [clk/clk-mtk.c] helper/core file (initcall not required)
+2026-12-19T15:58:13.0899847Z   OK [clk/clk-mux.c] LF-only line endings
+2026-12-19T15:58:13.0900462Z   OK [clk/clk-mux.c] no BOM
+2026-12-19T15:58:13.0901234Z   OK [clk/clk-mux.c] GPL license referenced
+2026-12-19T15:58:13.0904899Z   OK [clk/clk-mux.c] no synthetic markers
+2026-12-19T15:58:13.0905804Z   OK [clk/clk-mux.c] remove callback is void or absent
+2026-12-19T15:58:13.0906571Z   OK [clk/clk-mux.c] helper/core file (initcall not required)
+2026-12-19T15:58:13.0907428Z   OK [clk/clk-pll.c] LF-only line endings
+2026-12-19T15:58:13.0908106Z   OK [clk/clk-pll.c] no BOM
+2026-12-19T15:58:13.0908763Z   OK [clk/clk-pll.c] GPL license referenced
+2026-12-19T15:58:13.0909439Z   OK [clk/clk-pll.c] no synthetic markers
+2026-12-19T15:58:13.0910165Z   OK [clk/clk-pll.c] remove callback is void or absent
+2026-12-19T15:58:13.0911150Z   OK [clk/clk-pll.c] helper/core file (initcall not required)
+2026-12-19T15:58:13.0911985Z   OK [clk] module contains real driver .c source
+2026-12-19T15:58:13.0912638Z   OK [dramc] Makefile declares obj-m target
+2026-12-19T15:58:13.0913263Z   OK [dramc] Makefile lists source objects
+2026-12-19T15:58:13.0913895Z   OK [dramc/dramc.c] LF-only line endings
+2026-12-19T15:58:13.0914477Z   OK [dramc/dramc.c] no BOM
+2026-12-19T15:58:13.0915056Z   OK [dramc/dramc.c] GPL license referenced
+2026-12-19T15:58:13.0915731Z   OK [dramc/dramc.c] no synthetic markers
+2026-12-19T15:58:13.0916364Z   OK [dramc/dramc.c] remove callback is void or absent
+2026-12-19T15:58:13.0917110Z   OK [dramc/dramc.c] has driver registration/initcall
+2026-12-19T15:58:13.0917893Z   OK [dramc] module contains real driver .c source
+2026-12-19T15:58:13.0918558Z   OK [dvfsrc] Makefile declares obj-m target
+2026-12-19T15:58:13.0919174Z   OK [dvfsrc] Makefile lists source objects
+2026-12-19T15:58:13.0920478Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] LF-only line endings
+2026-12-19T15:58:13.0921486Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] no BOM
+2026-12-19T15:58:13.0922375Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] GPL license referenced
+2026-12-19T15:58:13.0922948Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] no synthetic markers
+2026-12-19T15:58:13.0923512Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] remove callback is void or absent
+2026-12-19T15:58:13.0997937Z   OK [dvfsrc/helio-dvfsrc-ip-v2.c] DT/opp data-table file (initcall not required)
+2026-12-19T15:58:13.0998716Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] LF-only line endings
+2026-12-19T15:58:13.0999244Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] no BOM
+2026-12-19T15:58:13.0999779Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] GPL license referenced
+2026-12-19T15:58:13.1000235Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] no synthetic markers
+2026-12-19T15:58:13.1000763Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] remove callback is void or absent
+2026-12-19T15:58:13.1001674Z   OK [dvfsrc/helio-dvfsrc-mt6893.c] DT/opp data-table file (initcall not required)
+2026-12-19T15:58:13.1002268Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] LF-only line endings
+2026-12-19T15:58:13.1002725Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] no BOM
+2026-12-19T15:58:13.1003181Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] GPL license referenced
+2026-12-19T15:58:13.1003686Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] no synthetic markers
+2026-12-19T15:58:13.1004278Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] remove callback is void or absent
+2026-12-19T15:58:13.1004972Z   OK [dvfsrc/helio-dvfsrc-opp-mt6893.c] DT/opp data-table file (initcall not required)
+2026-12-19T15:58:13.1005587Z   OK [dvfsrc/helio-dvfsrc-opp.c] LF-only line endings
+2026-12-19T15:58:13.1006070Z   OK [dvfsrc/helio-dvfsrc-opp.c] no BOM
+2026-12-19T15:58:13.1006562Z   OK [dvfsrc/helio-dvfsrc-opp.c] GPL license referenced
+2026-12-19T15:58:13.1007048Z   OK [dvfsrc/helio-dvfsrc-opp.c] no synthetic markers
+2026-12-19T15:58:13.1007588Z   OK [dvfsrc/helio-dvfsrc-opp.c] remove callback is void or absent
+2026-12-19T15:58:13.1008297Z   OK [dvfsrc/helio-dvfsrc-opp.c] DT/opp data-table file (initcall not required)
+2026-12-19T15:58:13.1008912Z   OK [dvfsrc/helio-dvfsrc-qos.c] LF-only line endings
+2026-12-19T15:58:13.1009351Z   OK [dvfsrc/helio-dvfsrc-qos.c] no BOM
+2026-12-19T15:58:13.1009810Z   OK [dvfsrc/helio-dvfsrc-qos.c] GPL license referenced
+2026-12-19T15:58:13.1010348Z   OK [dvfsrc/helio-dvfsrc-qos.c] no synthetic markers
+2026-12-19T15:58:13.1011099Z   OK [dvfsrc/helio-dvfsrc-qos.c] remove callback is void or absent
+2026-12-19T15:58:13.1011732Z   OK [dvfsrc/helio-dvfsrc-qos.c] has driver registration/initcall
+2026-12-19T15:58:13.1012321Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] LF-only line endings
+2026-12-19T15:58:13.1012843Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] no BOM
+2026-12-19T15:58:13.1013396Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] GPL license referenced
+2026-12-19T15:58:13.1013990Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] no synthetic markers
+2026-12-19T15:58:13.1014620Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] remove callback is void or absent
+2026-12-19T15:58:13.1015371Z   OK [dvfsrc/helio-dvfsrc-smc-control.c] DT/opp data-table file (initcall not required)
+2026-12-19T15:58:13.1015979Z   OK [dvfsrc] module contains real driver .c source
+2026-12-19T15:58:13.1016297Z   OK [emi] Makefile declares obj-m target
+2026-12-19T15:58:13.1016588Z   OK [emi] Makefile lists source objects
+2026-12-19T15:58:13.1016864Z   OK [emi/emi.c] LF-only line endings
+2026-12-19T15:58:13.1017113Z   OK [emi/emi.c] no BOM
+2026-12-19T15:58:13.1017361Z   OK [emi/emi.c] GPL license referenced
+2026-12-19T15:58:13.1017682Z   OK [emi/emi.c] no synthetic markers
+2026-12-19T15:58:13.1017985Z   OK [emi/emi.c] remove callback is void or absent
+2026-12-19T15:58:13.1018316Z   OK [emi/emi.c] has driver registration/initcall
+2026-12-19T15:58:13.1018637Z   OK [emi] module contains real driver .c source
+2026-12-19T15:58:13.1018953Z   OK [infracfg] Makefile declares obj-m target
+2026-12-19T15:58:13.1019259Z   OK [infracfg] Makefile lists source objects
+2026-12-19T15:58:13.1019827Z   OK [infracfg/infracfg.c] LF-only line endings
+2026-12-19T15:58:13.1020253Z   OK [infracfg/infracfg.c] no BOM
+2026-12-19T15:58:13.1020545Z   OK [infracfg/infracfg.c] GPL license referenced
+2026-12-19T15:58:13.1021128Z   OK [infracfg/infracfg.c] no synthetic markers
+2026-12-19T15:58:13.1021494Z   OK [infracfg/infracfg.c] remove callback is void or absent
+2026-12-19T15:58:13.1021914Z   OK [infracfg/infracfg.c] helper/core file (initcall not required)
+2026-12-19T15:58:13.1022359Z   OK [infracfg] DT/opp data or GPL helper library module (no initcall)
+2026-12-19T15:58:13.1022814Z   OK [scpsys] deferred this pass (no obj-m; sources kept on disk)
+2026-12-19T15:58:13.1023034Z 
+2026-12-19T15:58:13.1023365Z VALIDATION PASSED: all 6 module dirs are real, LF-only, GPL-2.0, 6.18 remove-signature rule.
+2026-12-19T15:58:13.2412034Z Post job cleanup.
+2026-12-19T15:58:13.3242496Z [command]/usr/bin/git version
+2026-12-19T15:58:13.3300677Z git version 2.56.1
+2026-12-19T15:58:13.3336425Z Temporarily overriding HOME='/home/runner/work/_temp/4ed4198d-ac63-443a-affa-3ac2b7a2a8bc' before making global git config changes
+2026-12-19T15:58:13.3337324Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T15:58:13.3341739Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:13.3379032Z Removing SSH command configuration
+2026-12-19T15:58:13.3386025Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T15:58:13.3425362Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T15:58:13.3688538Z Removing HTTP extra header
+2026-12-19T15:58:13.3695264Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T15:58:13.3734790Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T15:58:13.3988349Z Removing includeIf entries pointing to credentials config files
+2026-12-19T15:58:13.3995296Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T15:58:13.4048110Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T15:58:13.4049116Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T15:58:13.4049769Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T15:58:13.4050276Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T15:58:13.4061283Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T15:58:13.4108075Z /home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:13.4139921Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-81b05d9d\-b5c7\-4abf\-9456\-e500b5edc392\.config
+2026-12-19T15:58:13.4184493Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T15:58:13.4212617Z /home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:13.4234530Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-81b05d9d\-b5c7\-4abf\-9456\-e500b5edc392\.config
+2026-12-19T15:58:13.4268241Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T15:58:13.4306451Z /github/runner_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:13.4315776Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-81b05d9d\-b5c7\-4abf\-9456\-e500b5edc392\.config
+2026-12-19T15:58:13.4363269Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T15:58:13.4400675Z /github/runner_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config
+2026-12-19T15:58:13.4410954Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-81b05d9d\-b5c7\-4abf\-9456\-e500b5edc392\.config
+2026-12-19T15:58:13.4462024Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T15:58:13.4713484Z Removing credentials config '/home/runner/work/_temp/git-credentials-81b05d9d-b5c7-4abf-9456-e500b5edc392.config'
+2026-12-19T15:58:13.4868968Z Cleaning up orphan processes

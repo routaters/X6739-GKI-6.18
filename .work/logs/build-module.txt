@@ -1,0 +1,983 @@
+﻿2026-12-19T15:58:17.7556157Z Current runner version: '2.338.2'
+2026-12-19T15:58:17.7587604Z ##[group]Runner Image Provisioner
+2026-12-19T15:58:17.7588537Z Hosted Compute Agent
+2026-12-19T15:58:17.7589098Z Version: 20261111.635
+2026-12-19T15:58:17.7589818Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T15:58:17.7590849Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T15:58:17.7591597Z Worker ID: {78901131-2ae6-455c-8fb1-38448a608ae3}
+2026-12-19T15:58:17.7592274Z Region: eastus2
+2026-12-19T15:58:17.7592885Z Cloud: Azure
+2026-12-19T15:58:17.7593456Z ##[endgroup]
+2026-12-19T15:58:17.7594848Z ##[group]Operating System
+2026-12-19T15:58:17.7595467Z Ubuntu
+2026-12-19T15:58:17.7596012Z 24.04.5
+2026-12-19T15:58:17.7596505Z LTS
+2026-12-19T15:58:17.7597524Z ##[endgroup]
+2026-12-19T15:58:17.7598103Z ##[group]Runner Image
+2026-12-19T15:58:17.7598719Z Image: ubuntu-24.04
+2026-12-19T15:58:17.7599282Z Version: 20261129.29.1
+2026-12-19T15:58:17.7600772Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T15:58:17.7602278Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T15:58:17.7603225Z ##[endgroup]
+2026-12-19T15:58:17.7604370Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T15:58:17.7606944Z Contents: read
+2026-12-19T15:58:17.7607524Z Metadata: read
+2026-12-19T15:58:17.7608067Z Packages: read
+2026-12-19T15:58:17.7608656Z ##[endgroup]
+2026-12-19T15:58:17.7610971Z Secret source: Actions
+2026-12-19T15:58:17.7611914Z Cache mode: write
+2026-12-19T15:58:17.7612823Z Prepare workflow directory
+2026-12-19T15:58:17.8088461Z Prepare all required actions
+2026-12-19T15:58:17.8193234Z Getting action download info
+2026-12-19T15:58:18.1615988Z Download action repository 'jlumbroso/free-disk-space@v2' (SHA:ceedf095f4ec1a097402bc6bd80831f2e1a6fde6)
+2026-12-19T15:58:18.3952761Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T15:58:18.4288394Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-19T15:58:18.5301450Z Download action repository 'feicong/android-kernel-build-action@v2' (SHA:fd10254aded69ee7cc78acb4bf4279ae836f4372)
+2026-12-19T15:58:18.7832463Z Getting action download info
+2026-12-19T15:58:18.9538021Z Download action repository 'actions/download-artifact@v8' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-19T15:58:19.2462535Z Complete job name: build-module
+2026-12-19T15:58:19.3493077Z ##[group]Run jlumbroso/free-disk-space@v2
+2026-12-19T15:58:19.3494520Z with:
+2026-12-19T15:58:19.3495452Z   android: true
+2026-12-19T15:58:19.3496324Z   dotnet: true
+2026-12-19T15:58:19.3497171Z   haskell: true
+2026-12-19T15:58:19.3498087Z   docker-images: false
+2026-12-19T15:58:19.3499017Z   large-packages: false
+2026-12-19T15:58:19.3500092Z   preinstalled-runtimes: false
+2026-12-19T15:58:19.3501355Z   swap-storage: false
+2026-12-19T15:58:19.3502284Z   tool-cache: false
+2026-12-19T15:58:19.3503399Z ##[endgroup]
+2026-12-19T15:58:19.3601901Z ##[start-action display=Run # ======;id=__jlumbroso_free-disk-space.__run]
+2026-12-19T15:58:19.3673235Z ##[group]Run # ======
+2026-12-19T15:58:19.3675328Z [36;1m[0m
+2026-12-19T15:58:19.3676193Z [36;1m# ======[0m
+2026-12-19T15:58:19.3677063Z [36;1m# MACROS[0m
+2026-12-19T15:58:19.3677906Z [36;1m# ======[0m
+2026-12-19T15:58:19.3678789Z [36;1m[0m
+2026-12-19T15:58:19.3679691Z [36;1m# macro to print a line of equals[0m
+2026-12-19T15:58:19.3681505Z [36;1m# (silly but works)[0m
+2026-12-19T15:58:19.3682562Z [36;1mprintSeparationLine() {[0m
+2026-12-19T15:58:19.3683568Z [36;1m  str=${1:=}[0m
+2026-12-19T15:58:19.3684587Z [36;1m  num=${2:-80}[0m
+2026-12-19T15:58:19.3685525Z [36;1m  counter=1[0m
+2026-12-19T15:58:19.3686451Z [36;1m  output=""[0m
+2026-12-19T15:58:19.3687390Z [36;1m  while [ $counter -le $num ][0m
+2026-12-19T15:58:19.3688394Z [36;1m  do[0m
+2026-12-19T15:58:19.3689328Z [36;1m     output="${output}${str}"[0m
+2026-12-19T15:58:19.3690530Z [36;1m     counter=$((counter+1))[0m
+2026-12-19T15:58:19.3691870Z [36;1m  done[0m
+2026-12-19T15:58:19.3692732Z [36;1m  echo "${output}"[0m
+2026-12-19T15:58:19.3693709Z [36;1m}[0m
+2026-12-19T15:58:19.3694691Z [36;1m[0m
+2026-12-19T15:58:19.3695572Z [36;1m# macro to compute available space[0m
+2026-12-19T15:58:19.3696892Z [36;1m# REF: https://unix.stackexchange.com/a/42049/60849[0m
+2026-12-19T15:58:19.3698291Z [36;1m# REF: https://stackoverflow.com/a/450821/408734[0m
+2026-12-19T15:58:19.3699974Z [36;1mgetAvailableSpace() { echo $(df -a $1 | awk 'NR > 1 {avail+=$4} END {print avail}'); }[0m
+2026-12-19T15:58:19.3701588Z [36;1m[0m
+2026-12-19T15:58:19.3702683Z [36;1m# macro to make Kb human readable (assume the input is Kb)[0m
+2026-12-19T15:58:19.3704157Z [36;1m# REF: https://unix.stackexchange.com/a/44087/60849[0m
+2026-12-19T15:58:19.3705835Z [36;1mformatByteCount() { echo $(numfmt --to=iec-i --suffix=B --padding=7 $1'000'); }[0m
+2026-12-19T15:58:19.3707339Z [36;1m[0m
+2026-12-19T15:58:19.3708212Z [36;1m# macro to output saved space[0m
+2026-12-19T15:58:19.3709289Z [36;1mprintSavedSpace() {[0m
+2026-12-19T15:58:19.3711176Z [36;1m  saved=${1}[0m
+2026-12-19T15:58:19.3712109Z [36;1m  title=${2:-}[0m
+2026-12-19T15:58:19.3713025Z [36;1m[0m
+2026-12-19T15:58:19.3713868Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3714786Z [36;1m  printSeparationLine '*' 80[0m
+2026-12-19T15:58:19.3715843Z [36;1m  if [ ! -z "${title}" ]; then[0m
+2026-12-19T15:58:19.3717128Z [36;1m    echo "=> ${title}: Saved $(formatByteCount $saved)"[0m
+2026-12-19T15:58:19.3718346Z [36;1m  else[0m
+2026-12-19T15:58:19.3719322Z [36;1m    echo "=> Saved $(formatByteCount $saved)"[0m
+2026-12-19T15:58:19.3720571Z [36;1m  fi[0m
+2026-12-19T15:58:19.3721484Z [36;1m  printSeparationLine '*' 80[0m
+2026-12-19T15:58:19.3722575Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3723453Z [36;1m}[0m
+2026-12-19T15:58:19.3724246Z [36;1m[0m
+2026-12-19T15:58:19.3725188Z [36;1m# macro to print output of dh with caption[0m
+2026-12-19T15:58:19.3726334Z [36;1mprintDH() {[0m
+2026-12-19T15:58:19.3727272Z [36;1m  caption=${1:-}[0m
+2026-12-19T15:58:19.3728204Z [36;1m[0m
+2026-12-19T15:58:19.3729047Z [36;1m  printSeparationLine '=' 80[0m
+2026-12-19T15:58:19.3730126Z [36;1m  echo "${caption}"[0m
+2026-12-19T15:58:19.3731177Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3732137Z [36;1m  echo "$ dh -h /"[0m
+2026-12-19T15:58:19.3733108Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3733952Z [36;1m  df -h /[0m
+2026-12-19T15:58:19.3735082Z [36;1m  echo "$ dh -a /"[0m
+2026-12-19T15:58:19.3736020Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3736891Z [36;1m  df -a /[0m
+2026-12-19T15:58:19.3737806Z [36;1m  echo "$ dh -a"[0m
+2026-12-19T15:58:19.3738734Z [36;1m  echo ""[0m
+2026-12-19T15:58:19.3739617Z [36;1m  df -a[0m
+2026-12-19T15:58:19.3740649Z [36;1m  printSeparationLine '=' 80[0m
+2026-12-19T15:58:19.3741686Z [36;1m}[0m
+2026-12-19T15:58:19.3742515Z [36;1m[0m
+2026-12-19T15:58:19.3743289Z [36;1m[0m
+2026-12-19T15:58:19.3744098Z [36;1m[0m
+2026-12-19T15:58:19.3744871Z [36;1m# ======[0m
+2026-12-19T15:58:19.3745702Z [36;1m# SCRIPT[0m
+2026-12-19T15:58:19.3746586Z [36;1m# ======[0m
+2026-12-19T15:58:19.3747405Z [36;1m[0m
+2026-12-19T15:58:19.3748284Z [36;1m# Display initial disk space stats[0m
+2026-12-19T15:58:19.3749406Z [36;1m[0m
+2026-12-19T15:58:19.3750469Z [36;1mAVAILABLE_INITIAL=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3751853Z [36;1mAVAILABLE_ROOT_INITIAL=$(getAvailableSpace '/')[0m
+2026-12-19T15:58:19.3753054Z [36;1m[0m
+2026-12-19T15:58:19.3753914Z [36;1mprintDH "BEFORE CLEAN-UP:"[0m
+2026-12-19T15:58:19.3754936Z [36;1mecho ""[0m
+2026-12-19T15:58:19.3755767Z [36;1m[0m
+2026-12-19T15:58:19.3756587Z [36;1m[0m
+2026-12-19T15:58:19.3757446Z [36;1m# Option: Remove Android library[0m
+2026-12-19T15:58:19.3758479Z [36;1m[0m
+2026-12-19T15:58:19.3759427Z [36;1mif [[ "$ANDROID" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3760689Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3761865Z [36;1m  [0m
+2026-12-19T15:58:19.3762814Z [36;1m  sudo rm -rf /usr/local/lib/android || true[0m
+2026-12-19T15:58:19.3764060Z [36;1m[0m
+2026-12-19T15:58:19.3764961Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3766240Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3767447Z [36;1m  printSavedSpace $SAVED "Android library"[0m
+2026-12-19T15:58:19.3768584Z [36;1mfi[0m
+2026-12-19T15:58:19.3769371Z [36;1m[0m
+2026-12-19T15:58:19.3770252Z [36;1m# Option: Remove .NET runtime[0m
+2026-12-19T15:58:19.3771423Z [36;1m[0m
+2026-12-19T15:58:19.3772298Z [36;1mif [[ "$DOTNET" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3773433Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3774478Z [36;1m[0m
+2026-12-19T15:58:19.3775846Z [36;1m  # https://github.community/t/bigger-github-hosted-runners-disk-space/17267/11[0m
+2026-12-19T15:58:19.3777532Z [36;1m  sudo rm -rf /usr/share/dotnet || true[0m
+2026-12-19T15:58:19.3778646Z [36;1m  [0m
+2026-12-19T15:58:19.3779530Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3781060Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3782262Z [36;1m  printSavedSpace $SAVED ".NET runtime"[0m
+2026-12-19T15:58:19.3783394Z [36;1mfi[0m
+2026-12-19T15:58:19.3784183Z [36;1m[0m
+2026-12-19T15:58:19.3785091Z [36;1m# Option: Remove Haskell runtime[0m
+2026-12-19T15:58:19.3786166Z [36;1m[0m
+2026-12-19T15:58:19.3787053Z [36;1mif [[ "$HASKELL" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3788225Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3789265Z [36;1m[0m
+2026-12-19T15:58:19.3790171Z [36;1m  sudo rm -rf /opt/ghc || true[0m
+2026-12-19T15:58:19.3791474Z [36;1m  sudo rm -rf /usr/local/.ghcup || true[0m
+2026-12-19T15:58:19.3792592Z [36;1m  [0m
+2026-12-19T15:58:19.3793500Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3794583Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3795788Z [36;1m  printSavedSpace $SAVED "Haskell runtime"[0m
+2026-12-19T15:58:19.3796931Z [36;1mfi[0m
+2026-12-19T15:58:19.3797731Z [36;1m[0m
+2026-12-19T15:58:19.3798646Z [36;1m# Option: Remove large packages[0m
+2026-12-19T15:58:19.3800438Z [36;1m# REF: https://github.com/apache/flink/blob/master/tools/azure-pipelines/free_disk_space.sh[0m
+2026-12-19T15:58:19.3802108Z [36;1m[0m
+2026-12-19T15:58:19.3803008Z [36;1mif [[ "$LARGE_PACKAGES" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3804179Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3805300Z [36;1m[0m
+2026-12-19T15:58:19.3806662Z [36;1m  # PRECEDENCE: a specific subject-toggle outranks this general category.[0m
+2026-12-19T15:58:19.3808511Z [36;1m  # Setting `dotnet: false` keeps .NET everywhere, including the apt[0m
+2026-12-19T15:58:19.3810068Z [36;1m  # packages this block would otherwise sweep up.[0m
+2026-12-19T15:58:19.3811353Z [36;1m  #[0m
+2026-12-19T15:58:19.3812571Z [36;1m  # Reported by @gmij in #6 (2023), again by @ashleney in #33 (2024), and[0m
+2026-12-19T15:58:19.3814116Z [36;1m  # diagnosed with a workaround by @ax3l in #33 (2025).[0m
+2026-12-19T15:58:19.3815392Z [36;1m  #[0m
+2026-12-19T15:58:19.3816582Z [36;1m  # The policy is explicit; this applies it to .NET. A future subject[0m
+2026-12-19T15:58:19.3818318Z [36;1m  # option must add and test its own exemption here — there is no general[0m
+2026-12-19T15:58:19.3819902Z [36;1m  # mechanism that does it automatically.[0m
+2026-12-19T15:58:19.3821209Z [36;1m  if [[ "$DOTNET" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3823503Z [36;1m    sudo apt-get remove -y '^aspnetcore-.*' || echo "::warning::The command [sudo apt-get remove -y '^aspnetcore-.*'] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3827081Z [36;1m    sudo apt-get remove -y '^dotnet-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^dotnet-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3829450Z [36;1m  else[0m
+2026-12-19T15:58:19.3831156Z [36;1m    echo "::notice::dotnet: false — .NET packages exempted from large-packages (dotnet-*, aspnetcore-*)."[0m
+2026-12-19T15:58:19.3833011Z [36;1m  fi[0m
+2026-12-19T15:58:19.3833834Z [36;1m[0m
+2026-12-19T15:58:19.3835934Z [36;1m  sudo apt-get remove -y '^llvm-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^llvm-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3839547Z [36;1m  sudo apt-get remove -y 'php.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y 'php.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3843316Z [36;1m  sudo apt-get remove -y '^mongodb-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^mongodb-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3846976Z [36;1m  sudo apt-get remove -y '^mysql-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^mysql-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3852151Z [36;1m  sudo apt-get remove -y azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri --fix-missing || echo "::warning::The command [sudo apt-get remove -y azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3857597Z [36;1m  sudo apt-get remove -y google-cloud-sdk --fix-missing || echo "::debug::The command [sudo apt-get remove -y google-cloud-sdk --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3861662Z [36;1m  sudo apt-get remove -y google-cloud-cli --fix-missing || echo "::debug::The command [sudo apt-get remove -y google-cloud-cli --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3865155Z [36;1m  sudo apt-get autoremove -y || echo "::warning::The command [sudo apt-get autoremove -y] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3867971Z [36;1m  sudo apt-get clean || echo "::warning::The command [sudo apt-get clean] failed to complete successfully. Proceeding..."[0m
+2026-12-19T15:58:19.3869827Z [36;1m[0m
+2026-12-19T15:58:19.3870870Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3871958Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3873179Z [36;1m  printSavedSpace $SAVED "Large misc. packages"[0m
+2026-12-19T15:58:19.3874383Z [36;1mfi[0m
+2026-12-19T15:58:19.3875193Z [36;1m[0m
+2026-12-19T15:58:19.3876219Z [36;1m# Option: Remove Docker images[0m
+2026-12-19T15:58:19.3877252Z [36;1m[0m
+2026-12-19T15:58:19.3878193Z [36;1mif [[ "$DOCKER_IMAGES" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3879362Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3880719Z [36;1m[0m
+2026-12-19T15:58:19.3882027Z [36;1m  sudo docker image prune --all --force || true[0m
+2026-12-19T15:58:19.3883203Z [36;1m[0m
+2026-12-19T15:58:19.3884083Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3885147Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3886241Z [36;1m  printSavedSpace $SAVED "Docker images"[0m
+2026-12-19T15:58:19.3887449Z [36;1mfi[0m
+2026-12-19T15:58:19.3888285Z [36;1m[0m
+2026-12-19T15:58:19.3889155Z [36;1m# Option: Remove tool cache[0m
+2026-12-19T15:58:19.3891107Z [36;1m# REF: https://github.com/actions/virtual-environments/issues/2875#issuecomment-1163392159[0m
+2026-12-19T15:58:19.3892681Z [36;1m[0m
+2026-12-19T15:58:19.3894037Z [36;1m# `tool-cache` was renamed `preinstalled-runtimes` in v2.0.0. The old[0m
+2026-12-19T15:58:19.3895750Z [36;1m# input is still honoured so no existing workflow breaks; either one[0m
+2026-12-19T15:58:19.3897508Z [36;1m# being true removes the directory. The warning fires only when someone[0m
+2026-12-19T15:58:19.3899266Z [36;1m# actually relies on the old name — an expected-absence stays quiet,[0m
+2026-12-19T15:58:19.3900944Z [36;1m# per the severity convention in docs/adr/0004.[0m
+2026-12-19T15:58:19.3902248Z [36;1mif [[ "$TOOL_CACHE" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3904781Z [36;1m  echo "::warning::The 'tool-cache' input is deprecated; it was renamed to 'preinstalled-runtimes'. It still works and will keep working until v3.0.0 — please rename it when convenient."[0m
+2026-12-19T15:58:19.3907415Z [36;1mfi[0m
+2026-12-19T15:58:19.3908236Z [36;1m[0m
+2026-12-19T15:58:19.3909414Z [36;1mif [[ "$PREINSTALLED_RUNTIMES" == 'true' || "$TOOL_CACHE" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3911110Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3912169Z [36;1m[0m
+2026-12-19T15:58:19.3913111Z [36;1m  sudo rm -rf "$AGENT_TOOLSDIRECTORY" || true[0m
+2026-12-19T15:58:19.3914258Z [36;1m[0m
+2026-12-19T15:58:19.3915121Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3916234Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3917418Z [36;1m  printSavedSpace $SAVED "Pre-installed runtimes"[0m
+2026-12-19T15:58:19.3918609Z [36;1mfi[0m
+2026-12-19T15:58:19.3919506Z [36;1m[0m
+2026-12-19T15:58:19.3920527Z [36;1m# Option: Remove Swap storage[0m
+2026-12-19T15:58:19.3921577Z [36;1m[0m
+2026-12-19T15:58:19.3922509Z [36;1mif [[ "$SWAP_STORAGE" == 'true' ]]; then[0m
+2026-12-19T15:58:19.3923642Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3924690Z [36;1m[0m
+2026-12-19T15:58:19.3925531Z [36;1m  sudo swapoff -a || true[0m
+2026-12-19T15:58:19.3926638Z [36;1m  sudo rm -f /mnt/swapfile || true[0m
+2026-12-19T15:58:19.3927719Z [36;1m  free -h[0m
+2026-12-19T15:58:19.3928565Z [36;1m  [0m
+2026-12-19T15:58:19.3929503Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3931099Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T15:58:19.3932438Z [36;1m  printSavedSpace $SAVED "Swap storage"[0m
+2026-12-19T15:58:19.3933591Z [36;1mfi[0m
+2026-12-19T15:58:19.3934390Z [36;1m[0m
+2026-12-19T15:58:19.3935184Z [36;1m[0m
+2026-12-19T15:58:19.3935963Z [36;1m[0m
+2026-12-19T15:58:19.3936827Z [36;1m# Output saved space statistic[0m
+2026-12-19T15:58:19.3937879Z [36;1m[0m
+2026-12-19T15:58:19.3938810Z [36;1mAVAILABLE_END=$(getAvailableSpace)[0m
+2026-12-19T15:58:19.3940044Z [36;1mAVAILABLE_ROOT_END=$(getAvailableSpace '/')[0m
+2026-12-19T15:58:19.3941376Z [36;1m[0m
+2026-12-19T15:58:19.3942160Z [36;1mecho ""[0m
+2026-12-19T15:58:19.3943145Z [36;1mprintDH "AFTER CLEAN-UP:"[0m
+2026-12-19T15:58:19.3944159Z [36;1m[0m
+2026-12-19T15:58:19.3944963Z [36;1mecho ""[0m
+2026-12-19T15:58:19.3945820Z [36;1mecho ""[0m
+2026-12-19T15:58:19.3946628Z [36;1m[0m
+2026-12-19T15:58:19.3947462Z [36;1mecho "/dev/root:"[0m
+2026-12-19T15:58:19.3948867Z [36;1mprintSavedSpace $((AVAILABLE_ROOT_END - AVAILABLE_ROOT_INITIAL))[0m
+2026-12-19T15:58:19.3950264Z [36;1mecho "overall:"[0m
+2026-12-19T15:58:19.3951572Z [36;1mprintSavedSpace $((AVAILABLE_END - AVAILABLE_INITIAL))[0m
+2026-12-19T15:58:19.3990729Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T15:58:19.3992118Z env:
+2026-12-19T15:58:19.3993007Z   ANDROID: true
+2026-12-19T15:58:19.3993838Z   DOTNET: true
+2026-12-19T15:58:19.3994644Z   HASKELL: true
+2026-12-19T15:58:19.3995536Z   LARGE_PACKAGES: false
+2026-12-19T15:58:19.3996521Z   DOCKER_IMAGES: false
+2026-12-19T15:58:19.3997447Z   PREINSTALLED_RUNTIMES: false
+2026-12-19T15:58:19.3998426Z   TOOL_CACHE: false
+2026-12-19T15:58:19.3999282Z   SWAP_STORAGE: false
+2026-12-19T15:58:19.4000176Z ##[endgroup]
+2026-12-19T15:58:19.4291560Z ================================================================================
+2026-12-19T15:58:19.4293180Z BEFORE CLEAN-UP:
+2026-12-19T15:58:19.4293821Z 
+2026-12-19T15:58:19.4294437Z $ dh -h /
+2026-12-19T15:58:19.4295276Z 
+2026-12-19T15:58:19.4296133Z Filesystem      Size  Used Avail Use% Mounted on
+2026-12-19T15:58:19.4297921Z /dev/root       145G   60G   85G  42% /
+2026-12-19T15:58:19.4298957Z $ dh -a /
+2026-12-19T15:58:19.4299435Z 
+2026-12-19T15:58:19.4300077Z Filesystem     1K-blocks     Used Available Use% Mounted on
+2026-12-19T15:58:19.4301574Z /dev/root      151263856 62296752  88950720  42% /
+2026-12-19T15:58:19.4302750Z $ dh -a
+2026-12-19T15:58:19.4303170Z 
+2026-12-19T15:58:19.4308180Z Filesystem     1K-blocks     Used Available Use% Mounted on
+2026-12-19T15:58:19.4311167Z /dev/root      151263856 62296752  88950720  42% /
+2026-12-19T15:58:19.4313033Z devtmpfs         7429960        0   7429960   0% /dev
+2026-12-19T15:58:19.4314919Z proc                   0        0         0    - /proc
+2026-12-19T15:58:19.4316744Z sysfs                  0        0         0    - /sys
+2026-12-19T15:58:19.4318629Z securityfs             0        0         0    - /sys/kernel/security
+2026-12-19T15:58:19.4320952Z tmpfs            8183244       84   8183160   1% /dev/shm
+2026-12-19T15:58:19.4322440Z devpts                 0        0         0    - /dev/pts
+2026-12-19T15:58:19.4324133Z tmpfs            3273300     1024   3272276   1% /run
+2026-12-19T15:58:19.4325816Z tmpfs               5120        0      5120   0% /run/lock
+2026-12-19T15:58:19.4327329Z cgroup2                0        0         0    - /sys/fs/cgroup
+2026-12-19T15:58:19.4328671Z none                   0        0         0    - /sys/fs/pstore
+2026-12-19T15:58:19.4329994Z efivarfs               0        0         0    - /sys/firmware/efi/efivars
+2026-12-19T15:58:19.4331676Z bpf                    0        0         0    - /sys/fs/bpf
+2026-12-19T15:58:19.4333022Z systemd-1              -        -         -    - /proc/sys/fs/binfmt_misc
+2026-12-19T15:58:19.4334445Z hugetlbfs              0        0         0    - /dev/hugepages
+2026-12-19T15:58:19.4335890Z mqueue                 0        0         0    - /dev/mqueue
+2026-12-19T15:58:19.4337465Z debugfs                0        0         0    - /sys/kernel/debug
+2026-12-19T15:58:19.4338954Z tracefs                0        0         0    - /sys/kernel/tracing
+2026-12-19T15:58:19.4340659Z fusectl                0        0         0    - /sys/fs/fuse/connections
+2026-12-19T15:58:19.4342039Z configfs               0        0         0    - /sys/kernel/config
+2026-12-19T15:58:19.4343297Z /dev/sda16        901520    86408    751984  11% /boot
+2026-12-19T15:58:19.4344856Z /dev/sda15        106832     6250    100582   6% /boot/efi
+2026-12-19T15:58:19.4346718Z binfmt_misc            0        0         0    - /proc/sys/fs/binfmt_misc
+2026-12-19T15:58:19.4348375Z tmpfs            1636648       12   1636636   1% /run/user/1001
+2026-12-19T15:58:19.4350595Z ================================================================================
+2026-12-19T15:58:19.4351629Z 
+2026-12-19T15:59:17.1956778Z 
+2026-12-19T15:59:17.1963379Z ********************************************************************************
+2026-12-19T15:59:17.1987910Z => Android library: Saved 11GiB
+2026-12-19T15:59:17.1993005Z ********************************************************************************
+2026-12-19T15:59:17.1993698Z 
+2026-12-19T15:59:28.1700933Z 
+2026-12-19T15:59:28.1706792Z ********************************************************************************
+2026-12-19T15:59:28.1725266Z => .NET runtime: Saved 6.2GiB
+2026-12-19T15:59:28.1732718Z ********************************************************************************
+2026-12-19T15:59:28.1733125Z 
+2026-12-19T15:59:31.1377515Z 
+2026-12-19T15:59:31.1383419Z ********************************************************************************
+2026-12-19T15:59:31.1400137Z => Haskell runtime: Saved 3.6GiB
+2026-12-19T15:59:31.1406182Z ********************************************************************************
+2026-12-19T15:59:31.1406735Z 
+2026-12-19T15:59:31.1471284Z 
+2026-12-19T15:59:31.1478438Z ================================================================================
+2026-12-19T15:59:31.1479140Z AFTER CLEAN-UP:
+2026-12-19T15:59:31.1479456Z 
+2026-12-19T15:59:31.1479599Z $ dh -h /
+2026-12-19T15:59:31.1479810Z 
+2026-12-19T15:59:31.1489420Z Filesystem      Size  Used Avail Use% Mounted on
+2026-12-19T15:59:31.1490186Z /dev/root       145G   39G  106G  27% /
+2026-12-19T15:59:31.1491002Z $ dh -a /
+2026-12-19T15:59:31.1491291Z 
+2026-12-19T15:59:31.1503067Z Filesystem     1K-blocks     Used Available Use% Mounted on
+2026-12-19T15:59:31.1503949Z /dev/root      151263856 40316452 110931020  27% /
+2026-12-19T15:59:31.1504570Z $ dh -a
+2026-12-19T15:59:31.1505739Z 
+2026-12-19T15:59:31.1518779Z Filesystem     1K-blocks     Used Available Use% Mounted on
+2026-12-19T15:59:31.1519503Z /dev/root      151263856 40316460 110931012  27% /
+2026-12-19T15:59:31.1520108Z devtmpfs         7429960        0   7429960   0% /dev
+2026-12-19T15:59:31.1520990Z proc                   0        0         0    - /proc
+2026-12-19T15:59:31.1521627Z sysfs                  0        0         0    - /sys
+2026-12-19T15:59:31.1522450Z securityfs             0        0         0    - /sys/kernel/security
+2026-12-19T15:59:31.1523142Z tmpfs            8183244       84   8183160   1% /dev/shm
+2026-12-19T15:59:31.1523807Z devpts                 0        0         0    - /dev/pts
+2026-12-19T15:59:31.1524452Z tmpfs            3273300     1016   3272284   1% /run
+2026-12-19T15:59:31.1525056Z tmpfs               5120        0      5120   0% /run/lock
+2026-12-19T15:59:31.1526539Z cgroup2                0        0         0    - /sys/fs/cgroup
+2026-12-19T15:59:31.1527006Z none                   0        0         0    - /sys/fs/pstore
+2026-12-19T15:59:31.1527583Z efivarfs               0        0         0    - /sys/firmware/efi/efivars
+2026-12-19T15:59:31.1528303Z bpf                    0        0         0    - /sys/fs/bpf
+2026-12-19T15:59:31.1528764Z systemd-1              -        -         -    - /proc/sys/fs/binfmt_misc
+2026-12-19T15:59:31.1529305Z hugetlbfs              0        0         0    - /dev/hugepages
+2026-12-19T15:59:31.1529772Z mqueue                 0        0         0    - /dev/mqueue
+2026-12-19T15:59:31.1530222Z debugfs                0        0         0    - /sys/kernel/debug
+2026-12-19T15:59:31.1531247Z tracefs                0        0         0    - /sys/kernel/tracing
+2026-12-19T15:59:31.1531908Z fusectl                0        0         0    - /sys/fs/fuse/connections
+2026-12-19T15:59:31.1532488Z configfs               0        0         0    - /sys/kernel/config
+2026-12-19T15:59:31.1532932Z /dev/sda16        901520    86408    751984  11% /boot
+2026-12-19T15:59:31.1533637Z /dev/sda15        106832     6250    100582   6% /boot/efi
+2026-12-19T15:59:31.1534187Z binfmt_misc            0        0         0    - /proc/sys/fs/binfmt_misc
+2026-12-19T15:59:31.1534665Z tmpfs            1636648       12   1636636   1% /run/user/1001
+2026-12-19T15:59:31.1535288Z ================================================================================
+2026-12-19T15:59:31.1535536Z 
+2026-12-19T15:59:31.1535544Z 
+2026-12-19T15:59:31.1535947Z /dev/root:
+2026-12-19T15:59:31.1536099Z 
+2026-12-19T15:59:31.1541934Z ********************************************************************************
+2026-12-19T15:59:31.1555070Z => Saved 21GiB
+2026-12-19T15:59:31.1563971Z ********************************************************************************
+2026-12-19T15:59:31.1564486Z 
+2026-12-19T15:59:31.1564715Z overall:
+2026-12-19T15:59:31.1565034Z 
+2026-12-19T15:59:31.1572381Z ********************************************************************************
+2026-12-19T15:59:31.1589490Z => Saved 21GiB
+2026-12-19T15:59:31.1597245Z ********************************************************************************
+2026-12-19T15:59:31.1597785Z 
+2026-12-19T15:59:31.1667133Z ##[end-action id=__jlumbroso_free-disk-space.__run;outcome=success;conclusion=success;duration_ms=71806]
+2026-12-19T15:59:31.1826226Z ##[group]Run actions/checkout@v7
+2026-12-19T15:59:31.1826663Z with:
+2026-12-19T15:59:31.1827037Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T15:59:31.1829686Z   token: ***
+2026-12-19T15:59:31.1829989Z   ssh-strict: true
+2026-12-19T15:59:31.1830302Z   ssh-user: git
+2026-12-19T15:59:31.1830815Z   persist-credentials: true
+2026-12-19T15:59:31.1831158Z   clean: true
+2026-12-19T15:59:31.1831521Z   sparse-checkout-cone-mode: true
+2026-12-19T15:59:31.1831918Z   fetch-depth: 1
+2026-12-19T15:59:31.1832223Z   fetch-tags: false
+2026-12-19T15:59:31.1832539Z   show-progress: true
+2026-12-19T15:59:31.1832843Z   lfs: false
+2026-12-19T15:59:31.1833173Z   submodules: false
+2026-12-19T15:59:31.1833478Z   set-safe-directory: true
+2026-12-19T15:59:31.1833958Z   allow-unsafe-pr-checkout: false
+2026-12-19T15:59:31.1834324Z ##[endgroup]
+2026-12-19T15:59:31.4452586Z Syncing repository: routaters/X6739-GKI-6.18
+2026-12-19T15:59:31.4454198Z ##[group]Getting Git version info
+2026-12-19T15:59:31.4454855Z Working directory is '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:59:31.4455648Z [command]/usr/bin/git version
+2026-12-19T15:59:31.4514939Z git version 2.56.1
+2026-12-19T15:59:31.4540046Z ##[endgroup]
+2026-12-19T15:59:31.4552969Z Temporarily overriding HOME='/home/runner/work/_temp/019ddd3a-5cc7-47e7-acbd-c650355d211f' before making global git config changes
+2026-12-19T15:59:31.4554315Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T15:59:31.4559709Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:59:31.4612158Z Deleting the contents of '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:59:31.4616111Z ##[group]Determining repository object format
+2026-12-19T15:59:31.4617174Z Detected SHA-256 repository object format
+2026-12-19T15:59:31.4618074Z ##[endgroup]
+2026-12-19T15:59:31.4618771Z ##[group]Initializing the repository
+2026-12-19T15:59:31.4622951Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:59:31.4739319Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T15:59:31.4740610Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T15:59:31.4741714Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T15:59:31.4742323Z hint: call:
+2026-12-19T15:59:31.4742950Z hint:
+2026-12-19T15:59:31.4743671Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T15:59:31.4744351Z hint:
+2026-12-19T15:59:31.4745216Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T15:59:31.4746354Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T15:59:31.4747005Z hint:
+2026-12-19T15:59:31.4747425Z hint: 	git branch -m <name>
+2026-12-19T15:59:31.4747963Z hint:
+2026-12-19T15:59:31.4748809Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T15:59:31.4749966Z Initialized empty Git repository in /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/
+2026-12-19T15:59:31.4757593Z [command]/usr/bin/git remote add origin https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:59:31.4815296Z ##[endgroup]
+2026-12-19T15:59:31.4815861Z ##[group]Disabling automatic garbage collection
+2026-12-19T15:59:31.4820194Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T15:59:31.4860048Z ##[endgroup]
+2026-12-19T15:59:31.4860983Z ##[group]Setting up auth
+2026-12-19T15:59:31.4861609Z Removing SSH command configuration
+2026-12-19T15:59:31.4868178Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T15:59:31.4906856Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T15:59:31.5305235Z Removing HTTP extra header
+2026-12-19T15:59:31.5312655Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T15:59:31.5348554Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T15:59:31.5569498Z Removing includeIf entries pointing to credentials config files
+2026-12-19T15:59:31.5570665Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T15:59:31.5611772Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T15:59:31.5848951Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T15:59:31.5892157Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path /home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T15:59:31.5963664Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T15:59:31.6004462Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T15:59:31.6042797Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T15:59:31.6076165Z ##[endgroup]
+2026-12-19T15:59:31.6076931Z ##[group]Fetching the repository
+2026-12-19T15:59:31.6084361Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6:refs/remotes/origin/main
+2026-12-19T15:59:31.8725668Z From https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:59:31.8726394Z  * [new ref]         b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6 -> origin/main
+2026-12-19T15:59:31.8736388Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T15:59:31.8774754Z   origin/main
+2026-12-19T15:59:31.8785187Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T15:59:31.8814093Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:59:31.8827013Z ##[endgroup]
+2026-12-19T15:59:31.8827578Z ##[group]Determining the checkout info
+2026-12-19T15:59:31.8828612Z ##[endgroup]
+2026-12-19T15:59:31.8829000Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T15:59:31.8891967Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T15:59:31.8927447Z ##[group]Checking out the ref
+2026-12-19T15:59:31.8932411Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T15:59:31.9057283Z Switched to a new branch 'main'
+2026-12-19T15:59:31.9063225Z branch 'main' set up to track 'origin/main'.
+2026-12-19T15:59:31.9068106Z ##[endgroup]
+2026-12-19T15:59:31.9111032Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T15:59:31.9137352Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:59:31.9265666Z ##[group]Run set -e
+2026-12-19T15:59:31.9266053Z [36;1mset -e[0m
+2026-12-19T15:59:31.9266397Z [36;1mif [ -d compat ]; then[0m
+2026-12-19T15:59:31.9266891Z [36;1m  mkdir -p mediatek/compat && cp -r compat/. mediatek/compat/[0m
+2026-12-19T15:59:31.9267412Z [36;1m  echo "compat staged into mediatek/compat"[0m
+2026-12-19T15:59:31.9267856Z [36;1melse[0m
+2026-12-19T15:59:31.9268211Z [36;1m  echo "repo compat/ not found at $PWD/compat"[0m
+2026-12-19T15:59:31.9268600Z [36;1m  exit 1[0m
+2026-12-19T15:59:31.9268943Z [36;1mfi[0m
+2026-12-19T15:59:31.9300566Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:59:31.9301006Z ##[endgroup]
+2026-12-19T15:59:31.9375068Z compat staged into mediatek/compat
+2026-12-19T15:59:31.9432207Z ##[group]Run actions/upload-artifact@v7
+2026-12-19T15:59:31.9432649Z with:
+2026-12-19T15:59:31.9432991Z   name: mediatek
+2026-12-19T15:59:31.9433344Z   path: mediatek
+2026-12-19T15:59:31.9433656Z   if-no-files-found: warn
+2026-12-19T15:59:31.9433961Z   compression-level: 6
+2026-12-19T15:59:31.9434773Z   overwrite: false
+2026-12-19T15:59:31.9435099Z   include-hidden-files: false
+2026-12-19T15:59:31.9435468Z   archive: true
+2026-12-19T15:59:31.9435781Z ##[endgroup]
+2026-12-19T15:59:32.1058305Z With the provided path, there will be 48 files uploaded
+2026-12-19T15:59:32.1064461Z Artifact name is valid!
+2026-12-19T15:59:32.1065760Z Root directory input is valid!
+2026-12-19T15:59:32.3365348Z Uploading artifact: mediatek.zip
+2026-12-19T15:59:32.3402778Z Beginning upload of artifact content to blob storage
+2026-12-19T15:59:32.5327266Z Uploaded bytes 104145
+2026-12-19T15:59:32.5437177Z Finished uploading artifact content to blob storage!
+2026-12-19T15:59:32.5438511Z SHA256 digest of uploaded artifact is 0a6f19cee6d0c70d17c9247e0cc27f232017d8c73d97ac01c0c00b36e3152204
+2026-12-19T15:59:32.5439285Z Finalizing artifact upload
+2026-12-19T15:59:32.8917008Z Artifact mediatek successfully finalized. Artifact ID 17317721969
+2026-12-19T15:59:32.8918137Z Artifact mediatek has been successfully uploaded! Final size is 104145 bytes. Artifact ID is 17317721969
+2026-12-19T15:59:32.8921409Z Artifact download URL: https://github.com/routaters/X6739-GKI-6.18/actions/runs/50507992002/artifacts/17317721969
+2026-12-19T15:59:32.9113882Z ##[group]Run feicong/android-kernel-build-action@v2
+2026-12-19T15:59:32.9114325Z with:
+2026-12-19T15:59:32.9114700Z   tag: android17-6.18
+2026-12-19T15:59:32.9115026Z   arch: aarch64
+2026-12-19T15:59:32.9115360Z   module-path: mediatek
+2026-12-19T15:59:32.9115728Z   module-name: mediatek
+2026-12-19T15:59:32.9116051Z   registry: ghcr
+2026-12-19T15:59:32.9116395Z ##[endgroup]
+2026-12-19T15:59:32.9126420Z ##[start-action display=Download LKM source code;id=__feicong_android-kernel-build-action.__actions_download-artifact]
+2026-12-19T15:59:32.9174776Z ##[group]Run actions/download-artifact@v8
+2026-12-19T15:59:32.9175201Z with:
+2026-12-19T15:59:32.9175558Z   name: mediatek
+2026-12-19T15:59:32.9175887Z   path: mediatek
+2026-12-19T15:59:32.9176257Z   merge-multiple: false
+2026-12-19T15:59:32.9176620Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T15:59:32.9177050Z   run-id: 50507992002
+2026-12-19T15:59:32.9177385Z   skip-decompress: false
+2026-12-19T15:59:32.9177916Z   digest-mismatch: error
+2026-12-19T15:59:32.9178258Z ##[endgroup]
+2026-12-19T15:59:33.0568570Z Downloading single artifact
+2026-12-19T15:59:33.1825088Z Preparing to download the following artifacts:
+2026-12-19T15:59:33.1826756Z - mediatek (ID: 17317721969, Size: 104145, Expected Digest: sha256:0a6f19cee6d0c70d17c9247e0cc27f232017d8c73d97ac01c0c00b36e3152204)
+2026-12-19T15:59:33.4026382Z Redirecting to blob download url: https://productionresultssa17.blob.core.windows.net/actions-results/2621bda1-60ba-89c0-ada2-945382a3f324/workflow-job-run-8388cedb-c081-5ed9-9b02-972f0875a788/artifacts/7ae9124bce80884731d3baf1be2861c8966000ce089a517e401b7994766acf0a.zip
+2026-12-19T15:59:33.4027760Z Starting download of artifact to: /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/mediatek
+2026-12-19T15:59:33.4519161Z (node:2386) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-19T15:59:33.4520189Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T15:59:33.4900718Z SHA256 digest of downloaded artifact is 0a6f19cee6d0c70d17c9247e0cc27f232017d8c73d97ac01c0c00b36e3152204
+2026-12-19T15:59:33.4901557Z Artifact download completed successfully.
+2026-12-19T15:59:33.4902184Z Total of 1 artifact(s) downloaded
+2026-12-19T15:59:33.4905186Z Download artifact has finished successfully
+2026-12-19T15:59:33.4981879Z ##[end-action id=__feicong_android-kernel-build-action.__actions_download-artifact;outcome=success;conclusion=success;duration_ms=585]
+2026-12-19T15:59:33.4987084Z ##[start-action display=Validate inputs;id=__feicong_android-kernel-build-action.__run]
+2026-12-19T15:59:33.5013193Z ##[group]Run set -euo pipefail
+2026-12-19T15:59:33.5013671Z [36;1mset -euo pipefail[0m
+2026-12-19T15:59:33.5014091Z [36;1mvalid_tags=([0m
+2026-12-19T15:59:33.5014418Z [36;1m  android13-5.15[0m
+2026-12-19T15:59:33.5014793Z [36;1m  android14-5.15[0m
+2026-12-19T15:59:33.5015165Z [36;1m  android14-6.1[0m
+2026-12-19T15:59:33.5015522Z [36;1m  android15-6.1[0m
+2026-12-19T15:59:33.5015903Z [36;1m  android15-6.6[0m
+2026-12-19T15:59:33.5016361Z [36;1m  android16-6.6[0m
+2026-12-19T15:59:33.5016740Z [36;1m  android16-6.12[0m
+2026-12-19T15:59:33.5017094Z [36;1m  android17-6.12[0m
+2026-12-19T15:59:33.5017405Z [36;1m  android17-6.18[0m
+2026-12-19T15:59:33.5017790Z [36;1m)[0m
+2026-12-19T15:59:33.5018156Z [36;1mif [[ ! " ${valid_tags[*]} " =~ " ${DDDK_TAG} " ]]; then[0m
+2026-12-19T15:59:33.5018698Z [36;1m  printf 'Invalid tag: %s. Supported tags: %s\n' \[0m
+2026-12-19T15:59:33.5019160Z [36;1m    "$DDDK_TAG" "${valid_tags[*]}" >&2[0m
+2026-12-19T15:59:33.5019543Z [36;1m  exit 1[0m
+2026-12-19T15:59:33.5019910Z [36;1mfi[0m
+2026-12-19T15:59:33.5020199Z [36;1mcase "$DDDK_ARCH" in[0m
+2026-12-19T15:59:33.5021102Z [36;1m  aarch64|arm64) ;;[0m
+2026-12-19T15:59:33.5021441Z [36;1m  *)[0m
+2026-12-19T15:59:33.5021882Z [36;1m    printf 'Invalid arch: %s. Droid DDK v2 builds ARM64 modules.\n' \[0m
+2026-12-19T15:59:33.5022516Z [36;1m      "$DDDK_ARCH" >&2[0m
+2026-12-19T15:59:33.5022870Z [36;1m    exit 1[0m
+2026-12-19T15:59:33.5023257Z [36;1m    ;;[0m
+2026-12-19T15:59:33.5023548Z [36;1mesac[0m
+2026-12-19T15:59:33.5023893Z [36;1mcase "$DDDK_REGISTRY" in[0m
+2026-12-19T15:59:33.5024297Z [36;1m  ghcr|dockerhub) ;;[0m
+2026-12-19T15:59:33.5024676Z [36;1m  *)[0m
+2026-12-19T15:59:33.5025115Z [36;1m    printf 'Invalid registry: %s. Supported registries: ghcr, dockerhub.\n' \[0m
+2026-12-19T15:59:33.5025659Z [36;1m      "$DDDK_REGISTRY" >&2[0m
+2026-12-19T15:59:33.5026022Z [36;1m    exit 1[0m
+2026-12-19T15:59:33.5026344Z [36;1m    ;;[0m
+2026-12-19T15:59:33.5026689Z [36;1mesac[0m
+2026-12-19T15:59:33.5027014Z [36;1mif [[ ! -d "$MODULE_DIR" ]]; then[0m
+2026-12-19T15:59:33.5027535Z [36;1m  printf 'Module directory does not exist: %s\n' "$MODULE_DIR" >&2[0m
+2026-12-19T15:59:33.5027980Z [36;1m  exit 2[0m
+2026-12-19T15:59:33.5028312Z [36;1mfi[0m
+2026-12-19T15:59:33.5028683Z [36;1mif [[ ! -f "$MODULE_DIR/Makefile" ]]; then[0m
+2026-12-19T15:59:33.5029179Z [36;1m  printf 'Module Makefile does not exist: %s/Makefile\n' "$MODULE_DIR" >&2[0m
+2026-12-19T15:59:33.5029697Z [36;1m  exit 3[0m
+2026-12-19T15:59:33.5029996Z [36;1mfi[0m
+2026-12-19T15:59:33.5030694Z [36;1mif [[ ! -f "$MODULE_DIR/$MODULE_DIR.c" ]]; then[0m
+2026-12-19T15:59:33.5031168Z [36;1m  printf 'Module source does not exist: %s/%s.c\n' \[0m
+2026-12-19T15:59:33.5031654Z [36;1m    "$MODULE_DIR" "$MODULE_DIR" >&2[0m
+2026-12-19T15:59:33.5032035Z [36;1m  exit 4[0m
+2026-12-19T15:59:33.5032339Z [36;1mfi[0m
+2026-12-19T15:59:33.5060865Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T15:59:33.5061413Z env:
+2026-12-19T15:59:33.5061789Z   DDDK_TAG: android17-6.18
+2026-12-19T15:59:33.5062208Z   DDDK_ARCH: aarch64
+2026-12-19T15:59:33.5062541Z   MODULE_DIR: mediatek
+2026-12-19T15:59:33.5062914Z   DDDK_REGISTRY: ghcr
+2026-12-19T15:59:33.5063270Z ##[endgroup]
+2026-12-19T15:59:33.5120121Z ##[end-action id=__feicong_android-kernel-build-action.__run;outcome=success;conclusion=success;duration_ms=13]
+2026-12-19T15:59:33.5146709Z ##[start-action display=Install dddk;id=__feicong_android-kernel-build-action.__run_2]
+2026-12-19T15:59:33.5168656Z ##[group]Run set -euo pipefail
+2026-12-19T15:59:33.5169116Z [36;1mset -euo pipefail[0m
+2026-12-19T15:59:33.5169514Z [36;1mmkdir -p "$DDDK_BIN_DIR"[0m
+2026-12-19T15:59:33.5169996Z [36;1mcurl --proto '=https' --tlsv1.2 --fail --silent --show-error \[0m
+2026-12-19T15:59:33.5170707Z [36;1m  --location --retry 3 --retry-all-errors \[0m
+2026-12-19T15:59:33.5171166Z [36;1m  --output "$DDDK_BIN_DIR/dddk" \[0m
+2026-12-19T15:59:33.5171849Z [36;1m  https://raw.githubusercontent.com/feicong/droid-ddk/27fe0677f816b09d1cc680cd33634262ad572fd1/scripts/dddk[0m
+2026-12-19T15:59:33.5172454Z [36;1mchmod 0755 "$DDDK_BIN_DIR/dddk"[0m
+2026-12-19T15:59:33.5172871Z [36;1mcase "$DDDK_REGISTRY" in[0m
+2026-12-19T15:59:33.5173250Z [36;1m  ghcr) dddk_source=github ;;[0m
+2026-12-19T15:59:33.5173665Z [36;1m  dockerhub) dddk_source=docker ;;[0m
+2026-12-19T15:59:33.5174092Z [36;1mesac[0m
+2026-12-19T15:59:33.5174458Z [36;1mprintf 'version=%s\nmode=docker\nsource=%s\n' \[0m
+2026-12-19T15:59:33.5175071Z [36;1m  "$DDDK_TAG" "$dddk_source" > .dddk-config[0m
+2026-12-19T15:59:33.5175460Z [36;1mchmod 0600 .dddk-config[0m
+2026-12-19T15:59:33.5175919Z [36;1mprintf '%s\n' "$DDDK_BIN_DIR" >> "$GITHUB_PATH"[0m
+2026-12-19T15:59:33.5201968Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T15:59:33.5202454Z env:
+2026-12-19T15:59:33.5202839Z   DDDK_BIN_DIR: /home/runner/work/_temp/droid-ddk/bin
+2026-12-19T15:59:33.5203280Z   DDDK_REGISTRY: ghcr
+2026-12-19T15:59:33.5203656Z   DDDK_TAG: android17-6.18
+2026-12-19T15:59:33.5204008Z ##[endgroup]
+2026-12-19T15:59:33.6275094Z ##[end-action id=__feicong_android-kernel-build-action.__run_2;outcome=success;conclusion=success;duration_ms=112]
+2026-12-19T15:59:33.6279573Z ##[start-action display=Pull Droid DDK image;id=__feicong_android-kernel-build-action.__run_3]
+2026-12-19T15:59:33.6303765Z ##[group]Run set -euo pipefail
+2026-12-19T15:59:33.6304259Z [36;1mset -euo pipefail[0m
+2026-12-19T15:59:33.6304701Z [36;1mdddk pull --target "$DDDK_TAG"[0m
+2026-12-19T15:59:33.6335829Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T15:59:33.6336272Z env:
+2026-12-19T15:59:33.6336678Z   DDDK_TAG: android17-6.18
+2026-12-19T15:59:33.6337028Z ##[endgroup]
+2026-12-19T15:59:33.6473605Z Pulling image: ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T15:59:34.2541712Z android17-6.18: Pulling from feicong/droid-ddk
+2026-12-19T15:59:34.3766657Z ed819469700f: Pulling fs layer
+2026-12-19T15:59:34.3767370Z a3679419df18: Pulling fs layer
+2026-12-19T15:59:34.3767731Z d3631a7c4155: Pulling fs layer
+2026-12-19T15:59:34.3768139Z 8c3891dd40a7: Pulling fs layer
+2026-12-19T15:59:34.3768487Z fcd0a6d9e0ee: Pulling fs layer
+2026-12-19T15:59:34.3768913Z b7dd2e6e39ae: Pulling fs layer
+2026-12-19T15:59:34.3769267Z 29d5f64ef9d6: Pulling fs layer
+2026-12-19T15:59:34.3769645Z 4f4fb700ef54: Pulling fs layer
+2026-12-19T15:59:34.3770141Z 504cedf6bce0: Pulling fs layer
+2026-12-19T15:59:34.3770741Z 7bb0824d7c23: Pulling fs layer
+2026-12-19T15:59:34.3771163Z 8c3891dd40a7: Waiting
+2026-12-19T15:59:34.3771604Z fcd0a6d9e0ee: Waiting
+2026-12-19T15:59:34.3771903Z b7dd2e6e39ae: Waiting
+2026-12-19T15:59:34.3772280Z 29d5f64ef9d6: Waiting
+2026-12-19T15:59:34.3772611Z 4f4fb700ef54: Waiting
+2026-12-19T15:59:34.3772929Z 504cedf6bce0: Waiting
+2026-12-19T15:59:34.3773266Z 7bb0824d7c23: Waiting
+2026-12-19T15:59:34.4793274Z a3679419df18: Download complete
+2026-12-19T15:59:34.6577750Z ed819469700f: Verifying Checksum
+2026-12-19T15:59:34.6578882Z ed819469700f: Download complete
+2026-12-19T15:59:34.7961809Z fcd0a6d9e0ee: Verifying Checksum
+2026-12-19T15:59:34.7963912Z fcd0a6d9e0ee: Download complete
+2026-12-19T15:59:34.9420520Z b7dd2e6e39ae: Verifying Checksum
+2026-12-19T15:59:34.9422042Z b7dd2e6e39ae: Download complete
+2026-12-19T15:59:35.1528641Z 29d5f64ef9d6: Verifying Checksum
+2026-12-19T15:59:35.1529517Z 29d5f64ef9d6: Download complete
+2026-12-19T15:59:35.1656806Z 8c3891dd40a7: Verifying Checksum
+2026-12-19T15:59:35.1657496Z 8c3891dd40a7: Download complete
+2026-12-19T15:59:35.2558986Z 4f4fb700ef54: Verifying Checksum
+2026-12-19T15:59:35.2559647Z 4f4fb700ef54: Download complete
+2026-12-19T15:59:36.8776498Z ed819469700f: Pull complete
+2026-12-19T15:59:38.8877854Z d3631a7c4155: Verifying Checksum
+2026-12-19T15:59:38.8878561Z d3631a7c4155: Download complete
+2026-12-19T15:59:44.5604804Z a3679419df18: Pull complete
+2026-12-19T15:59:53.1478518Z 504cedf6bce0: Verifying Checksum
+2026-12-19T15:59:53.1479288Z 504cedf6bce0: Download complete
+2026-12-19T15:59:54.1369620Z 7bb0824d7c23: Verifying Checksum
+2026-12-19T15:59:54.1370117Z 7bb0824d7c23: Download complete
+2026-12-19T16:00:09.2059110Z d3631a7c4155: Pull complete
+2026-12-19T16:00:12.3731723Z 8c3891dd40a7: Pull complete
+2026-12-19T16:00:12.3829611Z fcd0a6d9e0ee: Pull complete
+2026-12-19T16:00:12.3983958Z b7dd2e6e39ae: Pull complete
+2026-12-19T16:00:12.4704759Z 29d5f64ef9d6: Pull complete
+2026-12-19T16:00:12.4790849Z 4f4fb700ef54: Pull complete
+2026-12-19T16:00:52.2450952Z 504cedf6bce0: Pull complete
+2026-12-19T16:01:44.2480048Z 7bb0824d7c23: Pull complete
+2026-12-19T16:01:44.2529381Z Digest: sha256:4491870254ba36536f18d71866ce8060fe10a9d071231798c472f64c04323be9
+2026-12-19T16:01:44.2543678Z Status: Downloaded newer image for ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T16:01:44.2563132Z ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T16:01:44.2593417Z ##[end-action id=__feicong_android-kernel-build-action.__run_3;outcome=success;conclusion=success;duration_ms=130631]
+2026-12-19T16:01:44.2598545Z ##[start-action display=Build kernel module;id=__feicong_android-kernel-build-action.__run_4]
+2026-12-19T16:01:44.2620999Z ##[group]Run set -euo pipefail
+2026-12-19T16:01:44.2621442Z [36;1mset -euo pipefail[0m
+2026-12-19T16:01:44.2621921Z [36;1mdddk build --target "$DDDK_TAG" --module "$MODULE_DIR"[0m
+2026-12-19T16:01:44.2649245Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T16:01:44.2649804Z env:
+2026-12-19T16:01:44.2650179Z   DDDK_TAG: android17-6.18
+2026-12-19T16:01:44.2650741Z   MODULE_DIR: mediatek
+2026-12-19T16:01:44.2651279Z ##[endgroup]
+2026-12-19T16:01:44.2783689Z Building in container: ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T16:01:44.4750688Z make: Entering directory '/opt/droid-ddk/src/android17-6.18'
+2026-12-19T16:01:44.4811127Z make[1]: Entering directory '/build'
+2026-12-19T16:01:44.9428889Z   CC [M]  mediatek.o
+2026-12-19T16:01:45.3139624Z   CC [M]  wave2/emi/emi.o
+2026-12-19T16:01:45.7677041Z wave2/emi/emi.c:386:9: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7678324Z   386 |         tmp = (test_bit(8, &addr) & test_bit(0, &disph)) ? 1 : 0;
+2026-12-19T16:01:45.7680940Z       |               ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7684171Z       |                                   &&
+2026-12-19T16:01:45.7685146Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7686165Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7686809Z       |                                         ^
+2026-12-19T16:01:45.7687792Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7688722Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7689490Z       |         ^
+2026-12-19T16:01:45.7690149Z wave2/emi/emi.c:386:9: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7691204Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7691889Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7692322Z       |                                         ^
+2026-12-19T16:01:45.7692961Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7693579Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7694080Z       |         ^
+2026-12-19T16:01:45.7694596Z wave2/emi/emi.c:387:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7695230Z   387 |         tmp ^= (test_bit(9, &addr) & test_bit(1, &disph)) ? 1 : 0;
+2026-12-19T16:01:45.7695772Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7696150Z       |                                    &&
+2026-12-19T16:01:45.7696771Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7697381Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7697909Z       |                                         ^
+2026-12-19T16:01:45.7700271Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7701844Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7702929Z       |         ^
+2026-12-19T16:01:45.7703800Z wave2/emi/emi.c:387:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7704920Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7705907Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7706874Z       |                                         ^
+2026-12-19T16:01:45.7707840Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7708795Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7709532Z       |         ^
+2026-12-19T16:01:45.7711012Z wave2/emi/emi.c:388:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7711998Z   388 |         tmp ^= (test_bit(10, &addr) & test_bit(2, &disph)) ? 1 : 0;
+2026-12-19T16:01:45.7712753Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7713550Z       |                                     &&
+2026-12-19T16:01:45.7714547Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7716109Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7717297Z       |                                         ^
+2026-12-19T16:01:45.7718661Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7720268Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7721451Z       |         ^
+2026-12-19T16:01:45.7722820Z wave2/emi/emi.c:388:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7724050Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7725085Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7725878Z       |                                         ^
+2026-12-19T16:01:45.7726771Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7727656Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7728358Z       |         ^
+2026-12-19T16:01:45.7729144Z wave2/emi/emi.c:389:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7730265Z   389 |         tmp ^= (test_bit(11, &addr) & test_bit(3, &disph)) ? 1 : 0;
+2026-12-19T16:01:45.7731112Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7731712Z       |                                     &&
+2026-12-19T16:01:45.7732579Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7733540Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7734415Z       |                                         ^
+2026-12-19T16:01:45.7735254Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7736203Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7736849Z       |         ^
+2026-12-19T16:01:45.7737514Z wave2/emi/emi.c:389:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7738631Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7739580Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7740556Z       |                                         ^
+2026-12-19T16:01:45.7742021Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7743513Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7744256Z       |         ^
+2026-12-19T16:01:45.7745205Z wave2/emi/emi.c:738:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7746249Z   738 |         ret ^= (test_bit(16, &addr) & test_bit(0, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7746986Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7747745Z       |                                     &&
+2026-12-19T16:01:45.7748657Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7749838Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7751020Z       |                                         ^
+2026-12-19T16:01:45.7751966Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7753098Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7753772Z       |         ^
+2026-12-19T16:01:45.7754627Z wave2/emi/emi.c:738:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7755767Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7756908Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7757656Z       |                                         ^
+2026-12-19T16:01:45.7758610Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7759696Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7760501Z       |         ^
+2026-12-19T16:01:45.7761520Z wave2/emi/emi.c:739:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7762651Z   739 |         ret ^= (test_bit(17, &addr) & test_bit(1, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7763436Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7764104Z       |                                     &&
+2026-12-19T16:01:45.7764986Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7766056Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7766774Z       |                                         ^
+2026-12-19T16:01:45.7767739Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7768691Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7769387Z       |         ^
+2026-12-19T16:01:45.7770138Z wave2/emi/emi.c:739:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7771379Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7772423Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7773065Z       |                                         ^
+2026-12-19T16:01:45.7774019Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7774895Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7775493Z       |         ^
+2026-12-19T16:01:45.7776295Z wave2/emi/emi.c:740:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7777241Z   740 |         ret ^= (test_bit(18, &addr) & test_bit(2, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7777989Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7778536Z       |                                     &&
+2026-12-19T16:01:45.7779468Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7780947Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7781655Z       |                                         ^
+2026-12-19T16:01:45.7782594Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7783559Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7784304Z       |         ^
+2026-12-19T16:01:45.7784941Z wave2/emi/emi.c:740:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7786129Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7787353Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7788078Z       |                                         ^
+2026-12-19T16:01:45.7789002Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7790037Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7791274Z       |         ^
+2026-12-19T16:01:45.7792109Z wave2/emi/emi.c:741:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7793260Z   741 |         ret ^= (test_bit(19, &addr) & test_bit(3, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7793995Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7794722Z       |                                     &&
+2026-12-19T16:01:45.7795685Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7797396Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7798190Z       |                                         ^
+2026-12-19T16:01:45.7799005Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7800190Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7801027Z       |         ^
+2026-12-19T16:01:45.7801726Z wave2/emi/emi.c:741:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7802831Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7803920Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7804611Z       |                                         ^
+2026-12-19T16:01:45.7805427Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7806446Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7807171Z       |         ^
+2026-12-19T16:01:45.7807943Z wave2/emi/emi.c:742:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7809022Z   742 |         ret ^= (test_bit(20, &addr) & test_bit(4, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7809747Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7810575Z       |                                     &&
+2026-12-19T16:01:45.7811517Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7812528Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7813250Z       |                                         ^
+2026-12-19T16:01:45.7814193Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7815092Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7815859Z       |         ^
+2026-12-19T16:01:45.7816488Z wave2/emi/emi.c:742:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7817823Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7818821Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7819563Z       |                                         ^
+2026-12-19T16:01:45.7820584Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7821511Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7822208Z       |         ^
+2026-12-19T16:01:45.7822970Z wave2/emi/emi.c:743:10: error: use of bitwise '&' with boolean operands [-Werror,-Wbitwise-instead-of-logical]
+2026-12-19T16:01:45.7823969Z   743 |         ret ^= (test_bit(21, &addr) & test_bit(5, &magic)) ? 1 : 0;
+2026-12-19T16:01:45.7824811Z       |                ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.7825381Z       |                                     &&
+2026-12-19T16:01:45.7826272Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7827226Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7827939Z       |                                         ^
+2026-12-19T16:01:45.7828752Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7829709Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7830530Z       |         ^
+2026-12-19T16:01:45.7831160Z wave2/emi/emi.c:743:10: note: cast one or both operands to int to silence this warning
+2026-12-19T16:01:45.7832240Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:60:29: note: expanded from macro 'test_bit'
+2026-12-19T16:01:45.7833180Z    60 | #define test_bit(nr, addr)              bitop(_test_bit, nr, addr)
+2026-12-19T16:01:45.7833878Z       |                                         ^
+2026-12-19T16:01:45.7834726Z /opt/droid-ddk/src/android17-6.18/include/linux/bitops.h:43:2: note: expanded from macro 'bitop'
+2026-12-19T16:01:45.7835623Z    43 |         ((__builtin_constant_p(nr) &&                                   \
+2026-12-19T16:01:45.7836317Z       |         ^
+2026-12-19T16:01:45.7837152Z wave2/emi/emi.c:1061:13: error: cast to smaller integer type 'int' from 'const void *' [-Werror,-Wvoid-pointer-to-int-cast]
+2026-12-19T16:01:45.7838283Z  1061 |         cen->ver = (int)of_device_get_match_data(&pdev->dev);
+2026-12-19T16:01:45.7838945Z       |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026-12-19T16:01:45.8014340Z wave2/emi/emi.c:1274:16: error: use of undeclared identifier 'MTK_SIP_EMIMPU_CONTROL'
+2026-12-19T16:01:45.8015235Z  1274 |         arm_smccc_smc(MTK_SIP_EMIMPU_CONTROL, MTK_EMIDBG_DUMP,
+2026-12-19T16:01:45.8015875Z       |                       ^
+2026-12-19T16:01:45.8203402Z wave2/emi/emi.c:1277:17: error: use of undeclared identifier 'MTK_SIP_EMIMPU_CONTROL'
+2026-12-19T16:01:45.8204391Z  1277 |                 arm_smccc_smc(MTK_SIP_EMIMPU_CONTROL, MTK_EMIDBG_MSG,
+2026-12-19T16:01:45.8205266Z       |                               ^
+2026-12-19T16:01:45.8207386Z wave2/emi/emi.c:1281:4: error: format specifies type 'int' but the argument has type 'unsigned long' [-Werror,-Wformat]
+2026-12-19T16:01:45.8208827Z  1280 |                 pr_info("%s: %d, 0x%x, 0x%x, 0x%x\n", __func__,
+2026-12-19T16:01:45.8209428Z       |                              ~~
+2026-12-19T16:01:45.8209925Z       |                              %lu
+2026-12-19T16:01:45.8210882Z  1281 |                         smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
+2026-12-19T16:01:45.8211562Z       |                         ^~~~~~~~~~
+2026-12-19T16:01:45.8212594Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+2026-12-19T16:01:45.8213582Z   585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+2026-12-19T16:01:45.8215038Z       |                                 ~~~     ^~~~~~~~~~~
+2026-12-19T16:01:45.8216162Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+2026-12-19T16:01:45.8217257Z   512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+2026-12-19T16:01:45.8218062Z       |                                                     ~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8219018Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+2026-12-19T16:01:45.8219980Z   484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+2026-12-19T16:01:45.8220769Z       |                         ~~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8221696Z wave2/emi/emi.c:1281:16: error: format specifies type 'unsigned int' but the argument has type 'unsigned long' [-Werror,-Wformat]
+2026-12-19T16:01:45.8222873Z  1280 |                 pr_info("%s: %d, 0x%x, 0x%x, 0x%x\n", __func__,
+2026-12-19T16:01:45.8223554Z       |                                    ~~
+2026-12-19T16:01:45.8224174Z       |                                    %lx
+2026-12-19T16:01:45.8224767Z  1281 |                         smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
+2026-12-19T16:01:45.8225414Z       |                                     ^~~~~~~~~~
+2026-12-19T16:01:45.8226213Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+2026-12-19T16:01:45.8227058Z   585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+2026-12-19T16:01:45.8227697Z       |                                 ~~~     ^~~~~~~~~~~
+2026-12-19T16:01:45.8228492Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+2026-12-19T16:01:45.8229389Z   512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+2026-12-19T16:01:45.8230100Z       |                                                     ~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8232350Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+2026-12-19T16:01:45.8233330Z   484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+2026-12-19T16:01:45.8233923Z       |                         ~~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8234895Z wave2/emi/emi.c:1281:28: error: format specifies type 'unsigned int' but the argument has type 'unsigned long' [-Werror,-Wformat]
+2026-12-19T16:01:45.8235895Z  1280 |                 pr_info("%s: %d, 0x%x, 0x%x, 0x%x\n", __func__,
+2026-12-19T16:01:45.8236539Z       |                                          ~~
+2026-12-19T16:01:45.8237073Z       |                                          %lx
+2026-12-19T16:01:45.8237679Z  1281 |                         smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
+2026-12-19T16:01:45.8238304Z       |                                                 ^~~~~~~~~~
+2026-12-19T16:01:45.8239052Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+2026-12-19T16:01:45.8239955Z   585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+2026-12-19T16:01:45.8240712Z       |                                 ~~~     ^~~~~~~~~~~
+2026-12-19T16:01:45.8241536Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+2026-12-19T16:01:45.8242504Z   512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+2026-12-19T16:01:45.8243197Z       |                                                     ~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8244117Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+2026-12-19T16:01:45.8244948Z   484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+2026-12-19T16:01:45.8245624Z       |                         ~~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8246580Z wave2/emi/emi.c:1281:40: error: format specifies type 'unsigned int' but the argument has type 'unsigned long' [-Werror,-Wformat]
+2026-12-19T16:01:45.8247958Z  1280 |                 pr_info("%s: %d, 0x%x, 0x%x, 0x%x\n", __func__,
+2026-12-19T16:01:45.8248507Z       |                                                ~~
+2026-12-19T16:01:45.8248995Z       |                                                %lx
+2026-12-19T16:01:45.8249635Z  1281 |                         smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
+2026-12-19T16:01:45.8250193Z       |                                                             ^~~~~~~~~~
+2026-12-19T16:01:45.8251149Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:585:34: note: expanded from macro 'pr_info'
+2026-12-19T16:01:45.8251898Z   585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+2026-12-19T16:01:45.8252477Z       |                                 ~~~     ^~~~~~~~~~~
+2026-12-19T16:01:45.8253332Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:512:60: note: expanded from macro 'printk'
+2026-12-19T16:01:45.8254149Z   512 | #define printk(fmt, ...) printk_index_wrap(_printk, fmt, ##__VA_ARGS__)
+2026-12-19T16:01:45.8254845Z       |                                                     ~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8255605Z /opt/droid-ddk/src/android17-6.18/include/linux/printk.h:484:19: note: expanded from macro 'printk_index_wrap'
+2026-12-19T16:01:45.8256511Z   484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+2026-12-19T16:01:45.8257045Z       |                         ~~~~    ^~~~~~~~~~~
+2026-12-19T16:01:45.8257476Z 17 errors generated.
+2026-12-19T16:01:45.8291301Z make[3]: *** [/opt/droid-ddk/src/android17-6.18/scripts/Makefile.build:291: wave2/emi/emi.o] Error 1
+2026-12-19T16:01:45.8293678Z make[2]: *** [/opt/droid-ddk/src/android17-6.18/Makefile:2080: .] Error 2
+2026-12-19T16:01:45.8294676Z make[1]: Leaving directory '/build'
+2026-12-19T16:01:45.8295555Z make[1]: *** [/opt/droid-ddk/src/android17-6.18/Makefile:266: __sub-make] Error 2
+2026-12-19T16:01:45.8297209Z make: *** [Makefile:266: __sub-make] Error 2
+2026-12-19T16:01:45.8297824Z make: Leaving directory '/opt/droid-ddk/src/android17-6.18'
+2026-12-19T16:01:45.9207518Z ##[error]Process completed with exit code 2.
+2026-12-19T16:01:45.9215792Z ##[end-action id=__feicong_android-kernel-build-action.__run_4;outcome=failure;conclusion=failure;duration_ms=1661]
+2026-12-19T16:01:45.9221760Z ##[start-action display=Prepare artifacts;id=__feicong_android-kernel-build-action.__run_5]
+2026-12-19T16:01:45.9225786Z ##[end-action id=__feicong_android-kernel-build-action.__run_5;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-19T16:01:45.9359619Z ##[start-action display=Upload kernel artifacts;id=__feicong_android-kernel-build-action.__actions_upload-artifact]
+2026-12-19T16:01:45.9362758Z ##[end-action id=__feicong_android-kernel-build-action.__actions_upload-artifact;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-19T16:01:45.9471398Z Post job cleanup.
+2026-12-19T16:01:46.0361900Z [command]/usr/bin/git version
+2026-12-19T16:01:46.0419090Z git version 2.56.1
+2026-12-19T16:01:46.0454874Z Temporarily overriding HOME='/home/runner/work/_temp/98802f8e-f69d-42ca-a6e9-d3a06b1f9fec' before making global git config changes
+2026-12-19T16:01:46.0456272Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T16:01:46.0461420Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T16:01:46.0498545Z Removing SSH command configuration
+2026-12-19T16:01:46.0505696Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T16:01:46.0545104Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T16:01:46.0777772Z Removing HTTP extra header
+2026-12-19T16:01:46.0783013Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T16:01:46.0823814Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T16:01:46.1082123Z Removing includeIf entries pointing to credentials config files
+2026-12-19T16:01:46.1083016Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T16:01:46.1111751Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T16:01:46.1113011Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T16:01:46.1114072Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T16:01:46.1114741Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T16:01:46.1116505Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T16:01:46.1139927Z /home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T16:01:46.1160284Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-f643efbb\-a2e8\-4dc5\-9a09\-f83eb2e7c6be\.config
+2026-12-19T16:01:46.1197478Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T16:01:46.1224963Z /home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T16:01:46.1245123Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-f643efbb\-a2e8\-4dc5\-9a09\-f83eb2e7c6be\.config
+2026-12-19T16:01:46.1283548Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T16:01:46.1311647Z /github/runner_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T16:01:46.1332948Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f643efbb\-a2e8\-4dc5\-9a09\-f83eb2e7c6be\.config
+2026-12-19T16:01:46.1361362Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T16:01:46.1385900Z /github/runner_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config
+2026-12-19T16:01:46.1394517Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f643efbb\-a2e8\-4dc5\-9a09\-f83eb2e7c6be\.config
+2026-12-19T16:01:46.1434376Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T16:01:46.1638765Z Removing credentials config '/home/runner/work/_temp/git-credentials-f643efbb-a2e8-4dc5-9a09-f83eb2e7c6be.config'
+2026-12-19T16:01:46.1786132Z Cleaning up orphan processes

@@ -1,0 +1,431 @@
+﻿2026-12-19T15:58:08.5734845Z Current runner version: '2.338.2'
+2026-12-19T15:58:08.5756134Z ##[group]Runner Image Provisioner
+2026-12-19T15:58:08.5756908Z Hosted Compute Agent
+2026-12-19T15:58:08.5757413Z Version: 20261111.635
+2026-12-19T15:58:08.5757998Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T15:58:08.5758609Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T15:58:08.5759156Z Worker ID: {8740875a-64d2-4200-9083-a1c47a9e47dd}
+2026-12-19T15:58:08.5759876Z Region: westcentralus
+2026-12-19T15:58:08.5760383Z Cloud: Azure
+2026-12-19T15:58:08.5760872Z ##[endgroup]
+2026-12-19T15:58:08.5762091Z ##[group]Operating System
+2026-12-19T15:58:08.5762593Z Ubuntu
+2026-12-19T15:58:08.5763147Z 24.04.5
+2026-12-19T15:58:08.5763591Z LTS
+2026-12-19T15:58:08.5764057Z ##[endgroup]
+2026-12-19T15:58:08.5764553Z ##[group]Runner Image
+2026-12-19T15:58:08.5765061Z Image: ubuntu-24.04
+2026-12-19T15:58:08.5765838Z Version: 20261129.29.1
+2026-12-19T15:58:08.5766898Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T15:58:08.5768174Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T15:58:08.5768944Z ##[endgroup]
+2026-12-19T15:58:08.5770022Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T15:58:08.5771801Z Contents: read
+2026-12-19T15:58:08.5772617Z Metadata: read
+2026-12-19T15:58:08.5773146Z Packages: read
+2026-12-19T15:58:08.5773684Z ##[endgroup]
+2026-12-19T15:58:08.5775410Z Secret source: Actions
+2026-12-19T15:58:08.5776357Z Cache mode: write
+2026-12-19T15:58:08.5777014Z Prepare workflow directory
+2026-12-19T15:58:08.6049721Z Prepare all required actions
+2026-12-19T15:58:08.6105184Z Getting action download info
+2026-12-19T15:58:08.9531491Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T15:58:09.0575792Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-19T15:58:09.2511960Z Complete job name: decompile-dtb
+2026-12-19T15:58:09.3200800Z ##[group]Run actions/checkout@v7
+2026-12-19T15:58:09.3201518Z with:
+2026-12-19T15:58:09.3201930Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T15:58:09.3205106Z   token: ***
+2026-12-19T15:58:09.3205502Z   ssh-strict: true
+2026-12-19T15:58:09.3206066Z   ssh-user: git
+2026-12-19T15:58:09.3206475Z   persist-credentials: true
+2026-12-19T15:58:09.3206913Z   clean: true
+2026-12-19T15:58:09.3207318Z   sparse-checkout-cone-mode: true
+2026-12-19T15:58:09.3207785Z   fetch-depth: 1
+2026-12-19T15:58:09.3208176Z   fetch-tags: false
+2026-12-19T15:58:09.3208572Z   show-progress: true
+2026-12-19T15:58:09.3208975Z   lfs: false
+2026-12-19T15:58:09.3209346Z   submodules: false
+2026-12-19T15:58:09.3209756Z   set-safe-directory: true
+2026-12-19T15:58:09.3210204Z   allow-unsafe-pr-checkout: false
+2026-12-19T15:58:09.3210840Z ##[endgroup]
+2026-12-19T15:58:09.7011379Z Syncing repository: routaters/X6739-GKI-6.18
+2026-12-19T15:58:09.7013678Z ##[group]Getting Git version info
+2026-12-19T15:58:09.7014598Z Working directory is '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:58:09.7015941Z [command]/usr/bin/git version
+2026-12-19T15:58:09.7127942Z git version 2.56.1
+2026-12-19T15:58:09.7146502Z ##[endgroup]
+2026-12-19T15:58:09.7158462Z Temporarily overriding HOME='/home/runner/work/_temp/c473381a-5a6b-47c3-90b7-f08bd1c2d3ca' before making global git config changes
+2026-12-19T15:58:09.7163925Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T15:58:09.7165955Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:09.7209561Z Deleting the contents of '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T15:58:09.7217703Z ##[group]Determining repository object format
+2026-12-19T15:58:09.7218695Z Detected SHA-256 repository object format
+2026-12-19T15:58:09.7219927Z ##[endgroup]
+2026-12-19T15:58:09.7220935Z ##[group]Initializing the repository
+2026-12-19T15:58:09.7226861Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:09.7353906Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T15:58:09.7355025Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T15:58:09.7356333Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T15:58:09.7357104Z hint: call:
+2026-12-19T15:58:09.7357492Z hint:
+2026-12-19T15:58:09.7358011Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T15:58:09.7358821Z hint:
+2026-12-19T15:58:09.7359415Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T15:58:09.7360479Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T15:58:09.7361336Z hint:
+2026-12-19T15:58:09.7361909Z hint: 	git branch -m <name>
+2026-12-19T15:58:09.7362581Z hint:
+2026-12-19T15:58:09.7363544Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T15:58:09.7365455Z Initialized empty Git repository in /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/
+2026-12-19T15:58:09.7387894Z [command]/usr/bin/git remote add origin https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:58:09.7431733Z ##[endgroup]
+2026-12-19T15:58:09.7432937Z ##[group]Disabling automatic garbage collection
+2026-12-19T15:58:09.7434881Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T15:58:09.7470858Z ##[endgroup]
+2026-12-19T15:58:09.7472224Z ##[group]Setting up auth
+2026-12-19T15:58:09.7473181Z Removing SSH command configuration
+2026-12-19T15:58:09.7476071Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T15:58:09.7510335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T15:58:09.7865184Z Removing HTTP extra header
+2026-12-19T15:58:09.7871192Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T15:58:09.7912402Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T15:58:09.8123497Z Removing includeIf entries pointing to credentials config files
+2026-12-19T15:58:09.8129498Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T15:58:09.8174377Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T15:58:09.8381156Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T15:58:09.8421961Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path /home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:09.8458694Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:09.8496564Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:09.8534351Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:09.8569819Z ##[endgroup]
+2026-12-19T15:58:09.8574486Z ##[group]Fetching the repository
+2026-12-19T15:58:09.8576460Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6:refs/remotes/origin/main
+2026-12-19T15:58:10.5017519Z From https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T15:58:10.5019506Z  * [new ref]         b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6 -> origin/main
+2026-12-19T15:58:10.5024442Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T15:58:10.5066325Z   origin/main
+2026-12-19T15:58:10.5073621Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T15:58:10.5103855Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:58:10.5107694Z ##[endgroup]
+2026-12-19T15:58:10.5108815Z ##[group]Determining the checkout info
+2026-12-19T15:58:10.5110336Z ##[endgroup]
+2026-12-19T15:58:10.5111758Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T15:58:10.5173978Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T15:58:10.5211448Z ##[group]Checking out the ref
+2026-12-19T15:58:10.5216088Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T15:58:10.5335005Z Switched to a new branch 'main'
+2026-12-19T15:58:10.5340184Z branch 'main' set up to track 'origin/main'.
+2026-12-19T15:58:10.5346644Z ##[endgroup]
+2026-12-19T15:58:10.5391152Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T15:58:10.5423655Z b6f4bf347bc0ab71472dd4ba945385c47a1dfb008f76943550036736747a0de6
+2026-12-19T15:58:10.6079935Z ##[group]Run sudo apt-get update && sudo apt-get install -y device-tree-compiler
+2026-12-19T15:58:10.6081942Z [36;1msudo apt-get update && sudo apt-get install -y device-tree-compiler[0m
+2026-12-19T15:58:10.6126866Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:58:10.6127838Z ##[endgroup]
+2026-12-19T15:58:10.7327216Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-19T15:58:10.7696404Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-19T15:58:10.7784493Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-19T15:58:10.7811449Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-19T15:58:10.8137155Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-19T15:58:10.8370631Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [996 kB]
+2026-12-19T15:58:10.8503588Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-19T15:58:10.8555827Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [918 kB]
+2026-12-19T15:58:10.8617925Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-19T15:58:10.9333167Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1554 kB]
+2026-12-19T15:58:11.1998608Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [331 kB]
+2026-12-19T15:58:11.2703944Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1761 kB]
+2026-12-19T15:58:11.4886060Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+2026-12-19T15:58:11.5557142Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+2026-12-19T15:58:11.9366567Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+2026-12-19T15:58:11.9712098Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-19T15:58:11.9784891Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+2026-12-19T15:58:11.9805430Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-19T15:58:11.9932207Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1316 kB]
+2026-12-19T15:58:12.1046848Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [261 kB]
+2026-12-19T15:58:12.1780018Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1292 kB]
+2026-12-19T15:58:12.2389379Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [275 kB]
+2026-12-19T15:58:12.2483127Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-19T15:58:12.4625099Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-19T15:58:12.5202304Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-19T15:58:12.5242866Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-19T15:58:16.4264715Z Fetched 14.6 MB in 2s (7447 kB/s)
+2026-12-19T15:58:17.6928730Z Reading package lists...
+2026-12-19T15:58:17.7266231Z Reading package lists...
+2026-12-19T15:58:18.0183515Z Building dependency tree...
+2026-12-19T15:58:18.0189961Z Reading state information...
+2026-12-19T15:58:18.1538905Z The following additional packages will be installed:
+2026-12-19T15:58:18.1543786Z   libfdt1
+2026-12-19T15:58:18.1696486Z The following NEW packages will be installed:
+2026-12-19T15:58:18.1701137Z   device-tree-compiler libfdt1
+2026-12-19T15:58:18.1869603Z 0 upgraded, 2 newly installed, 0 to remove and 209 not upgraded.
+2026-12-19T15:58:18.1870265Z Need to get 248 kB of archives.
+2026-12-19T15:58:18.1871178Z After this operation, 485 kB of additional disk space will be used.
+2026-12-19T15:58:18.1871823Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-19T15:58:18.2357901Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libfdt1 amd64 1.7.0-2build1 [20.1 kB]
+2026-12-19T15:58:18.3327957Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 device-tree-compiler amd64 1.7.0-2build1 [228 kB]
+2026-12-19T15:58:19.2765209Z Fetched 248 kB in 1s (284 kB/s)
+2026-12-19T15:58:19.2966601Z Selecting previously unselected package libfdt1:amd64.
+2026-12-19T15:58:19.3394539Z (Reading database ... 
+2026-12-19T15:58:19.3395026Z (Reading database ... 5%
+2026-12-19T15:58:19.3395236Z (Reading database ... 10%
+2026-12-19T15:58:19.3395433Z (Reading database ... 15%
+2026-12-19T15:58:19.3395838Z (Reading database ... 20%
+2026-12-19T15:58:19.3396135Z (Reading database ... 25%
+2026-12-19T15:58:19.3396452Z (Reading database ... 30%
+2026-12-19T15:58:19.3396748Z (Reading database ... 35%
+2026-12-19T15:58:19.3397070Z (Reading database ... 40%
+2026-12-19T15:58:19.3397374Z (Reading database ... 45%
+2026-12-19T15:58:19.3397670Z (Reading database ... 50%
+2026-12-19T15:58:19.3449550Z (Reading database ... 55%
+2026-12-19T15:58:19.4010525Z (Reading database ... 60%
+2026-12-19T15:58:19.4491717Z (Reading database ... 65%
+2026-12-19T15:58:19.5010143Z (Reading database ... 70%
+2026-12-19T15:58:19.5353388Z (Reading database ... 75%
+2026-12-19T15:58:19.6146486Z (Reading database ... 80%
+2026-12-19T15:58:19.6658862Z (Reading database ... 85%
+2026-12-19T15:58:19.7144059Z (Reading database ... 90%
+2026-12-19T15:58:19.7839262Z (Reading database ... 95%
+2026-12-19T15:58:19.7839937Z (Reading database ... 100%
+2026-12-19T15:58:19.7840347Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-19T15:58:19.7883033Z Preparing to unpack .../libfdt1_1.7.0-2build1_amd64.deb ...
+2026-12-19T15:58:19.7939426Z Unpacking libfdt1:amd64 (1.7.0-2build1) ...
+2026-12-19T15:58:19.8139175Z Selecting previously unselected package device-tree-compiler.
+2026-12-19T15:58:19.8258314Z Preparing to unpack .../device-tree-compiler_1.7.0-2build1_amd64.deb ...
+2026-12-19T15:58:19.8263697Z Unpacking device-tree-compiler (1.7.0-2build1) ...
+2026-12-19T15:58:19.8782006Z Setting up libfdt1:amd64 (1.7.0-2build1) ...
+2026-12-19T15:58:20.0381576Z Setting up device-tree-compiler (1.7.0-2build1) ...
+2026-12-19T15:58:20.0402348Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-19T15:58:20.0424336Z Not building database; man-db/auto-update is not 'true'.
+2026-12-19T15:58:20.0435971Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-19T15:58:21.6105624Z 
+2026-12-19T15:58:21.6106502Z Running kernel seems to be up-to-date.
+2026-12-19T15:58:21.6107051Z 
+2026-12-19T15:58:21.6107351Z No services need to be restarted.
+2026-12-19T15:58:21.6107635Z 
+2026-12-19T15:58:21.6107851Z No containers need to be restarted.
+2026-12-19T15:58:21.6108035Z 
+2026-12-19T15:58:21.6108146Z No user sessions are running outdated binaries.
+2026-12-19T15:58:21.6108368Z 
+2026-12-19T15:58:21.6108531Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-19T15:58:22.7181618Z ##[group]Run dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb
+2026-12-19T15:58:22.7182038Z [36;1mdtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb[0m
+2026-12-19T15:58:22.7218703Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:58:22.7218923Z ##[endgroup]
+2026-12-19T15:58:22.7356074Z dtb_flat_0_64.dts: Warning (reg_format): /soc/spmi@10027000/mt6315@3:reg: property has invalid length (16 bytes) (#address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7357349Z dtb_flat_0_64.dts: Warning (reg_format): /soc/spmi@10027000/mt6315@6:reg: property has invalid length (16 bytes) (#address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7358478Z dtb_flat_0_64.dts: Warning (reg_format): /soc/spmi@10027000/mt6315@7:reg: property has invalid length (16 bytes) (#address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7359687Z dtb_flat_0_64.dts: Warning (reg_format): /soc/i2c@11cb1000/camera_eeprom1@51:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7360892Z dtb_flat_0_64.dts: Warning (reg_format): /soc/i2c@11d01000/camera_eeprom0@50:reg: property has invalid length (4 bytes) (#address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7362317Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/imgsys_config@15020000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7363908Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/msf@15010000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7364909Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/wpe_a@15011000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7366036Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/wpe_b@15811000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7367014Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/imgsys2_config@15820000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7367970Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vcu@16000000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7368910Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vcu_iommu_venc:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7369837Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vdec@16000000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7370750Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/venc@17000000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7371671Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/jpgenc@17030000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7372870Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/jpgdec0@17040000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7373808Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/jpgdec1@17840000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7374879Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/apu_iommu_data:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7376012Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/apusys_reviser@19021000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7376977Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vpu_core0@19030000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7377931Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vpu_core1@19031000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7378866Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/vpu_core2@19032000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7379792Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mtk_apu_mem_code:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7380709Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mtk_apu_mem_data:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7381610Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/cam_mem:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7382545Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camisp_legacy@1a000000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7383511Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/cam1_legacy@1a030000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7384463Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/cam2_legacy@1a050000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7385407Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/cam3_legacy@1a070000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7386485Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv0_legacy@1a090000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7387457Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv1_legacy@1a091000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7388405Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv2_legacy@1a092000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7389501Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv3_legacy@1a093000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7390451Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv4_legacy@1a094000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7391503Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv5_legacy@1a095000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7392484Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/camsv6_legacy@1a096000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7393427Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/ccu1@1a181000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7394358Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/aie@1b001000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7395825Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/rsc@1b003000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7396746Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/dvs@1b100000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7397647Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/dvp@1b100800:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7398574Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_rdma0@1f006000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7399507Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_rdma1@1f007000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7400437Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_rdma2@1f008000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7401366Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_rdma3@1f009000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7402815Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_wrot0@1f016000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7404380Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_wrot1@1f017000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7405439Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_wrot2@1f018000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7406566Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mml_wrot3@1f019000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7407864Z dtb_flat_0_64.dts: Warning (dma_ranges_format): /soc/mdpsys_config@1f000000:dma-ranges: "dma-ranges" property has invalid length (24 bytes) (parent #address-cells == 2, child #address-cells == 2, #size-cells == 1)
+2026-12-19T15:58:22.7408821Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /memory: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7409402Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /interrupt-controller: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7410165Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /pwrap@10026000/mt6359p/mt6359prtc/fg_init: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7410856Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /pwrap@10026000/mt6359p/mt6359prtc/fg_soc: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7411518Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /pwrap@10026000/mt6359p/mt6359prtc/ext_32k: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7412233Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /pwrap@10026000/mt6359p/pmic_efuse/e_data1: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7412855Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /dfd_mcu@0c600000: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7413455Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/mmc0@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7414052Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/mmc0@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7414650Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/mmc1@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7415238Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/mmc1@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7415999Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam0@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7416666Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam0@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7417243Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam1@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7417831Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam1@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7418404Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam1@2: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7418983Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam1@3: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7419558Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam2@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7420130Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam2@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7420702Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam2@2: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7421278Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam2@3: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7421859Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam3@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7422431Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam3@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7423007Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam3@2: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7423714Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam3@3: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7424310Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam0@vcam2: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7424934Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/pinctrl@10005000/cam0@vcam3: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7425748Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/usb0@11201000/port/endpoint@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7426384Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/apu_efuse2: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7426991Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/u3_phy_data: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7427584Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/u2_phy_data: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7428182Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/data1: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7428777Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/data2: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7429368Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/apu_efuse3: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7429978Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/efuse@11c10000/cpu_data: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7430649Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/i2c@11f00000/mt6360_pmu@34/led/fled/flash@0/port@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7431360Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/i2c@11f00000/mt6360_pmu@34/led/fled/flash@1/port@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7432002Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/usb-phy0@11e40000: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7432553Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/gpufreq: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7433100Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_mnoc: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7434108Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_power/APUMDLA/APUMDLA@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7435188Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_power/APUMDLA/APUMDLA@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7436475Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_power/APUVPU@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7437350Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_power/APUVPU@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7437953Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/apusys_power/APUVPU@2: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7438565Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/kd_camera_hw1@1a004000: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7439190Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/mtk_composite_v4l2_1/port@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7439811Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/mtk_composite_v4l2_1/port@1: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7440392Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/ccu1@1a181000: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7440954Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/mtk_iommu_fake_aie@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7441693Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/mmlsys_config: node has a reg or ranges property, but no unit name
+2026-12-19T15:58:22.7442233Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/gateic@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7442879Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /soc/fm@18000000: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7443423Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /mtkfb@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7443985Z dtb_flat_0_64.dts: Warning (unit_address_vs_reg): /extcon_usb/port/endpoint@0: node has a unit name, but no reg or ranges property
+2026-12-19T15:58:22.7444518Z dtb_flat_0_64.dts: Warning (unit_address_format): /cpus/cpu@000: unit name should not have leading 0s
+2026-12-19T15:58:22.7444987Z dtb_flat_0_64.dts: Warning (unit_address_format): /cpus/cpu@001: unit name should not have leading 0s
+2026-12-19T15:58:22.7445456Z dtb_flat_0_64.dts: Warning (unit_address_format): /cpus/cpu@002: unit name should not have leading 0s
+2026-12-19T15:58:22.7446151Z dtb_flat_0_64.dts: Warning (unit_address_format): /cpus/cpu@003: unit name should not have leading 0s
+2026-12-19T15:58:22.7446638Z dtb_flat_0_64.dts: Warning (unit_address_format): /dfd_mcu@0c600000: unit name should not have leading 0s
+2026-12-19T15:58:22.7447187Z dtb_flat_0_64.dts: Warning (unit_address_format): /mtk_lpm/cpupm-sysram@0011b000: unit name should not have leading 0s
+2026-12-19T15:58:22.7447744Z dtb_flat_0_64.dts: Warning (unit_address_format): /mtk_lpm/mcusys-ctrl@0c53a000: unit name should not have leading 0s
+2026-12-19T15:58:22.7448295Z dtb_flat_0_64.dts: Warning (unit_address_format): /mtk_lpm/lpm_sysram@0011b500: unit name should not have leading 0s
+2026-12-19T15:58:22.7448759Z dtb_flat_0_64.dts: Warning (pci_device_reg): Failed prerequisite 'reg_format'
+2026-12-19T15:58:22.7449164Z dtb_flat_0_64.dts: Warning (pci_device_bus_num): Failed prerequisite 'reg_format'
+2026-12-19T15:58:22.7449537Z dtb_flat_0_64.dts: Warning (simple_bus_reg): Failed prerequisite 'reg_format'
+2026-12-19T15:58:22.7449980Z dtb_flat_0_64.dts: Warning (i2c_bus_bridge): /soc/i2c@11cb1000: incorrect #address-cells for I2C bus
+2026-12-19T15:58:22.7450431Z dtb_flat_0_64.dts: Warning (i2c_bus_bridge): /soc/i2c@11cb1000: incorrect #size-cells for I2C bus
+2026-12-19T15:58:22.7450877Z dtb_flat_0_64.dts: Warning (i2c_bus_bridge): /soc/i2c@11d01000: incorrect #address-cells for I2C bus
+2026-12-19T15:58:22.7451310Z dtb_flat_0_64.dts: Warning (i2c_bus_bridge): /soc/i2c@11d01000: incorrect #size-cells for I2C bus
+2026-12-19T15:58:22.7451701Z dtb_flat_0_64.dts: Warning (i2c_bus_reg): Failed prerequisite 'reg_format'
+2026-12-19T15:58:22.7452061Z dtb_flat_0_64.dts: Warning (i2c_bus_reg): Failed prerequisite 'i2c_bus_bridge'
+2026-12-19T15:58:22.7452417Z dtb_flat_0_64.dts: Warning (spi_bus_reg): Failed prerequisite 'reg_format'
+2026-12-19T15:58:22.7452881Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@3: Relying on default #address-cells value
+2026-12-19T15:58:22.7453436Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@3: Relying on default #size-cells value
+2026-12-19T15:58:22.7453977Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@6: Relying on default #address-cells value
+2026-12-19T15:58:22.7454516Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@6: Relying on default #size-cells value
+2026-12-19T15:58:22.7455049Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@7: Relying on default #address-cells value
+2026-12-19T15:58:22.7455729Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/spmi@10027000/mt6315@7: Relying on default #size-cells value
+2026-12-19T15:58:22.7456317Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/i2c@11cb1000/camera_eeprom1@51: Relying on default #address-cells value
+2026-12-19T15:58:22.7457045Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/i2c@11cb1000/camera_eeprom1@51: Relying on default #size-cells value
+2026-12-19T15:58:22.7457629Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/i2c@11d01000/camera_eeprom0@50: Relying on default #address-cells value
+2026-12-19T15:58:22.7458298Z dtb_flat_0_64.dts: Warning (avoid_default_addr_size): /soc/i2c@11d01000/camera_eeprom0@50: Relying on default #size-cells value
+2026-12-19T15:58:22.7458861Z dtb_flat_0_64.dts: Warning (avoid_unnecessary_addr_size): Failed prerequisite 'avoid_default_addr_size'
+2026-12-19T15:58:22.7459340Z dtb_flat_0_64.dts: Warning (unique_unit_address): Failed prerequisite 'avoid_default_addr_size'
+2026-12-19T15:58:22.7459948Z dtb_flat_0_64.dts: Warning (phys_property): /soc/dp_intf@14125000: Missing property '#phy-cells' in node /soc/dp_tx@14800000 or bad phandle (referred from phys[0])
+2026-12-19T15:58:22.7460618Z dtb_flat_0_64.dts: Warning (gpios_property): /__symbols__:gpio: property size (15) is invalid, expected multiple of 4
+2026-12-19T15:58:22.7461197Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/masp@1000a000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7461807Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/MD1_SIM1_HOT_PLUG_EINT:#interrupt-cells: size is (8), expected multiple of 16
+2026-12-19T15:58:22.7462420Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/MD1_SIM2_HOT_PLUG_EINT:#interrupt-cells: size is (8), expected multiple of 16
+2026-12-19T15:58:22.7463014Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/dip_b0@15821000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7463604Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_hdr0@1f010000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7464192Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_hdr1@1f011000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7464788Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_color0@1f02c000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7465384Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_color1@1f02d000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7466206Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_fg0@1f00a000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7466830Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_fg1@1f00b000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7467425Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_aal0@1f00c000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7468020Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_aal1@1f00d000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7468628Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_aal2@1f00e000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7469226Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_aal3@1f00f000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7469854Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tdshp0@1f01a000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7470459Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tdshp1@1f01b000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7471051Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tdshp2@1f01c000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7471639Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tdshp3@1f01d000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7472232Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tcc0@1f01e000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7473018Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tcc1@1f01f000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7473609Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tcc2@1f020000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7474285Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_tcc3@1f021000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7474897Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_wrot2@1f018000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7475614Z dtb_flat_0_64.dts: Warning (interrupts_property): /soc/mml_wrot3@1f019000:#interrupt-cells: size is (12), expected multiple of 16
+2026-12-19T15:58:22.7476222Z dtb_flat_0_64.dts: Warning (alias_paths): /aliases: aliases property name must include only lowercase and '-'
+2026-12-19T15:58:22.7522839Z ##[group]Run actions/upload-artifact@v7
+2026-12-19T15:58:22.7523073Z with:
+2026-12-19T15:58:22.7523238Z   name: dtb-dts
+2026-12-19T15:58:22.7523417Z   path: dtb_flat_0_64.dts
+2026-12-19T15:58:22.7523609Z   if-no-files-found: warn
+2026-12-19T15:58:22.7523796Z   compression-level: 6
+2026-12-19T15:58:22.7523976Z   overwrite: false
+2026-12-19T15:58:22.7524152Z   include-hidden-files: false
+2026-12-19T15:58:22.7524344Z   archive: true
+2026-12-19T15:58:22.7524510Z ##[endgroup]
+2026-12-19T15:58:22.9042245Z With the provided path, there will be 1 file uploaded
+2026-12-19T15:58:22.9056541Z Artifact name is valid!
+2026-12-19T15:58:22.9064857Z Root directory input is valid!
+2026-12-19T15:58:23.3821346Z Uploading artifact: dtb-dts.zip
+2026-12-19T15:58:23.3851437Z Beginning upload of artifact content to blob storage
+2026-12-19T15:58:23.7300666Z Uploaded bytes 60570
+2026-12-19T15:58:23.7852200Z Finished uploading artifact content to blob storage!
+2026-12-19T15:58:23.7853042Z SHA256 digest of uploaded artifact is a683c4a15db15a742609e90b04194471cfbc8e868c0cdd1f416b8316147c182d
+2026-12-19T15:58:23.7853578Z Finalizing artifact upload
+2026-12-19T15:58:24.2194387Z Artifact dtb-dts successfully finalized. Artifact ID 17317442939
+2026-12-19T15:58:24.2195241Z Artifact dtb-dts has been successfully uploaded! Final size is 60570 bytes. Artifact ID is 17317442939
+2026-12-19T15:58:24.2206572Z Artifact download URL: https://github.com/routaters/X6739-GKI-6.18/actions/runs/50507992002/artifacts/17317442939
+2026-12-19T15:58:24.2380103Z Post job cleanup.
+2026-12-19T15:58:24.3081335Z [command]/usr/bin/git version
+2026-12-19T15:58:24.3130091Z git version 2.56.1
+2026-12-19T15:58:24.3162026Z Temporarily overriding HOME='/home/runner/work/_temp/06cec606-36d9-4f81-a6a3-9774e5043b53' before making global git config changes
+2026-12-19T15:58:24.3162971Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T15:58:24.3166772Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T15:58:24.3197828Z Removing SSH command configuration
+2026-12-19T15:58:24.3203402Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T15:58:24.3242063Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T15:58:24.3514612Z Removing HTTP extra header
+2026-12-19T15:58:24.3521967Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T15:58:24.3558521Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T15:58:24.3780266Z Removing includeIf entries pointing to credentials config files
+2026-12-19T15:58:24.3786536Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T15:58:24.3822083Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T15:58:24.3823197Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T15:58:24.3824064Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T15:58:24.3824550Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T15:58:24.3831007Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T15:58:24.3861273Z /home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:24.3869583Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-2fe82028\-4219\-4eb2\-8417\-e5b00fef34f6\.config
+2026-12-19T15:58:24.3922106Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T15:58:24.3956043Z /home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:24.3964078Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-2fe82028\-4219\-4eb2\-8417\-e5b00fef34f6\.config
+2026-12-19T15:58:24.4013445Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T15:58:24.4043368Z /github/runner_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:24.4050680Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2fe82028\-4219\-4eb2\-8417\-e5b00fef34f6\.config
+2026-12-19T15:58:24.4090705Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T15:58:24.4120020Z /github/runner_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config
+2026-12-19T15:58:24.4126701Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2fe82028\-4219\-4eb2\-8417\-e5b00fef34f6\.config
+2026-12-19T15:58:24.4166956Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T15:58:24.4370439Z Removing credentials config '/home/runner/work/_temp/git-credentials-2fe82028-4219-4eb2-8417-e5b00fef34f6.config'
+2026-12-19T15:58:24.4504845Z Cleaning up orphan processes

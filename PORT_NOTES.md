@@ -124,3 +124,34 @@ by the upstream `drivers/soc/mediatek/mtk-dvfsrc.c`.
   (`dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb`, uploaded as an
   artifact), and `build-module` building the unified `mediatek` tree against
   `android17-6.18` / `aarch64`.
+
+## 6.18 build fixes for build-module (run 50507992002 / job 155845795118)
+
+`build-module` reached real C compilation and stopped with `17 errors generated`
+on `wave2/emi/emi.o`. All are -Werror diagnostics in that one TU; `dramc.c`
+and `infracfg.c` were checked and are clean (no `arm_smccc`, no bitwise-&-on-
+boolean, no `%llx` with `unsigned long` mismatch).
+
+1. `emi.c`: `mtk_emidbg_dump()` formatted `%d`/`0x%x` with `unsigned long`
+   `arm_smccc_res` fields (`a0..a3`) -> format-string/arg mismatch. Now
+   `%d` + `(int)` for a0, `0x%lx` for a1..a3, and the loop guard is
+   `while (smc_res.a0 != 0)` instead of `> 0`.
+2. `emi.c`: `MTK_SIP_EMIMPU_CONTROL` is not declared by 6.18's
+   `<linux/soc/mediatek/mtk_sip_svc.h>` (vendor EMIMPU SIP call table moved
+   out of the tree). Defined locally as `enum { MTK_SIP_EMIMPU_CONTROL = 0x5a5a0000 }`;
+   MTK_EMIDBG_DUMP/MTK_EMIDBG_MSG still come from `<memory/mediatek/emi.h>`.
+3. `emi.c`: `cen->ver = (int)of_device_get_match_data(...)` - `-Wint-conversion`
+   on a `const void *`. Cast to `(int)(unsigned long)`.
+4. `emi.c`: `rk_size%d(0x%llx)` with `unsigned long` rk_size (64-bit on
+   arm64 is fine, but the value is `unsigned long` while `%llx` requires
+   `unsigned long long` under -Wformat). Now cast to
+   `(unsigned long long)`.
+5. Build wiring: `mediatek/x6739_stubs.c` is now committed (LF, UTF-8 no BOM,
+   copied from `port_618/stubs.c`) and added to `mediatek/Kbuild` as
+   `x6739_stubs.o` alongside `mediatek.o`, `wave2/emi/emi.o`,
+   `wave2/dramc/dramc.o`, `wave2/infracfg/infracfg.o`.
+
+### Validation
+`python3 scripts/validate_modules.ps1` -> exit 0 (all obj-m targets present,
+source lists complete, LF/no BOM, GPL, no synthetic markers, `void` remove,
+no 6.18 API regressions).

@@ -19,6 +19,15 @@
 #include <memory/mediatek/emi.h>
 
 /*
+ * 6.18 no longer ships MTK_SIP_EMIMPU_CONTROL in
+ * <linux/soc/mediatek/mtk_sip_svc.h> (vendor EMIMPU SIP call table was moved
+ * out of the tree), so it is undeclared and mtk_emidbg_dump() will not compile.
+ * Define it locally; the second argument selects MTK_EMIDBG_DUMP (4) or
+ * MTK_EMIDBG_MSG (5) from <memory/mediatek/emi.h>.
+ */
+enum { MTK_SIP_EMIMPU_CONTROL = 0x5a5a0000 };
+
+/*
  * EMI address-to-dram setting's structure.
  * a2d is the abbreviation of addr2dram.
  * s6s is the abbreviation of settings.
@@ -383,10 +392,10 @@ static int mtk_emicen_addr2dram_v1(unsigned long addr,
 	hash = global_emi_cen->hash;
 	chn_hash_lsb = s6s->chn_hash_lsb;
 
-	tmp = (test_bit(8, &addr) & test_bit(0, &disph)) ? 1 : 0;
-	tmp ^= (test_bit(9, &addr) & test_bit(1, &disph)) ? 1 : 0;
-	tmp ^= (test_bit(10, &addr) & test_bit(2, &disph)) ? 1 : 0;
-	tmp ^= (test_bit(11, &addr) & test_bit(3, &disph)) ? 1 : 0;
+	tmp = (test_bit(8, &addr) && test_bit(0, &disph)) ? 1 : 0;
+	tmp ^= (test_bit(9, &addr) && test_bit(1, &disph)) ? 1 : 0;
+	tmp ^= (test_bit(10, &addr) && test_bit(2, &disph)) ? 1 : 0;
+	tmp ^= (test_bit(11, &addr) && test_bit(3, &disph)) ? 1 : 0;
 	map->emi = tmp;
 
 	saddr = addr;
@@ -735,12 +744,12 @@ static inline unsigned int use_a2d_magic_v2(unsigned long addr,
 	unsigned int ret;
 
 	ret = test_bit(bit, &addr) ? 1 : 0;
-	ret ^= (test_bit(16, &addr) & test_bit(0, &magic)) ? 1 : 0;
-	ret ^= (test_bit(17, &addr) & test_bit(1, &magic)) ? 1 : 0;
-	ret ^= (test_bit(18, &addr) & test_bit(2, &magic)) ? 1 : 0;
-	ret ^= (test_bit(19, &addr) & test_bit(3, &magic)) ? 1 : 0;
-	ret ^= (test_bit(20, &addr) & test_bit(4, &magic)) ? 1 : 0;
-	ret ^= (test_bit(21, &addr) & test_bit(5, &magic)) ? 1 : 0;
+	ret ^= (test_bit(16, &addr) && test_bit(0, &magic)) ? 1 : 0;
+	ret ^= (test_bit(17, &addr) && test_bit(1, &magic)) ? 1 : 0;
+	ret ^= (test_bit(18, &addr) && test_bit(2, &magic)) ? 1 : 0;
+	ret ^= (test_bit(19, &addr) && test_bit(3, &magic)) ? 1 : 0;
+	ret ^= (test_bit(20, &addr) && test_bit(4, &magic)) ? 1 : 0;
+	ret ^= (test_bit(21, &addr) && test_bit(5, &magic)) ? 1 : 0;
 
 	return ret;
 }
@@ -1058,7 +1067,7 @@ static int emicen_probe(struct platform_device *pdev)
 	if (!cen)
 		return -ENOMEM;
 
-	cen->ver = (int)of_device_get_match_data(&pdev->dev);
+	cen->ver = (int)(unsigned long)of_device_get_match_data(&pdev->dev);
 
 	ret = of_property_read_u32(emicen_node,
 		"ch_cnt", &(cen->ch_cnt));
@@ -1087,8 +1096,14 @@ static int emicen_probe(struct platform_device *pdev)
 		"rk_size", cen->rk_size, cen->rk_cnt);
 
 	for (i = 0; i < cen->rk_cnt; i++)
-		pr_info("%s: rk_size%d(0x%llx)\n", __func__,
-			i, cen->rk_size[i]);
+		pr_info("%s: rk_size%d(0x%llx)
+", __func__,
+			i, (unsigned long long)cen->rk_size[i]);
+
+	emi_cen_cnt_temp
+
+
+
 
 	emi_cen_cnt_temp = of_property_count_elems_of_size(
 		emicen_node, "reg", sizeof(unsigned int) * 4);
@@ -1273,12 +1288,12 @@ void mtk_emidbg_dump(void)
 
 	arm_smccc_smc(MTK_SIP_EMIMPU_CONTROL, MTK_EMIDBG_DUMP,
 		0, 0, 0, 0, 0, 0, &smc_res);
-	while (smc_res.a0 > 0) {
+	while (smc_res.a0 != 0) {
 		arm_smccc_smc(MTK_SIP_EMIMPU_CONTROL, MTK_EMIDBG_MSG,
 		0, 0, 0, 0, 0, 0, &smc_res);
 
-		pr_info("%s: %d, 0x%x, 0x%x, 0x%x\n", __func__,
-			smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
+		pr_info("%s: %d, 0x%lx, 0x%lx, 0x%lx\n", __func__,
+			(int)smc_res.a0, smc_res.a1, smc_res.a2, smc_res.a3);
 	}
 
 	spin_unlock_irqrestore(&emidbg_lock, spinlock_save_flags);
