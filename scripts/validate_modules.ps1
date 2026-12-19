@@ -63,11 +63,23 @@ foreach ($d in $dirs) {
     }
 
     $modHasRealDriver = $false
+    # Skip droid-ddk existence stubs: a file named <mod>.c that is only a stub
+    # (real driver lives in the -y object list, e.g. mtk-scpsys.c).
+    $stubMarker = 'droid-ddk stub'
     foreach ($c in $cFiles) {
         $bytes = [System.IO.File]::ReadAllBytes($c.FullName)
         $bom = ($bytes.Length -gt 2 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
         $text = [System.Text.Encoding]::UTF8.GetString($bytes)
         $cName = $c.Name
+
+        if ($text -match [regex]::Escape($stubMarker)) {
+            # Only treat as stub if the file has no real code (just a comment stub).
+            $stripped = ($text -replace '^\s*//.*$', '' -replace '^\s*/\*.*\*/\s*$', '' -replace '\s', '')
+            if ($stripped.Length -eq 0) {
+                $passes.Add("[$mod/$cName] droid-ddk existence stub (skipped)")
+                continue
+            }
+        }
 
         # LF check: CR presence (textually)
         if ($text -match '\r') {
