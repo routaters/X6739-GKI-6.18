@@ -1,0 +1,2 @@
+obj-m += x6739_stubs.o
+x6739_stubs-y := stubs.o

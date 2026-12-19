@@ -1,0 +1,50 @@
+﻿name: Build X6739 android17-6.18 Modules
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "port_618/**"
+      - ".github/workflows/build-x6739-618.yml"
+
+jobs:
+  upload-module:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Clean CRLF line endings
+        run: |
+          sed -i 's/\r$//' port_618/Makefile port_618/Kbuild port_618/x6739_early.fragment port_618/modules.load.early618
+
+      - name: Upload module source
+        uses: actions/upload-artifact@v7
+        with:
+          name: x6739-stubs-src
+          path: port_618
+
+  build-module:
+    needs: upload-module
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          docker-images: false
+          large-packages: false
+          preinstalled-runtimes: false
+          swap-storage: false
+
+      - name: Build against android17-6.18 DDK
+        uses: feicong/android-kernel-build-action@v2
+        with:
+          tag: android17-6.18
+          arch: aarch64
+          module-path: x6739-stubs-src
+          module-name: x6739_stubs
+          registry: ghcr

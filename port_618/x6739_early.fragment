@@ -1,0 +1,51 @@
+# x6739_early.fragment — Kconfig fragment for Bucket A (upstream Linux 6.18 / Google ACK)
+# Enable via: make olddefconfig with this fragment in .config, or scripts/config --enable CONFIG_*
+# Bucket C modules (transsion_tranlog, tran_rhi, tnek, mmprofile, *-dbg, mt63xx-debug,
+# iommu_debug, mtk-mmdvfs-debug, pinctrl-mtk-common-v2_debug, xhci-mtk-hcd) are NOT enabled here;
+# they are stubbed in stubs.c or dropped entirely.
+
+# --- Bucket A: zero porting ---
+CONFIG_BOOTPROF=y
+CONFIG_IRQ_DBG=y
+CONFIG_LOG_STORE=y
+CONFIG_MRDUMP=y
+CONFIG_BLOCK_TAG=y
+CONFIG_IIO_KFIFO_BUF=y              # upstream CONFIG_IIO_KFIFO_BUF (kfifo_buf.ko)
+CONFIG_ZRAM=y
+CONFIG_ZSMALLOC=y
+CONFIG_AEE_AED=y
+CONFIG_AEE_HANGDET=y
+CONFIG_MONITOR_HANG=y
+CONFIG_SEC_RNG=y
+CONFIG_CLK_BRINGUP=y
+CONFIG_SYSTEM_HEAP=y
+CONFIG_MTU3=y
+CONFIG_CLK_COMMON=y
+
+# --- Required for pstore/ramoops early boot logging ---
+CONFIG_PSTORE=y
+CONFIG_PSTORE_RAM=y
+CONFIG_PSTORE_CONSOLE=y
+
+# --- Kconfig symbols renamed/removed in Linux 6.18 (flagged for review) ---
+# CONFIG_CLK_PREPARE is not set           # clk_prepare() renamed to clk_prepare_enable() in 6.6+
+# CONFIG_CLK_ENABLE is not set            # clk_enable() renamed to clk_prepare_enable() / clk_disable_unprepare() in 6.6+
+# CONFIG_PLATFORM_DRIVER_REGISTER is not set  # platform_driver_register() semantics changed in 6.x (driver core refactor)
+# CONFIG_OF_DEVICE_GET_MATCH_DATA is not set  # of_device_get_match_data() API changed in 6.x
+# CONFIG_CLASS_CREATE_SINGLE_ARG is not set   # class_create() now takes single arg (no owner) since 6.4
+# CONFIG_TIMER_SETUP is not set               # timer_setup() / from_timer() -> timer_container_of() in 6.x
+# CONFIG_DMA_BUF_HEAP_API is not set          # DMA-BUF heap APIs restructured in 6.x
+
+# --- Bucket C: explicitly disabled (stub/drop) ---
+# CONFIG_TRANS_TRANLOG is not set
+# CONFIG_TRAN_RHI is not set
+# CONFIG_TNEK is not set
+# CONFIG_MMPROFILE is not set
+# CONFIG_UFS_MEDIATEK_DBG is not set
+# CONFIG_MTK_SMI_DBG is not set
+# CONFIG_MTK_MMC_DBG is not set
+# CONFIG_MTK_MMDVFS_DEBUG is not set
+# CONFIG_PINCTL_MTK_COMMON_V2_DEBUG is not set
+# CONFIG_IOMMU_DEBUG is not set
+# CONFIG_MT63XX_DEBUG is not set
+# CONFIG_XHCI_MTK_HCD is not set

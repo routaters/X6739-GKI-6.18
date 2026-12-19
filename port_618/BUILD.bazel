@@ -1,0 +1,12 @@
+# BUILD.bazel - Google ACK Kleaf target for x6739_stubs
+# This is a placeholder target that would be replaced by actual Kleaf configuration
+# in the real setup. It's included for completeness.
+
+cc_library(
+    name = "x6739_stubs",
+    srcs = ["stubs.c"],
+    hdrs = ["stubs.c"],
+)
+
+# Optional: define a filegroup for the module if needed
+# filegroup(name = "x6739_stubs_sources", sources = glob(["stubs.c"]))
