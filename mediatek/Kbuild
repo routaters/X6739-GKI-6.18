@@ -1,24 +1,3 @@
 # SPDX-License-Identifier: GPL-2.0
-# Unified kbuild for the MT6893 out-of-tree modules.
-#
-# Builds the vendor stub core (x6739_stubs, sourced from port_618/stubs.c)
-# together with the active MT6893 modules (emi, dramc, infracfg) in a single
-# kbuild invocation, so Module.symvers / modpost can validate all cross-module
-# symbols together.
-#
-# DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
-# helper) and dvfsrc (missing MT6893 BSP vendor headers). See PORT_NOTES.md.
-
-obj-$(call define,MT6893_UNIFIED_LIST)
-
-# x6739_stubs: vendor shim objects, sourced from port_618/stubs.c
-x6739_stubs-y := port_618/stubs.o
-
-# emi: MemoryEmiCen (module)
-emi-y := emi.o
-
-# dramc: DRAM (module)
-dramc-y := dramc.o
-
-# infracfg: Infracfg helper library (GPL)
-infracfg-y := infracfg.o
+ccflags-y += -I$(src)/compat -I$(src)/include -Wno-missing-prototypes
+obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o
