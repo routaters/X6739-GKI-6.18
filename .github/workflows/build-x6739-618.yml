@@ -14,37 +14,34 @@ jobs:
       - name: Check LF, no BOM, no synthetic markers in ported modules
         run: |
           python3 - <<'PY'
-          import os, sys
+          import os
+          import sys
 
           fail = 0
-          dirs = ["mediatek", "port_618", "compat", "archive"]
-          exts = (".c", ".h")
+          roots = ["mediatek", "port_618", "compat", "archive"]
+          exts = (".c", ".h", "Makefile", "Kbuild")
 
-          for d in dirs:
-              if not os.path.isdir(d):
+          for root in roots:
+              if not os.path.isdir(root):
                   continue
-              for root, _, files in os.walk(d):
-                  for file in files:
-                      if file.endswith(exts) or file in ("Makefile", "Kbuild"):
-                          f = os.path.join(root, file)
-                          with open(f, "rb") as bf:
-                              content = bf.read()
-                          if b"\r\n" in content or (b"\r" in content and not b"\n" in content):
-                              # check CRLF more robustly
-                              pass
-                          # simpler CRLF check:
+              for dirpath, _, filenames in os.walk(root):
+                  for filename in filenames:
+                      if filename.endswith(exts) or filename in ("Makefile", "Kbuild"):
+                          path = os.path.join(dirpath, filename)
+                          with open(path, "rb") as f:
+                              content = f.read()
                           if b"\r" in content:
-                              print(f"CRLF in {f}")
+                              print(f"CRLF in {path}")
                               fail = 1
                           if content.startswith(b"\xef\xbb\xbf"):
-                              print(f"BOM in {f}")
+                              print(f"BOM in {path}")
                               fail = 1
                           lower_content = content.lower()
-                          for marker in [b"synthetic", b"placeholder dummy", b"dummy_stub"]:
-                              if marker in lower_content:
-                                  print(f"synthetic marker in {f}")
-                                  fail = 1
-                                  break
+                          if (b"synthetic" in lower_content
+                                  or b"placeholder dummy" in lower_content
+                                  or b"dummy_stub" in lower_content):
+                              print(f"synthetic marker in {path}")
+                              fail = 1
 
           if fail:
               sys.exit(1)
