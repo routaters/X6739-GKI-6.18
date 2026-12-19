@@ -15,15 +15,18 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Clean CRLF line endings
+      - name: Prepare module layout for droid-ddk
         run: |
-          sed -i 's/\r$//' port_618/Makefile port_618/Kbuild port_618/x6739_early.fragment port_618/modules.load.early618
+          mkdir -p staging/x6739_stubs
+          cp port_618/stubs.c staging/x6739_stubs/x6739_stubs.c
+          sed -i 's/\r$//' staging/x6739_stubs/x6739_stubs.c
+          printf 'obj-m += x6739_stubs.o\n' > staging/x6739_stubs/Makefile
 
       - name: Upload module source
         uses: actions/upload-artifact@v7
         with:
-          name: x6739-stubs-src
-          path: port_618
+          name: x6739_stubs
+          path: staging
 
   build-module:
     needs: upload-module
@@ -45,6 +48,6 @@ jobs:
         with:
           tag: android17-6.18
           arch: aarch64
-          module-path: x6739-stubs-src
+          module-path: x6739_stubs
           module-name: x6739_stubs
           registry: ghcr
