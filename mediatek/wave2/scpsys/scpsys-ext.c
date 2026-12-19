@@ -2,9 +2,8 @@
 #include <linux/kernel.h>
 #include <linux/printk.h>
 #include <linux/regmap.h>
-#include "scpsys-ext.h"
-
-#include "infracfg.h"
+#include <linux/soc/mediatek/infracfg.h>
+#include <linux/soc/mediatek/scpsys-ext.h>
 
 static int apply_one(struct regmap *map, const struct bus_prot *bp, bool set)
 {

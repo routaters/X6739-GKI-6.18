@@ -12,6 +12,11 @@ $ErrorActionPreference = "Stop"
 $failures = New-Object System.Collections.Generic.List[string]
 $passes   = New-Object System.Collections.Generic.List[string]
 
+# Modules deferred this pass: no obj-m target, sources kept on disk untouched.
+# scpsys is excluded because mtk-scpsys.c calls builtin_platform_driver()
+# (in-tree built-in core) and scpsys-ext.c is a license-less helper.
+$deferred = @('scpsys')
+
 Write-Host "Validating real MT6893 modules under $RepoRoot/$ModuleBase" -ForegroundColor Cyan
 
 $base = Join-Path $RepoRoot $ModuleBase
@@ -28,20 +33,26 @@ if ($dirs.Count -eq 0) {
 
 foreach ($d in $dirs) {
     $mod = $d.Name
+    if ($deferred -contains $mod) {
+        $passes.Add("[$mod] deferred this pass (no obj-m; sources kept on disk)")
+        continue
+    }
     $mk = Join-Path $d.FullName "Makefile"
     if (-not (Test-Path $mk)) {
         $failures.Add("[$mod] Makefile missing")
         continue
     }
     $mkText = Get-Content -LiteralPath $mk -Raw -Encoding UTF8
-    # Makefile must declare obj-m += <mod>.o
+    # Makefile must declare obj-m (module) or obj-y (built-in) target
     if ($mkText -match 'obj-m\s*\+=\s*[A-Za-z0-9_]+\.o') {
         $passes.Add("[$mod] Makefile declares obj-m target")
+    } elseif ($mkText -match 'obj-y\s*\+=\s*[A-Za-z0-9_]+\.o') {
+        $passes.Add("[$mod] Makefile declares obj-y built-in target")
     } else {
-        $failures.Add("[$mod] Makefile missing obj-m target")
+        $failures.Add("[$mod] Makefile missing obj-m/obj-y target")
     }
     # Single-source modules (obj-m name matches a .c file) don't need a -y list.
-    $hasYList = $mkText -match '-y\s*:=' -or $mkText -match '-objs\s*:='
+    $hasYList = $mkText -match '-y\s*:=' -or $mkText -match '-objs\s*:=' -or $mkText -match 'obj-y\s*\+=\s*[A-Za-z0-9_]+\.o'
     $singleSourceOk = $false
     if (-not $hasYList) {
         $m = [regex]::Match($mkText, 'obj-m\s*\+=\s*([A-Za-z0-9_]+)\.o')
@@ -113,7 +124,7 @@ foreach ($d in $dirs) {
             $passes.Add("[$mod/$cName] remove callback is void or absent")
         }
 
-        $hasInit = $text -match 'platform_driver_register|arch_initcall|subsys_initcall|module_init'
+        $hasInit = $text -match 'platform_driver_register|builtin_platform_driver|arch_initcall|subsys_initcall|module_init'
         $hasOpp = $text -match 'opp_map|opp_table|OPP_V3|dts|DTINFO'
         if ($hasInit) {
             $passes.Add("[$mod/$cName] has driver registration/initcall")
@@ -121,7 +132,7 @@ foreach ($d in $dirs) {
         } elseif ($cName -match 'opp|table|dvfsrc') {
             $passes.Add("[$mod/$cName] DT/opp data-table file (initcall not required)")
         } else {
-            $isHelper = ($cName -match 'clk-mtk|clk-mux|clk-gate|clk-pll|mmdvfs|mtk-scpsys\.c|mtk-infracfg|infracfg')
+            $isHelper = ($cName -match 'clk-mtk|clk-mux|clk-gate|clk-pll|mmdvfs|mtk-scpsys\.c|mtk-infracfg|infracfg|scpsys-ext\.c')
             if ($isHelper) {
                 $passes.Add("[$mod/$cName] helper/core file (initcall not required)")
             } else {

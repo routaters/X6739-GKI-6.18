@@ -3,13 +3,6 @@ name: Build X6739 android17-6.18 Modules
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - "port_618/**"
-      - "wave1_clk/**"
-      - "mediatek/**"
-      - "scripts/**"
-      - ".github/workflows/build-x6739-618.yml"
 
 jobs:
   lint:
@@ -22,8 +15,7 @@ jobs:
         run: |
           set -e
           fail=0
-          for f in mediatek/wave2/*/Makefile mediatek/wave2/*/*.c mediatek/wave2/*/*.h; do
-            [ -f "$f" ] || continue
+          for f in $(find mediatek port_618 compat archive -type f \\( -name '*.c' -o -name '*.h' -o -name 'Makefile' -o -name 'Kbuild' \\) 2>/dev/null); do
             if grep -qU $'\r' "$f"; then echo "CRLF in $f"; fail=1; fi
             if head -c 3 "$f" | od -An -tx1 | grep -q 'ef bb bf'; then echo "BOM in $f"; fail=1; fi
             if grep -qiE 'synthetic|placeholder dummy|DUMMY_STUB' "$f"; then echo "synthetic marker in $f"; fail=1; fi
@@ -39,49 +31,27 @@ jobs:
             echo "pwsh not present; skipping PowerShell validator"
           fi
 
-  upload-module:
+  decompile-dtb:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        module: [x6739_stubs, wave1_clk, emi, dramc, scpsys, dvfsrc, infracfg]
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
 
-      - name: Prepare module layout for droid-ddk
-        run: |
-          MOD="${{ matrix.module }}"
-          mkdir -p "staging/$MOD"
-          case "$MOD" in
-            x6739_stubs)
-              cp port_618/stubs.c "staging/$MOD/x6739_stubs.c"
-              sed -i 's/\r$//' "staging/$MOD/x6739_stubs.c"
-              printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > "staging/$MOD/Makefile"
-              ;;
-            wave1_clk)
-              cp wave1_clk/wave1_clk.c wave1_clk/wave1_clk.h wave1_clk/Makefile "staging/$MOD/"
-              sed -i 's/\r$//' "staging/$MOD/wave1_clk.c" "staging/$MOD/wave1_clk.h" "staging/$MOD/Makefile"
-              ;;
-            *)
-              cp -r "mediatek/wave2/$MOD/." "staging/$MOD/"
-              find "staging/$MOD" -type f \( -name '*.c' -o -name '*.h' -o -name 'Makefile' \) -exec sed -i 's/\r$//' {} +
-              ;;
-          esac
+      - name: Install dtc
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
 
-      - name: Upload module source
+      - name: Decompile DTB
+        run: dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb
+
+      - name: Upload DTS artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.module }}
-          path: staging/${{ matrix.module }}
+          name: dtb-dts
+          path: dtb_flat_0_64.dts
 
   build-module:
-    needs: upload-module
+    needs: lint
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        module: [x6739_stubs, wave1_clk, emi, dramc, scpsys, dvfsrc, infracfg]
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2
@@ -94,11 +64,35 @@ jobs:
           preinstalled-runtimes: false
           swap-storage: false
 
-      - name: Build against android17-6.18 DDK
+      - name: Stage compat headers into the kernel build tree
+        # The action builds mediatek/mediatek.c as the module entry. Makefiles pass
+        # -I$(srctree)/compat; copy the repo's compat/ (infracfg + scpsys + memory/
+        # mt-plat vendor headers) into the kernel tree's compat/ so every include
+        # resolves to the vendored copy and the mediatek artifact stays self-contained.
+        run: |
+          set -e
+          if [ -d compat ]; then
+            cp -r compat "$SRCTREE/compat/"
+            echo "compat staged into $SRCTREE/compat"
+          else
+            echo "repo compat/ not found at $PWD/compat"
+            exit 1
+          fi
+
+      - name: Build unified MT6893 module tree
         uses: feicong/android-kernel-build-action@v2
         with:
           tag: android17-6.18
           arch: aarch64
-          module-path: ${{ matrix.module }}
-          module-name: ${{ matrix.module }}
+          module-path: mediatek
+          module-name: mediatek
           registry: ghcr
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: unified-build
+          path: |
+            **/Module.symvers
+            **/Modules
+            **/*.ko

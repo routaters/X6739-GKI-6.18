@@ -3,7 +3,9 @@
 #define __SOC_MEDIATEK_SCPSYS_EXT_H
 
 #include <linux/regmap.h>
-#include "scpsys.h"
+#include <linux/bitops.h>
+#include <linux/array_size.h>
+#include <linux/soc/mediatek/scpsys.h>
 
 /*
  * mtk_scpsys_ext_set_bus_protection - enable bus protection for a step

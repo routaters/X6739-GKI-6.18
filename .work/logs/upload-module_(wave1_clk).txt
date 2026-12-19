@@ -1,0 +1,196 @@
+﻿2026-12-19T10:16:07.0533780Z Current runner version: '2.338.2'
+2026-12-19T10:16:07.0550384Z ##[group]Runner Image Provisioner
+2026-12-19T10:16:07.0550995Z Hosted Compute Agent
+2026-12-19T10:16:07.0551473Z Version: 20261111.635
+2026-12-19T10:16:07.0551923Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T10:16:07.0552431Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T10:16:07.0552931Z Worker ID: {29db7fde-bd28-427e-9cd2-159b0b7d5b2a}
+2026-12-19T10:16:07.0553428Z Region: us-west-2
+2026-12-19T10:16:07.0553816Z Cloud: AWS
+2026-12-19T10:16:07.0554208Z ##[endgroup]
+2026-12-19T10:16:07.0555126Z ##[group]Operating System
+2026-12-19T10:16:07.0555546Z Ubuntu
+2026-12-19T10:16:07.0555904Z 24.04.5
+2026-12-19T10:16:07.0556284Z LTS
+2026-12-19T10:16:07.0556658Z ##[endgroup]
+2026-12-19T10:16:07.0557029Z ##[group]Runner Image
+2026-12-19T10:16:07.0557438Z Image: ubuntu-24.04
+2026-12-19T10:16:07.0557827Z Version: 20261129.29.1
+2026-12-19T10:16:07.0558934Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T10:16:07.0560023Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T10:16:07.0560694Z ##[endgroup]
+2026-12-19T10:16:07.0561608Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T10:16:07.0563316Z Contents: read
+2026-12-19T10:16:07.0563723Z Metadata: read
+2026-12-19T10:16:07.0564108Z Packages: read
+2026-12-19T10:16:07.0564498Z ##[endgroup]
+2026-12-19T10:16:07.0566072Z Secret source: Actions
+2026-12-19T10:16:07.0566717Z Cache mode: write
+2026-12-19T10:16:07.0567183Z Prepare workflow directory
+2026-12-19T10:16:07.0786094Z Prepare all required actions
+2026-12-19T10:16:07.0835297Z Getting action download info
+2026-12-19T10:16:07.5710588Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T10:16:08.6106409Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-19T10:16:08.8160532Z Complete job name: upload-module (wave1_clk)
+2026-12-19T10:16:08.8832613Z ##[group]Run actions/checkout@v7
+2026-12-19T10:16:08.8833732Z with:
+2026-12-19T10:16:08.8834486Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T10:16:08.8840729Z   token: ***
+2026-12-19T10:16:08.8841501Z   ssh-strict: true
+2026-12-19T10:16:08.8842471Z   ssh-user: git
+2026-12-19T10:16:08.8843238Z   persist-credentials: true
+2026-12-19T10:16:08.8844066Z   clean: true
+2026-12-19T10:16:08.8844810Z   sparse-checkout-cone-mode: true
+2026-12-19T10:16:08.8845730Z   fetch-depth: 1
+2026-12-19T10:16:08.8846464Z   fetch-tags: false
+2026-12-19T10:16:08.8847215Z   show-progress: true
+2026-12-19T10:16:08.8847975Z   lfs: false
+2026-12-19T10:16:08.8848818Z   submodules: false
+2026-12-19T10:16:08.8849624Z   set-safe-directory: true
+2026-12-19T10:16:08.8850576Z   allow-unsafe-pr-checkout: false
+2026-12-19T10:16:08.8851648Z ##[endgroup]
+2026-12-19T10:16:11.5184303Z Syncing repository: routaters/X6739-GKI-6.18
+2026-12-19T10:16:11.5185717Z ##[group]Getting Git version info
+2026-12-19T10:16:11.5186512Z Working directory is '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T10:16:11.5187217Z [command]/usr/bin/git version
+2026-12-19T10:16:11.6065940Z git version 2.56.1
+2026-12-19T10:16:11.6079112Z ##[endgroup]
+2026-12-19T10:16:11.6086256Z Temporarily overriding HOME='/home/runner/work/_temp/5f6853de-2894-4efa-a6e3-14a85ca89989' before making global git config changes
+2026-12-19T10:16:11.6087369Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T10:16:11.6091277Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T10:16:11.6143170Z Deleting the contents of '/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18'
+2026-12-19T10:16:11.6145359Z ##[group]Determining repository object format
+2026-12-19T10:16:11.6145946Z Detected SHA-256 repository object format
+2026-12-19T10:16:11.6146707Z ##[endgroup]
+2026-12-19T10:16:11.6147296Z ##[group]Initializing the repository
+2026-12-19T10:16:11.6150307Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T10:16:11.6640895Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T10:16:11.6641623Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T10:16:11.6642336Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T10:16:11.6642747Z hint: call:
+2026-12-19T10:16:11.6642977Z hint:
+2026-12-19T10:16:11.6643313Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T10:16:11.6643677Z hint:
+2026-12-19T10:16:11.6644020Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T10:16:11.6644474Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T10:16:11.6644838Z hint:
+2026-12-19T10:16:11.6645099Z hint: 	git branch -m <name>
+2026-12-19T10:16:11.6645393Z hint:
+2026-12-19T10:16:11.6645901Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T10:16:11.6657999Z Initialized empty Git repository in /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/
+2026-12-19T10:16:11.6664521Z [command]/usr/bin/git remote add origin https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T10:16:11.6725237Z ##[endgroup]
+2026-12-19T10:16:11.6725945Z ##[group]Disabling automatic garbage collection
+2026-12-19T10:16:11.6726470Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T10:16:11.6746700Z ##[endgroup]
+2026-12-19T10:16:11.6747228Z ##[group]Setting up auth
+2026-12-19T10:16:11.6747559Z Removing SSH command configuration
+2026-12-19T10:16:11.6750843Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T10:16:11.6779410Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T10:16:11.8816614Z Removing HTTP extra header
+2026-12-19T10:16:11.8820786Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T10:16:11.8843033Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T10:16:11.8986760Z Removing includeIf entries pointing to credentials config files
+2026-12-19T10:16:11.8990667Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T10:16:11.9018247Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T10:16:11.9165003Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T10:16:11.9190769Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path /home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:11.9212797Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:11.9234920Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:11.9256919Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:11.9277519Z ##[endgroup]
+2026-12-19T10:16:11.9282622Z ##[group]Fetching the repository
+2026-12-19T10:16:11.9283619Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a:refs/remotes/origin/main
+2026-12-19T10:16:12.3873127Z From https://github.com/routaters/X6739-GKI-6.18
+2026-12-19T10:16:12.3873846Z  * [new ref]         49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a -> origin/main
+2026-12-19T10:16:12.3878438Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T10:16:12.3912858Z   origin/main
+2026-12-19T10:16:12.3917219Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T10:16:12.3934473Z 49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a
+2026-12-19T10:16:12.3936195Z ##[endgroup]
+2026-12-19T10:16:12.3936588Z ##[group]Determining the checkout info
+2026-12-19T10:16:12.3937051Z ##[endgroup]
+2026-12-19T10:16:12.3940126Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T10:16:12.3994254Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T10:16:12.4014928Z ##[group]Checking out the ref
+2026-12-19T10:16:12.4017545Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T10:16:12.4086443Z Switched to a new branch 'main'
+2026-12-19T10:16:12.4094009Z branch 'main' set up to track 'origin/main'.
+2026-12-19T10:16:12.4096652Z ##[endgroup]
+2026-12-19T10:16:12.4126079Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T10:16:12.4144347Z 49a3729625df6893fe62112da86095918473e059d2512431d8feecf09337421a
+2026-12-19T10:16:12.4312325Z ##[group]Run MOD="wave1_clk"
+2026-12-19T10:16:12.4312662Z [36;1mMOD="wave1_clk"[0m
+2026-12-19T10:16:12.4312920Z [36;1mmkdir -p "staging/$MOD"[0m
+2026-12-19T10:16:12.4313197Z [36;1mcase "$MOD" in[0m
+2026-12-19T10:16:12.4313424Z [36;1m  x6739_stubs)[0m
+2026-12-19T10:16:12.4313717Z [36;1m    cp port_618/stubs.c "staging/$MOD/x6739_stubs.c"[0m
+2026-12-19T10:16:12.4314041Z [36;1m    sed -i 's/\r$//' "staging/$MOD/x6739_stubs.c"[0m
+2026-12-19T10:16:12.4314468Z [36;1m    printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > "staging/$MOD/Makefile"[0m
+2026-12-19T10:16:12.4314992Z [36;1m    ;;[0m
+2026-12-19T10:16:12.4315198Z [36;1m  wave1_clk)[0m
+2026-12-19T10:16:12.4315524Z [36;1m    cp wave1_clk/wave1_clk.c wave1_clk/wave1_clk.h wave1_clk/Makefile "staging/$MOD/"[0m
+2026-12-19T10:16:12.4315999Z [36;1m    sed -i 's/\r$//' "staging/$MOD/wave1_clk.c" "staging/$MOD/wave1_clk.h" "staging/$MOD/Makefile"[0m
+2026-12-19T10:16:12.4316450Z [36;1m    ;;[0m
+2026-12-19T10:16:12.4316647Z [36;1m  *)[0m
+2026-12-19T10:16:12.4316878Z [36;1m    cp -r "mediatek/wave2/$MOD/." "staging/$MOD/"[0m
+2026-12-19T10:16:12.4317318Z [36;1m    find "staging/$MOD" -type f \( -name '*.c' -o -name '*.h' -o -name 'Makefile' \) -exec sed -i 's/\r$//' {} +[0m
+2026-12-19T10:16:12.4317699Z [36;1m    ;;[0m
+2026-12-19T10:16:12.4317946Z [36;1mesac[0m
+2026-12-19T10:16:12.8359462Z shell: /usr/bin/bash -e {0}
+2026-12-19T10:16:12.8359763Z ##[endgroup]
+2026-12-19T10:16:12.8490692Z ##[group]Run actions/upload-artifact@v7
+2026-12-19T10:16:12.8490965Z with:
+2026-12-19T10:16:12.8491188Z   name: wave1_clk
+2026-12-19T10:16:12.8491392Z   path: staging/wave1_clk
+2026-12-19T10:16:12.8491653Z   if-no-files-found: warn
+2026-12-19T10:16:12.8491890Z   compression-level: 6
+2026-12-19T10:16:12.8492118Z   overwrite: false
+2026-12-19T10:16:12.8492396Z   include-hidden-files: false
+2026-12-19T10:16:12.8492627Z   archive: true
+2026-12-19T10:16:12.8492860Z ##[endgroup]
+2026-12-19T10:16:12.9572335Z With the provided path, there will be 3 files uploaded
+2026-12-19T10:16:12.9575668Z Artifact name is valid!
+2026-12-19T10:16:12.9576108Z Root directory input is valid!
+2026-12-19T10:16:13.3221249Z Uploading artifact: wave1_clk.zip
+2026-12-19T10:16:13.3245500Z Beginning upload of artifact content to blob storage
+2026-12-19T10:16:13.7602292Z Uploaded bytes 1962
+2026-12-19T10:16:13.8495566Z Finished uploading artifact content to blob storage!
+2026-12-19T10:16:13.8496582Z SHA256 digest of uploaded artifact is f36b2e05cc0c98f986664e7091217532d6dd18fd59537a2da8934e0bb0ff02d4
+2026-12-19T10:16:13.8497225Z Finalizing artifact upload
+2026-12-19T10:16:14.3940204Z Artifact wave1_clk successfully finalized. Artifact ID 17304915921
+2026-12-19T10:16:14.3940980Z Artifact wave1_clk has been successfully uploaded! Final size is 1962 bytes. Artifact ID is 17304915921
+2026-12-19T10:16:14.3942296Z Artifact download URL: https://github.com/routaters/X6739-GKI-6.18/actions/runs/50475189152/artifacts/17304915921
+2026-12-19T10:16:14.4082539Z Post job cleanup.
+2026-12-19T10:16:14.4714253Z [command]/usr/bin/git version
+2026-12-19T10:16:14.4745038Z git version 2.56.1
+2026-12-19T10:16:14.4773530Z Temporarily overriding HOME='/home/runner/work/_temp/8d536927-0fe0-4d6a-aadc-06405de2b802' before making global git config changes
+2026-12-19T10:16:14.4774171Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T10:16:14.4777927Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18
+2026-12-19T10:16:14.4800300Z Removing SSH command configuration
+2026-12-19T10:16:14.4805075Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T10:16:14.4828770Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T10:16:14.4991718Z Removing HTTP extra header
+2026-12-19T10:16:14.5005079Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T10:16:14.5029189Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T10:16:14.5193233Z Removing includeIf entries pointing to credentials config files
+2026-12-19T10:16:14.5197151Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T10:16:14.5217808Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T10:16:14.5218833Z includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T10:16:14.5219940Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T10:16:14.5220432Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T10:16:14.5224108Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path
+2026-12-19T10:16:14.5239145Z /home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:14.5253945Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-14764e95\-db63\-4f21\-9010\-b75c571f1e6a\.config
+2026-12-19T10:16:14.5276562Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path
+2026-12-19T10:16:14.5295197Z /home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:14.5299485Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-14764e95\-db63\-4f21\-9010\-b75c571f1e6a\.config
+2026-12-19T10:16:14.5320022Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T10:16:14.5335156Z /github/runner_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:14.5340446Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-14764e95\-db63\-4f21\-9010\-b75c571f1e6a\.config
+2026-12-19T10:16:14.5367663Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T10:16:14.5383258Z /github/runner_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config
+2026-12-19T10:16:14.5389245Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-14764e95\-db63\-4f21\-9010\-b75c571f1e6a\.config
+2026-12-19T10:16:14.5419142Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T10:16:14.5558189Z Removing credentials config '/home/runner/work/_temp/git-credentials-14764e95-db63-4f21-9010-b75c571f1e6a.config'
+2026-12-19T10:16:14.5644781Z Cleaning up orphan processes

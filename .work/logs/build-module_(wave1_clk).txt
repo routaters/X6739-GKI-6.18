@@ -1,0 +1,640 @@
+﻿2026-12-19T10:21:13.4766176Z Current runner version: '2.338.2'
+2026-12-19T10:21:13.4782704Z ##[group]Runner Image Provisioner
+2026-12-19T10:21:13.4783333Z Hosted Compute Agent
+2026-12-19T10:21:13.4783740Z Version: 20261111.635
+2026-12-19T10:21:13.4784522Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T10:21:13.4785042Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T10:21:13.4785564Z Worker ID: {dbfc4525-af25-4c90-8afe-7f4f529b9e32}
+2026-12-19T10:21:13.4786070Z Region: us-west-2
+2026-12-19T10:21:13.4786463Z Cloud: AWS
+2026-12-19T10:21:13.4786865Z ##[endgroup]
+2026-12-19T10:21:13.4788010Z ##[group]Operating System
+2026-12-19T10:21:13.4788439Z Ubuntu
+2026-12-19T10:21:13.4788834Z 24.04.5
+2026-12-19T10:21:13.4789194Z LTS
+2026-12-19T10:21:13.4789571Z ##[endgroup]
+2026-12-19T10:21:13.4789962Z ##[group]Runner Image
+2026-12-19T10:21:13.4790389Z Image: ubuntu-24.04
+2026-12-19T10:21:13.4790803Z Version: 20261129.29.1
+2026-12-19T10:21:13.4791698Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T10:21:13.4792777Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T10:21:13.4793452Z ##[endgroup]
+2026-12-19T10:21:13.4794660Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T10:21:13.4796337Z Contents: read
+2026-12-19T10:21:13.4796777Z Metadata: read
+2026-12-19T10:21:13.4797167Z Packages: read
+2026-12-19T10:21:13.4797556Z ##[endgroup]
+2026-12-19T10:21:13.4799075Z Secret source: Actions
+2026-12-19T10:21:13.4799737Z Cache mode: write
+2026-12-19T10:21:13.4800210Z Prepare workflow directory
+2026-12-19T10:21:13.5021989Z Prepare all required actions
+2026-12-19T10:21:13.5071955Z Getting action download info
+2026-12-19T10:21:13.9535683Z Download action repository 'jlumbroso/free-disk-space@v2' (SHA:ceedf095f4ec1a097402bc6bd80831f2e1a6fde6)
+2026-12-19T10:21:14.9140470Z Download action repository 'feicong/android-kernel-build-action@v2' (SHA:fd10254aded69ee7cc78acb4bf4279ae836f4372)
+2026-12-19T10:21:15.2195482Z Getting action download info
+2026-12-19T10:21:15.4813022Z Download action repository 'actions/download-artifact@v8' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-19T10:21:15.7840327Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-19T10:21:16.0575157Z Complete job name: build-module (wave1_clk)
+2026-12-19T10:21:16.1313066Z ##[group]Run jlumbroso/free-disk-space@v2
+2026-12-19T10:21:16.1314440Z with:
+2026-12-19T10:21:16.1315154Z   android: true
+2026-12-19T10:21:16.1315835Z   dotnet: true
+2026-12-19T10:21:16.1316554Z   haskell: true
+2026-12-19T10:21:16.1317250Z   docker-images: false
+2026-12-19T10:21:16.1318008Z   large-packages: false
+2026-12-19T10:21:16.1318812Z   preinstalled-runtimes: false
+2026-12-19T10:21:16.1319637Z   swap-storage: false
+2026-12-19T10:21:16.1320391Z   tool-cache: false
+2026-12-19T10:21:16.1321276Z ##[endgroup]
+2026-12-19T10:21:16.1388204Z ##[start-action display=Run # ======;id=__jlumbroso_free-disk-space.__run]
+2026-12-19T10:21:16.1437036Z ##[group]Run # ======
+2026-12-19T10:21:16.1438589Z [36;1m[0m
+2026-12-19T10:21:16.1439250Z [36;1m# ======[0m
+2026-12-19T10:21:16.1439958Z [36;1m# MACROS[0m
+2026-12-19T10:21:16.1440672Z [36;1m# ======[0m
+2026-12-19T10:21:16.1441389Z [36;1m[0m
+2026-12-19T10:21:16.1442146Z [36;1m# macro to print a line of equals[0m
+2026-12-19T10:21:16.1443158Z [36;1m# (silly but works)[0m
+2026-12-19T10:21:16.1444270Z [36;1mprintSeparationLine() {[0m
+2026-12-19T10:21:16.1445119Z [36;1m  str=${1:=}[0m
+2026-12-19T10:21:16.1445874Z [36;1m  num=${2:-80}[0m
+2026-12-19T10:21:16.1446647Z [36;1m  counter=1[0m
+2026-12-19T10:21:16.1447369Z [36;1m  output=""[0m
+2026-12-19T10:21:16.1448169Z [36;1m  while [ $counter -le $num ][0m
+2026-12-19T10:21:16.1449012Z [36;1m  do[0m
+2026-12-19T10:21:16.1449733Z [36;1m     output="${output}${str}"[0m
+2026-12-19T10:21:16.1450647Z [36;1m     counter=$((counter+1))[0m
+2026-12-19T10:21:16.1451478Z [36;1m  done[0m
+2026-12-19T10:21:16.1452216Z [36;1m  echo "${output}"[0m
+2026-12-19T10:21:16.1453181Z [36;1m}[0m
+2026-12-19T10:21:16.1454197Z [36;1m[0m
+2026-12-19T10:21:16.1454974Z [36;1m# macro to compute available space[0m
+2026-12-19T10:21:16.1456070Z [36;1m# REF: https://unix.stackexchange.com/a/42049/60849[0m
+2026-12-19T10:21:16.1457392Z [36;1m# REF: https://stackoverflow.com/a/450821/408734[0m
+2026-12-19T10:21:16.1458881Z [36;1mgetAvailableSpace() { echo $(df -a $1 | awk 'NR > 1 {avail+=$4} END {print avail}'); }[0m
+2026-12-19T10:21:16.1460166Z [36;1m[0m
+2026-12-19T10:21:16.1461052Z [36;1m# macro to make Kb human readable (assume the input is Kb)[0m
+2026-12-19T10:21:16.1462253Z [36;1m# REF: https://unix.stackexchange.com/a/44087/60849[0m
+2026-12-19T10:21:16.1463603Z [36;1mformatByteCount() { echo $(numfmt --to=iec-i --suffix=B --padding=7 $1'000'); }[0m
+2026-12-19T10:21:16.1464943Z [36;1m[0m
+2026-12-19T10:21:16.1465682Z [36;1m# macro to output saved space[0m
+2026-12-19T10:21:16.1466594Z [36;1mprintSavedSpace() {[0m
+2026-12-19T10:21:16.1467404Z [36;1m  saved=${1}[0m
+2026-12-19T10:21:16.1468232Z [36;1m  title=${2:-}[0m
+2026-12-19T10:21:16.1469005Z [36;1m[0m
+2026-12-19T10:21:16.1469676Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1470455Z [36;1m  printSeparationLine '*' 80[0m
+2026-12-19T10:21:16.1471361Z [36;1m  if [ ! -z "${title}" ]; then[0m
+2026-12-19T10:21:16.1472386Z [36;1m    echo "=> ${title}: Saved $(formatByteCount $saved)"[0m
+2026-12-19T10:21:16.1473407Z [36;1m  else[0m
+2026-12-19T10:21:16.1474369Z [36;1m    echo "=> Saved $(formatByteCount $saved)"[0m
+2026-12-19T10:21:16.1475551Z [36;1m  fi[0m
+2026-12-19T10:21:16.1476305Z [36;1m  printSeparationLine '*' 80[0m
+2026-12-19T10:21:16.1477161Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1477916Z [36;1m}[0m
+2026-12-19T10:21:16.1478592Z [36;1m[0m
+2026-12-19T10:21:16.1479373Z [36;1m# macro to print output of dh with caption[0m
+2026-12-19T10:21:16.1480341Z [36;1mprintDH() {[0m
+2026-12-19T10:21:16.1481102Z [36;1m  caption=${1:-}[0m
+2026-12-19T10:21:16.1481877Z [36;1m[0m
+2026-12-19T10:21:16.1482614Z [36;1m  printSeparationLine '=' 80[0m
+2026-12-19T10:21:16.1483534Z [36;1m  echo "${caption}"[0m
+2026-12-19T10:21:16.1484454Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1485191Z [36;1m  echo "$ dh -h /"[0m
+2026-12-19T10:21:16.1486006Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1486734Z [36;1m  df -h /[0m
+2026-12-19T10:21:16.1487558Z [36;1m  echo "$ dh -a /"[0m
+2026-12-19T10:21:16.1488377Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1489101Z [36;1m  df -a /[0m
+2026-12-19T10:21:16.1489845Z [36;1m  echo "$ dh -a"[0m
+2026-12-19T10:21:16.1490669Z [36;1m  echo ""[0m
+2026-12-19T10:21:16.1491383Z [36;1m  df -a[0m
+2026-12-19T10:21:16.1492180Z [36;1m  printSeparationLine '=' 80[0m
+2026-12-19T10:21:16.1493046Z [36;1m}[0m
+2026-12-19T10:21:16.1494079Z [36;1m[0m
+2026-12-19T10:21:16.1494761Z [36;1m[0m
+2026-12-19T10:21:16.1495423Z [36;1m[0m
+2026-12-19T10:21:16.1496111Z [36;1m# ======[0m
+2026-12-19T10:21:16.1496820Z [36;1m# SCRIPT[0m
+2026-12-19T10:21:16.1497642Z [36;1m# ======[0m
+2026-12-19T10:21:16.1498430Z [36;1m[0m
+2026-12-19T10:21:16.1499238Z [36;1m# Display initial disk space stats[0m
+2026-12-19T10:21:16.1500161Z [36;1m[0m
+2026-12-19T10:21:16.1500931Z [36;1mAVAILABLE_INITIAL=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1502008Z [36;1mAVAILABLE_ROOT_INITIAL=$(getAvailableSpace '/')[0m
+2026-12-19T10:21:16.1502997Z [36;1m[0m
+2026-12-19T10:21:16.1503697Z [36;1mprintDH "BEFORE CLEAN-UP:"[0m
+2026-12-19T10:21:16.1504640Z [36;1mecho ""[0m
+2026-12-19T10:21:16.1505336Z [36;1m[0m
+2026-12-19T10:21:16.1506015Z [36;1m[0m
+2026-12-19T10:21:16.1506766Z [36;1m# Option: Remove Android library[0m
+2026-12-19T10:21:16.1507626Z [36;1m[0m
+2026-12-19T10:21:16.1508350Z [36;1mif [[ "$ANDROID" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1509288Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1510191Z [36;1m  [0m
+2026-12-19T10:21:16.1511002Z [36;1m  sudo rm -rf /usr/local/lib/android || true[0m
+2026-12-19T10:21:16.1511935Z [36;1m[0m
+2026-12-19T10:21:16.1512639Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1513614Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1514804Z [36;1m  printSavedSpace $SAVED "Android library"[0m
+2026-12-19T10:21:16.1515763Z [36;1mfi[0m
+2026-12-19T10:21:16.1516420Z [36;1m[0m
+2026-12-19T10:21:16.1517105Z [36;1m# Option: Remove .NET runtime[0m
+2026-12-19T10:21:16.1517959Z [36;1m[0m
+2026-12-19T10:21:16.1518673Z [36;1mif [[ "$DOTNET" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1519630Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1520472Z [36;1m[0m
+2026-12-19T10:21:16.1521515Z [36;1m  # https://github.community/t/bigger-github-hosted-runners-disk-space/17267/11[0m
+2026-12-19T10:21:16.1522865Z [36;1m  sudo rm -rf /usr/share/dotnet || true[0m
+2026-12-19T10:21:16.1523759Z [36;1m  [0m
+2026-12-19T10:21:16.1524585Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1525457Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1526350Z [36;1m  printSavedSpace $SAVED ".NET runtime"[0m
+2026-12-19T10:21:16.1527286Z [36;1mfi[0m
+2026-12-19T10:21:16.1527922Z [36;1m[0m
+2026-12-19T10:21:16.1528609Z [36;1m# Option: Remove Haskell runtime[0m
+2026-12-19T10:21:16.1529439Z [36;1m[0m
+2026-12-19T10:21:16.1530125Z [36;1mif [[ "$HASKELL" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1531026Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1531866Z [36;1m[0m
+2026-12-19T10:21:16.1532529Z [36;1m  sudo rm -rf /opt/ghc || true[0m
+2026-12-19T10:21:16.1533458Z [36;1m  sudo rm -rf /usr/local/.ghcup || true[0m
+2026-12-19T10:21:16.1534430Z [36;1m  [0m
+2026-12-19T10:21:16.1535177Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1536021Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1537008Z [36;1m  printSavedSpace $SAVED "Haskell runtime"[0m
+2026-12-19T10:21:16.1538056Z [36;1mfi[0m
+2026-12-19T10:21:16.1539024Z [36;1m[0m
+2026-12-19T10:21:16.1539889Z [36;1m# Option: Remove large packages[0m
+2026-12-19T10:21:16.1541274Z [36;1m# REF: https://github.com/apache/flink/blob/master/tools/azure-pipelines/free_disk_space.sh[0m
+2026-12-19T10:21:16.1542655Z [36;1m[0m
+2026-12-19T10:21:16.1543419Z [36;1mif [[ "$LARGE_PACKAGES" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1544471Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1545314Z [36;1m[0m
+2026-12-19T10:21:16.1546419Z [36;1m  # PRECEDENCE: a specific subject-toggle outranks this general category.[0m
+2026-12-19T10:21:16.1547833Z [36;1m  # Setting `dotnet: false` keeps .NET everywhere, including the apt[0m
+2026-12-19T10:21:16.1549089Z [36;1m  # packages this block would otherwise sweep up.[0m
+2026-12-19T10:21:16.1550003Z [36;1m  #[0m
+2026-12-19T10:21:16.1550958Z [36;1m  # Reported by @gmij in #6 (2023), again by @ashleney in #33 (2024), and[0m
+2026-12-19T10:21:16.1552274Z [36;1m  # diagnosed with a workaround by @ax3l in #33 (2025).[0m
+2026-12-19T10:21:16.1553254Z [36;1m  #[0m
+2026-12-19T10:21:16.1554355Z [36;1m  # The policy is explicit; this applies it to .NET. A future subject[0m
+2026-12-19T10:21:16.1555770Z [36;1m  # option must add and test its own exemption here — there is no general[0m
+2026-12-19T10:21:16.1557005Z [36;1m  # mechanism that does it automatically.[0m
+2026-12-19T10:21:16.1558011Z [36;1m  if [[ "$DOTNET" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1559898Z [36;1m    sudo apt-get remove -y '^aspnetcore-.*' || echo "::warning::The command [sudo apt-get remove -y '^aspnetcore-.*'] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1562824Z [36;1m    sudo apt-get remove -y '^dotnet-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^dotnet-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1564951Z [36;1m  else[0m
+2026-12-19T10:21:16.1566196Z [36;1m    echo "::notice::dotnet: false — .NET packages exempted from large-packages (dotnet-*, aspnetcore-*)."[0m
+2026-12-19T10:21:16.1567632Z [36;1m  fi[0m
+2026-12-19T10:21:16.1568299Z [36;1m[0m
+2026-12-19T10:21:16.1570076Z [36;1m  sudo apt-get remove -y '^llvm-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^llvm-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1573093Z [36;1m  sudo apt-get remove -y 'php.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y 'php.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1576187Z [36;1m  sudo apt-get remove -y '^mongodb-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^mongodb-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1579840Z [36;1m  sudo apt-get remove -y '^mysql-.*' --fix-missing || echo "::warning::The command [sudo apt-get remove -y '^mysql-.*' --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1584227Z [36;1m  sudo apt-get remove -y azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri --fix-missing || echo "::warning::The command [sudo apt-get remove -y azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1588557Z [36;1m  sudo apt-get remove -y google-cloud-sdk --fix-missing || echo "::debug::The command [sudo apt-get remove -y google-cloud-sdk --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1591827Z [36;1m  sudo apt-get remove -y google-cloud-cli --fix-missing || echo "::debug::The command [sudo apt-get remove -y google-cloud-cli --fix-missing] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1594754Z [36;1m  sudo apt-get autoremove -y || echo "::warning::The command [sudo apt-get autoremove -y] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1597021Z [36;1m  sudo apt-get clean || echo "::warning::The command [sudo apt-get clean] failed to complete successfully. Proceeding..."[0m
+2026-12-19T10:21:16.1598485Z [36;1m[0m
+2026-12-19T10:21:16.1599183Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1600045Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1600968Z [36;1m  printSavedSpace $SAVED "Large misc. packages"[0m
+2026-12-19T10:21:16.1601911Z [36;1mfi[0m
+2026-12-19T10:21:16.1602549Z [36;1m[0m
+2026-12-19T10:21:16.1603313Z [36;1m# Option: Remove Docker images[0m
+2026-12-19T10:21:16.1604263Z [36;1m[0m
+2026-12-19T10:21:16.1604972Z [36;1mif [[ "$DOCKER_IMAGES" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1605921Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1606741Z [36;1m[0m
+2026-12-19T10:21:16.1607487Z [36;1m  sudo docker image prune --all --force || true[0m
+2026-12-19T10:21:16.1608413Z [36;1m[0m
+2026-12-19T10:21:16.1609087Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1609951Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1610872Z [36;1m  printSavedSpace $SAVED "Docker images"[0m
+2026-12-19T10:21:16.1611775Z [36;1mfi[0m
+2026-12-19T10:21:16.1612422Z [36;1m[0m
+2026-12-19T10:21:16.1613096Z [36;1m# Option: Remove tool cache[0m
+2026-12-19T10:21:16.1614497Z [36;1m# REF: https://github.com/actions/virtual-environments/issues/2875#issuecomment-1163392159[0m
+2026-12-19T10:21:16.1615789Z [36;1m[0m
+2026-12-19T10:21:16.1616683Z [36;1m# `tool-cache` was renamed `preinstalled-runtimes` in v2.0.0. The old[0m
+2026-12-19T10:21:16.1618205Z [36;1m# input is still honoured so no existing workflow breaks; either one[0m
+2026-12-19T10:21:16.1619651Z [36;1m# being true removes the directory. The warning fires only when someone[0m
+2026-12-19T10:21:16.1621065Z [36;1m# actually relies on the old name — an expected-absence stays quiet,[0m
+2026-12-19T10:21:16.1622268Z [36;1m# per the severity convention in docs/adr/0004.[0m
+2026-12-19T10:21:16.1623243Z [36;1mif [[ "$TOOL_CACHE" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1625481Z [36;1m  echo "::warning::The 'tool-cache' input is deprecated; it was renamed to 'preinstalled-runtimes'. It still works and will keep working until v3.0.0 — please rename it when convenient."[0m
+2026-12-19T10:21:16.1627562Z [36;1mfi[0m
+2026-12-19T10:21:16.1628273Z [36;1m[0m
+2026-12-19T10:21:16.1629225Z [36;1mif [[ "$PREINSTALLED_RUNTIMES" == 'true' || "$TOOL_CACHE" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1630423Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1631282Z [36;1m[0m
+2026-12-19T10:21:16.1632041Z [36;1m  sudo rm -rf "$AGENT_TOOLSDIRECTORY" || true[0m
+2026-12-19T10:21:16.1632965Z [36;1m[0m
+2026-12-19T10:21:16.1633671Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1634653Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1635670Z [36;1m  printSavedSpace $SAVED "Pre-installed runtimes"[0m
+2026-12-19T10:21:16.1636633Z [36;1mfi[0m
+2026-12-19T10:21:16.1637277Z [36;1m[0m
+2026-12-19T10:21:16.1637982Z [36;1m# Option: Remove Swap storage[0m
+2026-12-19T10:21:16.1638827Z [36;1m[0m
+2026-12-19T10:21:16.1639559Z [36;1mif [[ "$SWAP_STORAGE" == 'true' ]]; then[0m
+2026-12-19T10:21:16.1640505Z [36;1m  BEFORE=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1641350Z [36;1m[0m
+2026-12-19T10:21:16.1642074Z [36;1m  sudo swapoff -a || true[0m
+2026-12-19T10:21:16.1642968Z [36;1m  sudo rm -f /mnt/swapfile || true[0m
+2026-12-19T10:21:16.1643985Z [36;1m  free -h[0m
+2026-12-19T10:21:16.1644696Z [36;1m  [0m
+2026-12-19T10:21:16.1645395Z [36;1m  AFTER=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1646286Z [36;1m  SAVED=$((AFTER-BEFORE))[0m
+2026-12-19T10:21:16.1647218Z [36;1m  printSavedSpace $SAVED "Swap storage"[0m
+2026-12-19T10:21:16.1648112Z [36;1mfi[0m
+2026-12-19T10:21:16.1648769Z [36;1m[0m
+2026-12-19T10:21:16.1649416Z [36;1m[0m
+2026-12-19T10:21:16.1650171Z [36;1m[0m
+2026-12-19T10:21:16.1650925Z [36;1m# Output saved space statistic[0m
+2026-12-19T10:21:16.1651770Z [36;1m[0m
+2026-12-19T10:21:16.1652502Z [36;1mAVAILABLE_END=$(getAvailableSpace)[0m
+2026-12-19T10:21:16.1653501Z [36;1mAVAILABLE_ROOT_END=$(getAvailableSpace '/')[0m
+2026-12-19T10:21:16.1654564Z [36;1m[0m
+2026-12-19T10:21:16.1655240Z [36;1mecho ""[0m
+2026-12-19T10:21:16.1656010Z [36;1mprintDH "AFTER CLEAN-UP:"[0m
+2026-12-19T10:21:16.1656840Z [36;1m[0m
+2026-12-19T10:21:16.1657640Z [36;1mecho ""[0m
+2026-12-19T10:21:16.1658367Z [36;1mecho ""[0m
+2026-12-19T10:21:16.1659066Z [36;1m[0m
+2026-12-19T10:21:16.1659741Z [36;1mecho "/dev/root:"[0m
+2026-12-19T10:21:16.1660889Z [36;1mprintSavedSpace $((AVAILABLE_ROOT_END - AVAILABLE_ROOT_INITIAL))[0m
+2026-12-19T10:21:16.1662059Z [36;1mecho "overall:"[0m
+2026-12-19T10:21:16.1663042Z [36;1mprintSavedSpace $((AVAILABLE_END - AVAILABLE_INITIAL))[0m
+2026-12-19T10:21:16.3718122Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:21:16.3719197Z env:
+2026-12-19T10:21:16.3719893Z   ANDROID: true
+2026-12-19T10:21:16.3720557Z   DOTNET: true
+2026-12-19T10:21:16.3721265Z   HASKELL: true
+2026-12-19T10:21:16.3721937Z   LARGE_PACKAGES: false
+2026-12-19T10:21:16.3722664Z   DOCKER_IMAGES: false
+2026-12-19T10:21:16.3723453Z   PREINSTALLED_RUNTIMES: false
+2026-12-19T10:21:16.3724476Z   TOOL_CACHE: false
+2026-12-19T10:21:16.3725201Z   SWAP_STORAGE: false
+2026-12-19T10:21:16.3725877Z ##[endgroup]
+2026-12-19T10:21:16.3928041Z ================================================================================
+2026-12-19T10:21:16.3929097Z BEFORE CLEAN-UP:
+2026-12-19T10:21:16.3929474Z 
+2026-12-19T10:21:16.3929920Z $ dh -h /
+2026-12-19T10:21:16.3930306Z 
+2026-12-19T10:21:16.3930730Z Filesystem            Size  Used Avail Use% Mounted on
+2026-12-19T10:21:16.3931855Z /dev/mapper/cow-root  145G   57G   89G  39% /
+2026-12-19T10:21:16.3932817Z $ dh -a /
+2026-12-19T10:21:16.3933180Z 
+2026-12-19T10:21:16.3933725Z Filesystem           1K-blocks     Used Available Use% Mounted on
+2026-12-19T10:21:16.3935179Z /dev/mapper/cow-root 151263856 58935364  92312108  39% /
+2026-12-19T10:21:16.3936094Z $ dh -a
+2026-12-19T10:21:16.3936446Z 
+2026-12-19T10:21:16.3941855Z Filesystem           1K-blocks     Used Available Use% Mounted on
+2026-12-19T10:21:16.3947499Z sysfs                        0        0         0    - /sys
+2026-12-19T10:21:16.3949012Z proc                         0        0         0    - /proc
+2026-12-19T10:21:16.3950197Z udev                   7099656        0   7099656   0% /dev
+2026-12-19T10:21:16.3951337Z devpts                       0        0         0    - /dev/pts
+2026-12-19T10:21:16.3952488Z tmpfs                  1607840     1140   1606700   1% /run
+2026-12-19T10:21:16.3954069Z efivarfs                   128        4       120   3% /sys/firmware/efi/efivars
+2026-12-19T10:21:16.3955508Z /dev/mapper/cow-root 151263856 58935364  92312108  39% /
+2026-12-19T10:21:16.3956916Z securityfs                   0        0         0    - /sys/kernel/security
+2026-12-19T10:21:16.3958437Z tmpfs                  8039196       84   8039112   1% /dev/shm
+2026-12-19T10:21:16.3959974Z tmpfs                     5120        0      5120   0% /run/lock
+2026-12-19T10:21:16.3961427Z cgroup2                      0        0         0    - /sys/fs/cgroup
+2026-12-19T10:21:16.3962833Z none                         0        0         0    - /sys/fs/pstore
+2026-12-19T10:21:16.3964472Z bpf                          0        0         0    - /sys/fs/bpf
+2026-12-19T10:21:16.3965928Z systemd-1                    -        -         -    - /proc/sys/fs/binfmt_misc
+2026-12-19T10:21:16.3967278Z mqueue                       0        0         0    - /dev/mqueue
+2026-12-19T10:21:16.3968412Z debugfs                      0        0         0    - /sys/kernel/debug
+2026-12-19T10:21:16.3969669Z hugetlbfs                    0        0         0    - /dev/hugepages
+2026-12-19T10:21:16.3971115Z tracefs                      0        0         0    - /sys/kernel/tracing
+2026-12-19T10:21:16.3972331Z fusectl                      0        0         0    - /sys/fs/fuse/connections
+2026-12-19T10:21:16.3973465Z configfs                     0        0         0    - /sys/kernel/config
+2026-12-19T10:21:16.3975144Z /dev/loop1               33408    33408         0 100% /snap/snapd/28332
+2026-12-19T10:21:16.3976313Z /dev/loop0               75904    75904         0 100% /snap/core22/3129
+2026-12-19T10:21:16.3977593Z /dev/nvme0n1p16         901520   116724    721668  14% /boot
+2026-12-19T10:21:16.3978749Z /dev/nvme0n1p15         106832     6250    100582   6% /boot/efi
+2026-12-19T10:21:16.3979939Z binfmt_misc                  0        0         0    - /proc/sys/fs/binfmt_misc
+2026-12-19T10:21:16.3981265Z tmpfs                  1607836       12   1607824   1% /run/user/1001
+2026-12-19T10:21:16.3982325Z ================================================================================
+2026-12-19T10:21:16.3982937Z 
+2026-12-19T10:22:47.0280621Z 
+2026-12-19T10:22:47.0284172Z ********************************************************************************
+2026-12-19T10:22:47.0307948Z => Android library: Saved 11GiB
+2026-12-19T10:22:47.0311233Z ********************************************************************************
+2026-12-19T10:22:47.0311545Z 
+2026-12-19T10:23:00.1966580Z 
+2026-12-19T10:23:00.1970889Z ********************************************************************************
+2026-12-19T10:23:00.1981676Z => .NET runtime: Saved 6.2GiB
+2026-12-19T10:23:00.1986050Z ********************************************************************************
+2026-12-19T10:23:00.1986353Z 
+2026-12-19T10:23:03.4227105Z 
+2026-12-19T10:23:03.4231116Z ********************************************************************************
+2026-12-19T10:23:03.4244090Z => Haskell runtime: Saved 3.6GiB
+2026-12-19T10:23:03.4247539Z ********************************************************************************
+2026-12-19T10:23:03.4247770Z 
+2026-12-19T10:23:03.4295629Z 
+2026-12-19T10:23:03.4300512Z ================================================================================
+2026-12-19T10:23:03.4300975Z AFTER CLEAN-UP:
+2026-12-19T10:23:03.4301244Z 
+2026-12-19T10:23:03.4301828Z $ dh -h /
+2026-12-19T10:23:03.4302025Z 
+2026-12-19T10:23:03.4307792Z Filesystem            Size  Used Avail Use% Mounted on
+2026-12-19T10:23:03.4308239Z /dev/mapper/cow-root  145G   36G  109G  25% /
+2026-12-19T10:23:03.4309239Z $ dh -a /
+2026-12-19T10:23:03.4309442Z 
+2026-12-19T10:23:03.4315578Z Filesystem           1K-blocks     Used Available Use% Mounted on
+2026-12-19T10:23:03.4316233Z /dev/mapper/cow-root 151263856 36955368 114292104  25% /
+2026-12-19T10:23:03.4316729Z $ dh -a
+2026-12-19T10:23:03.4316984Z 
+2026-12-19T10:23:03.4326275Z Filesystem           1K-blocks     Used Available Use% Mounted on
+2026-12-19T10:23:03.4327054Z sysfs                        0        0         0    - /sys
+2026-12-19T10:23:03.4335503Z proc                         0        0         0    - /proc
+2026-12-19T10:23:03.4335957Z udev                   7099656        0   7099656   0% /dev
+2026-12-19T10:23:03.4336676Z devpts                       0        0         0    - /dev/pts
+2026-12-19T10:23:03.4337394Z tmpfs                  1607840     1140   1606700   1% /run
+2026-12-19T10:23:03.4338039Z efivarfs                   128        4       120   3% /sys/firmware/efi/efivars
+2026-12-19T10:23:03.4338629Z /dev/mapper/cow-root 151263856 36955368 114292104  25% /
+2026-12-19T10:23:03.4339181Z securityfs                   0        0         0    - /sys/kernel/security
+2026-12-19T10:23:03.4339762Z tmpfs                  8039196       84   8039112   1% /dev/shm
+2026-12-19T10:23:03.4340205Z tmpfs                     5120        0      5120   0% /run/lock
+2026-12-19T10:23:03.4341133Z cgroup2                      0        0         0    - /sys/fs/cgroup
+2026-12-19T10:23:03.4341647Z none                         0        0         0    - /sys/fs/pstore
+2026-12-19T10:23:03.4342108Z bpf                          0        0         0    - /sys/fs/bpf
+2026-12-19T10:23:03.4342605Z systemd-1                    -        -         -    - /proc/sys/fs/binfmt_misc
+2026-12-19T10:23:03.4343098Z mqueue                       0        0         0    - /dev/mqueue
+2026-12-19T10:23:03.4343610Z debugfs                      0        0         0    - /sys/kernel/debug
+2026-12-19T10:23:03.4344351Z hugetlbfs                    0        0         0    - /dev/hugepages
+2026-12-19T10:23:03.4344867Z tracefs                      0        0         0    - /sys/kernel/tracing
+2026-12-19T10:23:03.4345345Z fusectl                      0        0         0    - /sys/fs/fuse/connections
+2026-12-19T10:23:03.4345829Z configfs                     0        0         0    - /sys/kernel/config
+2026-12-19T10:23:03.4346602Z /dev/loop1               33408    33408         0 100% /snap/snapd/28332
+2026-12-19T10:23:03.4347091Z /dev/loop0               75904    75904         0 100% /snap/core22/3129
+2026-12-19T10:23:03.4347519Z /dev/nvme0n1p16         901520   116724    721668  14% /boot
+2026-12-19T10:23:03.4348001Z /dev/nvme0n1p15         106832     6250    100582   6% /boot/efi
+2026-12-19T10:23:03.4348518Z binfmt_misc                  0        0         0    - /proc/sys/fs/binfmt_misc
+2026-12-19T10:23:03.4349052Z tmpfs                  1607836       12   1607824   1% /run/user/1001
+2026-12-19T10:23:03.4349486Z ================================================================================
+2026-12-19T10:23:03.4349763Z 
+2026-12-19T10:23:03.4349770Z 
+2026-12-19T10:23:03.4349898Z /dev/root:
+2026-12-19T10:23:03.4350110Z 
+2026-12-19T10:23:03.4350268Z ********************************************************************************
+2026-12-19T10:23:03.4350920Z => Saved 21GiB
+2026-12-19T10:23:03.4351317Z ********************************************************************************
+2026-12-19T10:23:03.4351678Z 
+2026-12-19T10:23:03.4351947Z overall:
+2026-12-19T10:23:03.4352093Z 
+2026-12-19T10:23:03.4353370Z ********************************************************************************
+2026-12-19T10:23:03.4364314Z => Saved 21GiB
+2026-12-19T10:23:03.4367937Z ********************************************************************************
+2026-12-19T10:23:03.4368260Z 
+2026-12-19T10:23:03.4420178Z ##[end-action id=__jlumbroso_free-disk-space.__run;outcome=success;conclusion=success;duration_ms=107303]
+2026-12-19T10:23:03.4529829Z ##[group]Run feicong/android-kernel-build-action@v2
+2026-12-19T10:23:03.4530133Z with:
+2026-12-19T10:23:03.4530459Z   tag: android17-6.18
+2026-12-19T10:23:03.4530694Z   arch: aarch64
+2026-12-19T10:23:03.4530909Z   module-path: wave1_clk
+2026-12-19T10:23:03.4531138Z   module-name: wave1_clk
+2026-12-19T10:23:03.4531372Z   registry: ghcr
+2026-12-19T10:23:03.4531610Z ##[endgroup]
+2026-12-19T10:23:03.4539432Z ##[start-action display=Download LKM source code;id=__feicong_android-kernel-build-action.__actions_download-artifact]
+2026-12-19T10:23:03.4589516Z ##[group]Run actions/download-artifact@v8
+2026-12-19T10:23:03.4589843Z with:
+2026-12-19T10:23:03.4590066Z   name: wave1_clk
+2026-12-19T10:23:03.4590302Z   path: wave1_clk
+2026-12-19T10:23:03.4590531Z   merge-multiple: false
+2026-12-19T10:23:03.4590770Z   repository: routaters/X6739-GKI-6.18
+2026-12-19T10:23:03.4591051Z   run-id: 50475189152
+2026-12-19T10:23:03.4591299Z   skip-decompress: false
+2026-12-19T10:23:03.4591671Z   digest-mismatch: error
+2026-12-19T10:23:03.4591899Z ##[endgroup]
+2026-12-19T10:23:05.4590250Z Downloading single artifact
+2026-12-19T10:23:05.7781148Z Preparing to download the following artifacts:
+2026-12-19T10:23:05.7781796Z - wave1_clk (ID: 17304915921, Size: 1962, Expected Digest: sha256:f36b2e05cc0c98f986664e7091217532d6dd18fd59537a2da8934e0bb0ff02d4)
+2026-12-19T10:23:06.3269461Z Redirecting to blob download url: https://productionresultssa5.blob.core.windows.net/actions-results/e190c534-7bac-89a6-84e4-556ad474138c/workflow-job-run-bab1d5c6-2de0-53a7-b077-f607b344bef6/artifacts/6a2d5711d44da19ae783c2fde5fdb134cccc48256b1c10af7c876c21143339a3.zip
+2026-12-19T10:23:06.3271022Z Starting download of artifact to: /home/runner/work/X6739-GKI-6.18/X6739-GKI-6.18/wave1_clk
+2026-12-19T10:23:06.6748449Z (node:2105) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-19T10:23:06.6750269Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T10:23:06.6807512Z SHA256 digest of downloaded artifact is f36b2e05cc0c98f986664e7091217532d6dd18fd59537a2da8934e0bb0ff02d4
+2026-12-19T10:23:06.6808175Z Artifact download completed successfully.
+2026-12-19T10:23:06.6808679Z Total of 1 artifact(s) downloaded
+2026-12-19T10:23:06.6811494Z Download artifact has finished successfully
+2026-12-19T10:23:06.6869922Z ##[end-action id=__feicong_android-kernel-build-action.__actions_download-artifact;outcome=success;conclusion=success;duration_ms=3232]
+2026-12-19T10:23:06.6874678Z ##[start-action display=Validate inputs;id=__feicong_android-kernel-build-action.__run]
+2026-12-19T10:23:06.6889829Z ##[group]Run set -euo pipefail
+2026-12-19T10:23:06.6890178Z [36;1mset -euo pipefail[0m
+2026-12-19T10:23:06.6890443Z [36;1mvalid_tags=([0m
+2026-12-19T10:23:06.6890670Z [36;1m  android13-5.15[0m
+2026-12-19T10:23:06.6890894Z [36;1m  android14-5.15[0m
+2026-12-19T10:23:06.6891190Z [36;1m  android14-6.1[0m
+2026-12-19T10:23:06.6891441Z [36;1m  android15-6.1[0m
+2026-12-19T10:23:06.6891697Z [36;1m  android15-6.6[0m
+2026-12-19T10:23:06.6891932Z [36;1m  android16-6.6[0m
+2026-12-19T10:23:06.6892187Z [36;1m  android16-6.12[0m
+2026-12-19T10:23:06.6892419Z [36;1m  android17-6.12[0m
+2026-12-19T10:23:06.6892646Z [36;1m  android17-6.18[0m
+2026-12-19T10:23:06.6892893Z [36;1m)[0m
+2026-12-19T10:23:06.6893171Z [36;1mif [[ ! " ${valid_tags[*]} " =~ " ${DDDK_TAG} " ]]; then[0m
+2026-12-19T10:23:06.6893568Z [36;1m  printf 'Invalid tag: %s. Supported tags: %s\n' \[0m
+2026-12-19T10:23:06.6894225Z [36;1m    "$DDDK_TAG" "${valid_tags[*]}" >&2[0m
+2026-12-19T10:23:06.6894604Z [36;1m  exit 1[0m
+2026-12-19T10:23:06.6894896Z [36;1mfi[0m
+2026-12-19T10:23:06.6895112Z [36;1mcase "$DDDK_ARCH" in[0m
+2026-12-19T10:23:06.6895364Z [36;1m  aarch64|arm64) ;;[0m
+2026-12-19T10:23:06.6895599Z [36;1m  *)[0m
+2026-12-19T10:23:06.6895919Z [36;1m    printf 'Invalid arch: %s. Droid DDK v2 builds ARM64 modules.\n' \[0m
+2026-12-19T10:23:06.6896391Z [36;1m      "$DDDK_ARCH" >&2[0m
+2026-12-19T10:23:06.6896633Z [36;1m    exit 1[0m
+2026-12-19T10:23:06.6897044Z [36;1m    ;;[0m
+2026-12-19T10:23:06.6897317Z [36;1mesac[0m
+2026-12-19T10:23:06.6897534Z [36;1mcase "$DDDK_REGISTRY" in[0m
+2026-12-19T10:23:06.6897824Z [36;1m  ghcr|dockerhub) ;;[0m
+2026-12-19T10:23:06.6898071Z [36;1m  *)[0m
+2026-12-19T10:23:06.6898427Z [36;1m    printf 'Invalid registry: %s. Supported registries: ghcr, dockerhub.\n' \[0m
+2026-12-19T10:23:06.6898807Z [36;1m      "$DDDK_REGISTRY" >&2[0m
+2026-12-19T10:23:06.6899043Z [36;1m    exit 1[0m
+2026-12-19T10:23:06.6899313Z [36;1m    ;;[0m
+2026-12-19T10:23:06.6899515Z [36;1mesac[0m
+2026-12-19T10:23:06.6899748Z [36;1mif [[ ! -d "$MODULE_DIR" ]]; then[0m
+2026-12-19T10:23:06.6900092Z [36;1m  printf 'Module directory does not exist: %s\n' "$MODULE_DIR" >&2[0m
+2026-12-19T10:23:06.6900433Z [36;1m  exit 2[0m
+2026-12-19T10:23:06.6900646Z [36;1mfi[0m
+2026-12-19T10:23:06.6900882Z [36;1mif [[ ! -f "$MODULE_DIR/Makefile" ]]; then[0m
+2026-12-19T10:23:06.6901242Z [36;1m  printf 'Module Makefile does not exist: %s/Makefile\n' "$MODULE_DIR" >&2[0m
+2026-12-19T10:23:06.6901608Z [36;1m  exit 3[0m
+2026-12-19T10:23:06.6901809Z [36;1mfi[0m
+2026-12-19T10:23:06.6902058Z [36;1mif [[ ! -f "$MODULE_DIR/$MODULE_DIR.c" ]]; then[0m
+2026-12-19T10:23:06.6902377Z [36;1m  printf 'Module source does not exist: %s/%s.c\n' \[0m
+2026-12-19T10:23:06.6902772Z [36;1m    "$MODULE_DIR" "$MODULE_DIR" >&2[0m
+2026-12-19T10:23:06.6903027Z [36;1m  exit 4[0m
+2026-12-19T10:23:06.6903229Z [36;1mfi[0m
+2026-12-19T10:23:06.6930787Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:23:06.6931217Z env:
+2026-12-19T10:23:06.6931440Z   DDDK_TAG: android17-6.18
+2026-12-19T10:23:06.6931691Z   DDDK_ARCH: aarch64
+2026-12-19T10:23:06.6931921Z   MODULE_DIR: wave1_clk
+2026-12-19T10:23:06.6932192Z   DDDK_REGISTRY: ghcr
+2026-12-19T10:23:06.6932422Z ##[endgroup]
+2026-12-19T10:23:06.6981841Z ##[end-action id=__feicong_android-kernel-build-action.__run;outcome=success;conclusion=success;duration_ms=10]
+2026-12-19T10:23:06.7000500Z ##[start-action display=Install dddk;id=__feicong_android-kernel-build-action.__run_2]
+2026-12-19T10:23:06.7014132Z ##[group]Run set -euo pipefail
+2026-12-19T10:23:06.7014570Z [36;1mset -euo pipefail[0m
+2026-12-19T10:23:06.7014887Z [36;1mmkdir -p "$DDDK_BIN_DIR"[0m
+2026-12-19T10:23:06.7015210Z [36;1mcurl --proto '=https' --tlsv1.2 --fail --silent --show-error \[0m
+2026-12-19T10:23:06.7015595Z [36;1m  --location --retry 3 --retry-all-errors \[0m
+2026-12-19T10:23:06.7015926Z [36;1m  --output "$DDDK_BIN_DIR/dddk" \[0m
+2026-12-19T10:23:06.7016409Z [36;1m  https://raw.githubusercontent.com/feicong/droid-ddk/27fe0677f816b09d1cc680cd33634262ad572fd1/scripts/dddk[0m
+2026-12-19T10:23:06.7016885Z [36;1mchmod 0755 "$DDDK_BIN_DIR/dddk"[0m
+2026-12-19T10:23:06.7017303Z [36;1mcase "$DDDK_REGISTRY" in[0m
+2026-12-19T10:23:06.7017586Z [36;1m  ghcr) dddk_source=github ;;[0m
+2026-12-19T10:23:06.7017887Z [36;1m  dockerhub) dddk_source=docker ;;[0m
+2026-12-19T10:23:06.7018178Z [36;1mesac[0m
+2026-12-19T10:23:06.7018534Z [36;1mprintf 'version=%s\nmode=docker\nsource=%s\n' \[0m
+2026-12-19T10:23:06.7018861Z [36;1m  "$DDDK_TAG" "$dddk_source" > .dddk-config[0m
+2026-12-19T10:23:06.7019156Z [36;1mchmod 0600 .dddk-config[0m
+2026-12-19T10:23:06.7019449Z [36;1mprintf '%s\n' "$DDDK_BIN_DIR" >> "$GITHUB_PATH"[0m
+2026-12-19T10:23:06.7038788Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:23:06.7039153Z env:
+2026-12-19T10:23:06.7039403Z   DDDK_BIN_DIR: /home/runner/work/_temp/droid-ddk/bin
+2026-12-19T10:23:06.7039727Z   DDDK_REGISTRY: ghcr
+2026-12-19T10:23:06.7040062Z   DDDK_TAG: android17-6.18
+2026-12-19T10:23:06.7040294Z ##[endgroup]
+2026-12-19T10:23:06.7466700Z ##[end-action id=__feicong_android-kernel-build-action.__run_2;outcome=success;conclusion=success;duration_ms=46]
+2026-12-19T10:23:06.7469397Z ##[start-action display=Pull Droid DDK image;id=__feicong_android-kernel-build-action.__run_3]
+2026-12-19T10:23:06.7481984Z ##[group]Run set -euo pipefail
+2026-12-19T10:23:06.7482272Z [36;1mset -euo pipefail[0m
+2026-12-19T10:23:06.7482626Z [36;1mdddk pull --target "$DDDK_TAG"[0m
+2026-12-19T10:23:06.7504464Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:23:06.7504800Z env:
+2026-12-19T10:23:06.7505094Z   DDDK_TAG: android17-6.18
+2026-12-19T10:23:06.7505325Z ##[endgroup]
+2026-12-19T10:23:06.7602782Z Pulling image: ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T10:23:08.2545407Z android17-6.18: Pulling from feicong/droid-ddk
+2026-12-19T10:23:08.4848085Z ed819469700f: Pulling fs layer
+2026-12-19T10:23:08.4848725Z a3679419df18: Pulling fs layer
+2026-12-19T10:23:08.4849052Z d3631a7c4155: Pulling fs layer
+2026-12-19T10:23:08.4849589Z 8c3891dd40a7: Pulling fs layer
+2026-12-19T10:23:08.4850080Z fcd0a6d9e0ee: Pulling fs layer
+2026-12-19T10:23:08.4850402Z b7dd2e6e39ae: Pulling fs layer
+2026-12-19T10:23:08.4850716Z 29d5f64ef9d6: Pulling fs layer
+2026-12-19T10:23:08.4851054Z 4f4fb700ef54: Pulling fs layer
+2026-12-19T10:23:08.4851379Z 504cedf6bce0: Pulling fs layer
+2026-12-19T10:23:08.4851671Z 7bb0824d7c23: Pulling fs layer
+2026-12-19T10:23:08.4851916Z 29d5f64ef9d6: Waiting
+2026-12-19T10:23:08.4852134Z 4f4fb700ef54: Waiting
+2026-12-19T10:23:08.4852387Z 504cedf6bce0: Waiting
+2026-12-19T10:23:08.4852623Z 7bb0824d7c23: Waiting
+2026-12-19T10:23:08.4853035Z 8c3891dd40a7: Waiting
+2026-12-19T10:23:08.4853368Z fcd0a6d9e0ee: Waiting
+2026-12-19T10:23:08.4853654Z b7dd2e6e39ae: Waiting
+2026-12-19T10:23:08.6189673Z a3679419df18: Verifying Checksum
+2026-12-19T10:23:08.6190156Z a3679419df18: Download complete
+2026-12-19T10:23:08.7417720Z ed819469700f: Verifying Checksum
+2026-12-19T10:23:08.7418707Z ed819469700f: Download complete
+2026-12-19T10:23:08.8820568Z fcd0a6d9e0ee: Verifying Checksum
+2026-12-19T10:23:08.8822741Z fcd0a6d9e0ee: Download complete
+2026-12-19T10:23:08.9015340Z 8c3891dd40a7: Verifying Checksum
+2026-12-19T10:23:08.9015899Z 8c3891dd40a7: Download complete
+2026-12-19T10:23:09.0143666Z b7dd2e6e39ae: Verifying Checksum
+2026-12-19T10:23:09.0144408Z b7dd2e6e39ae: Download complete
+2026-12-19T10:23:09.1543305Z 29d5f64ef9d6: Verifying Checksum
+2026-12-19T10:23:09.1544050Z 29d5f64ef9d6: Download complete
+2026-12-19T10:23:09.1574497Z 4f4fb700ef54: Verifying Checksum
+2026-12-19T10:23:09.1575812Z 4f4fb700ef54: Download complete
+2026-12-19T10:23:09.5998313Z d3631a7c4155: Verifying Checksum
+2026-12-19T10:23:09.5999233Z d3631a7c4155: Download complete
+2026-12-19T10:23:10.2913012Z ed819469700f: Pull complete
+2026-12-19T10:23:10.3612294Z a3679419df18: Pull complete
+2026-12-19T10:23:16.6448238Z d3631a7c4155: Pull complete
+2026-12-19T10:23:18.9593702Z 8c3891dd40a7: Pull complete
+2026-12-19T10:23:19.6495298Z fcd0a6d9e0ee: Pull complete
+2026-12-19T10:23:20.0215719Z b7dd2e6e39ae: Pull complete
+2026-12-19T10:23:20.1023788Z 29d5f64ef9d6: Pull complete
+2026-12-19T10:23:20.1588278Z 4f4fb700ef54: Pull complete
+2026-12-19T10:23:23.9086307Z 504cedf6bce0: Retrying in 5 seconds
+2026-12-19T10:23:23.9505419Z 7bb0824d7c23: Retrying in 5 seconds
+2026-12-19T10:23:24.9086175Z 504cedf6bce0: Retrying in 4 seconds
+2026-12-19T10:23:24.9508421Z 7bb0824d7c23: Retrying in 4 seconds
+2026-12-19T10:23:25.9089023Z 504cedf6bce0: Retrying in 3 seconds
+2026-12-19T10:23:25.9511001Z 7bb0824d7c23: Retrying in 3 seconds
+2026-12-19T10:23:26.9087687Z 504cedf6bce0: Retrying in 2 seconds
+2026-12-19T10:23:26.9509268Z 7bb0824d7c23: Retrying in 2 seconds
+2026-12-19T10:23:27.9088345Z 504cedf6bce0: Retrying in 1 second
+2026-12-19T10:23:27.9509592Z 7bb0824d7c23: Retrying in 1 second
+2026-12-19T10:23:29.4136097Z 7bb0824d7c23: Verifying Checksum
+2026-12-19T10:23:29.4137041Z 7bb0824d7c23: Download complete
+2026-12-19T10:23:29.6206022Z 504cedf6bce0: Verifying Checksum
+2026-12-19T10:23:29.6206513Z 504cedf6bce0: Download complete
+2026-12-19T10:23:50.1068894Z 504cedf6bce0: Pull complete
+2026-12-19T10:24:16.8373472Z 7bb0824d7c23: Pull complete
+2026-12-19T10:24:16.8397944Z Digest: sha256:4491870254ba36536f18d71866ce8060fe10a9d071231798c472f64c04323be9
+2026-12-19T10:24:16.8405257Z Status: Downloaded newer image for ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T10:24:16.8421089Z ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T10:24:16.8441799Z ##[end-action id=__feicong_android-kernel-build-action.__run_3;outcome=success;conclusion=success;duration_ms=70097]
+2026-12-19T10:24:16.8446427Z ##[start-action display=Build kernel module;id=__feicong_android-kernel-build-action.__run_4]
+2026-12-19T10:24:16.8461242Z ##[group]Run set -euo pipefail
+2026-12-19T10:24:16.8461585Z [36;1mset -euo pipefail[0m
+2026-12-19T10:24:16.8461900Z [36;1mdddk build --target "$DDDK_TAG" --module "$MODULE_DIR"[0m
+2026-12-19T10:24:16.8493665Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:24:16.8494436Z env:
+2026-12-19T10:24:16.8494670Z   DDDK_TAG: android17-6.18
+2026-12-19T10:24:16.8494952Z   MODULE_DIR: wave1_clk
+2026-12-19T10:24:16.8495214Z ##[endgroup]
+2026-12-19T10:24:16.8611711Z Building in container: ghcr.io/feicong/droid-ddk:android17-6.18
+2026-12-19T10:24:23.5070146Z make: Entering directory '/opt/droid-ddk/src/android17-6.18'
+2026-12-19T10:24:23.5236256Z make[1]: Entering directory '/build'
+2026-12-19T10:24:23.8374045Z   CC [M]  wave1_clk.o
+2026-12-19T10:24:24.2225543Z   MODPOST Module.symvers
+2026-12-19T10:24:24.2349193Z   CC [M]  wave1_clk.mod.o
+2026-12-19T10:24:24.5073021Z   CC [M]  .module-common.o
+2026-12-19T10:24:24.7728008Z   LD [M]  wave1_clk.ko
+2026-12-19T10:24:24.7816848Z   BTF [M] wave1_clk.ko
+2026-12-19T10:24:24.8573343Z make[1]: Leaving directory '/build'
+2026-12-19T10:24:24.8574257Z make: Leaving directory '/opt/droid-ddk/src/android17-6.18'
+2026-12-19T10:24:24.9003063Z ##[end-action id=__feicong_android-kernel-build-action.__run_4;outcome=success;conclusion=success;duration_ms=8055]
+2026-12-19T10:24:24.9007019Z ##[start-action display=Prepare artifacts;id=__feicong_android-kernel-build-action.__run_5]
+2026-12-19T10:24:24.9021166Z ##[group]Run set -euo pipefail
+2026-12-19T10:24:24.9021501Z [36;1mset -euo pipefail[0m
+2026-12-19T10:24:24.9021824Z [36;1mmodule_file="$MODULE_DIR/$MODULE_DIR.ko"[0m
+2026-12-19T10:24:24.9022123Z [36;1mif [[ ! -f "$module_file" ]]; then[0m
+2026-12-19T10:24:24.9022480Z [36;1m  printf 'Compiled module does not exist: %s\n' "$module_file" >&2[0m
+2026-12-19T10:24:24.9022799Z [36;1m  exit 5[0m
+2026-12-19T10:24:24.9023042Z [36;1mfi[0m
+2026-12-19T10:24:24.9023271Z [36;1mrm -rf output[0m
+2026-12-19T10:24:24.9023510Z [36;1mmkdir -p output[0m
+2026-12-19T10:24:24.9023993Z [36;1mcp "$module_file" "output/${DDDK_TAG}_${MODULE_DIR}.ko"[0m
+2026-12-19T10:24:24.9050753Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T10:24:24.9051084Z env:
+2026-12-19T10:24:24.9051381Z   DDDK_TAG: android17-6.18
+2026-12-19T10:24:24.9051654Z   MODULE_DIR: wave1_clk
+2026-12-19T10:24:24.9051890Z ##[endgroup]
+2026-12-19T10:24:24.9124648Z ##[end-action id=__feicong_android-kernel-build-action.__run_5;outcome=success;conclusion=success;duration_ms=11]
+2026-12-19T10:24:24.9126828Z ##[start-action display=Upload kernel artifacts;id=__feicong_android-kernel-build-action.__actions_upload-artifact]
+2026-12-19T10:24:24.9156243Z ##[group]Run actions/upload-artifact@v7
+2026-12-19T10:24:24.9156529Z with:
+2026-12-19T10:24:24.9156818Z   name: Image-android17-6.18-aarch64
+2026-12-19T10:24:24.9157097Z   path: ./output/*
+2026-12-19T10:24:24.9157342Z   if-no-files-found: error
+2026-12-19T10:24:24.9157596Z   compression-level: 6
+2026-12-19T10:24:24.9157849Z   overwrite: false
+2026-12-19T10:24:24.9158078Z   include-hidden-files: false
+2026-12-19T10:24:24.9158333Z   archive: true
+2026-12-19T10:24:24.9158555Z ##[endgroup]
+2026-12-19T10:24:25.0236840Z With the provided path, there will be 1 file uploaded
+2026-12-19T10:24:25.0240487Z Artifact name is valid!
+2026-12-19T10:24:25.0241223Z Root directory input is valid!
+2026-12-19T10:24:25.4323573Z Uploading artifact: Image-android17-6.18-aarch64.zip
+2026-12-19T10:24:25.4351053Z Beginning upload of artifact content to blob storage
+2026-12-19T10:24:26.0835903Z Uploaded bytes 98465
+2026-12-19T10:24:26.1713410Z Finished uploading artifact content to blob storage!
+2026-12-19T10:24:26.1714443Z SHA256 digest of uploaded artifact is 9dc6633ce09b4b6552930be826d711e225261eacb6dfe7458929597621c71301
+2026-12-19T10:24:26.1715240Z Finalizing artifact upload
+2026-12-19T10:24:26.6584803Z Artifact Image-android17-6.18-aarch64 successfully finalized. Artifact ID 17305085939
+2026-12-19T10:24:26.6585899Z Artifact Image-android17-6.18-aarch64 has been successfully uploaded! Final size is 98465 bytes. Artifact ID is 17305085939
+2026-12-19T10:24:26.6586882Z Artifact download URL: https://github.com/routaters/X6739-GKI-6.18/actions/runs/50475189152/artifacts/17305085939
+2026-12-19T10:24:26.6662619Z ##[end-action id=__feicong_android-kernel-build-action.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=1753]
+2026-12-19T10:24:26.6738559Z Cleaning up orphan processes
