@@ -20,7 +20,7 @@ jobs:
           mkdir -p staging/x6739_stubs
           cp port_618/stubs.c staging/x6739_stubs/x6739_stubs.c
           sed -i 's/\r$//' staging/x6739_stubs/x6739_stubs.c
-          printf 'obj-m += x6739_stubs.o\n' > staging/x6739_stubs/Makefile
+          printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > staging/x6739_stubs/Makefile
 
       - name: Upload module source
         uses: actions/upload-artifact@v7
