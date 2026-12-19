@@ -1,4 +1,4 @@
-﻿/*
+/*
  * wave1_clk.c â€” Wave 1 foundational MT6893 clock/CCF, infracfg, pericfg and apmixedsys driver stub/shim
  * Compatible with Linux 6.18 (android17-6.18) GKI.
  * Built with ccflags-y += -Wno-missing-prototypes.
