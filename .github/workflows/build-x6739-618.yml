@@ -6,31 +6,46 @@ on:
     branches: [main]
     paths:
       - "port_618/**"
+      - "wave1_clk/**"
       - ".github/workflows/build-x6739-618.yml"
 
 jobs:
   upload-module:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [x6739_stubs, wave1_clk]
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
 
       - name: Prepare module layout for droid-ddk
         run: |
-          mkdir -p staging/x6739_stubs
-          cp port_618/stubs.c staging/x6739_stubs/x6739_stubs.c
-          sed -i 's/\r$//' staging/x6739_stubs/x6739_stubs.c
-          printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > staging/x6739_stubs/Makefile
+          MOD="${{ matrix.module }}"
+          mkdir -p "staging/$MOD"
+          if [ "$MOD" = "x6739_stubs" ]; then
+            cp port_618/stubs.c "staging/$MOD/x6739_stubs.c"
+            sed -i 's/\r$//' "staging/$MOD/x6739_stubs.c"
+            printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > "staging/$MOD/Makefile"
+          else
+            cp wave1_clk/wave1_clk.c wave1_clk/wave1_clk.h wave1_clk/Makefile "staging/$MOD/"
+            sed -i 's/\r$//' "staging/$MOD/wave1_clk.c" "staging/$MOD/wave1_clk.h" "staging/$MOD/Makefile"
+          fi
 
       - name: Upload module source
         uses: actions/upload-artifact@v7
         with:
-          name: x6739_stubs
-          path: staging/x6739_stubs
+          name: ${{ matrix.module }}
+          path: staging/${{ matrix.module }}
 
   build-module:
     needs: upload-module
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [x6739_stubs, wave1_clk]
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2
@@ -48,6 +63,6 @@ jobs:
         with:
           tag: android17-6.18
           arch: aarch64
-          module-path: x6739_stubs
-          module-name: x6739_stubs
+          module-path: ${{ matrix.module }}
+          module-name: ${{ matrix.module }}
           registry: ghcr
