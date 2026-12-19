@@ -104,8 +104,8 @@ jobs:
         run: |
           set -e
           if [ -d compat ]; then
-            cp -r compat "$SRCTREE/compat/"
-            echo "compat staged into $SRCTREE/compat"
+            mkdir -p mediatek/compat && cp -r compat/. mediatek/compat/
+            echo "compat staged into mediatek/compat"
           else
             echo "repo compat/ not found at $PWD/compat"
             exit 1
