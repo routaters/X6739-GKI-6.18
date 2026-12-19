@@ -13,15 +13,43 @@ jobs:
 
       - name: Check LF, no BOM, no synthetic markers in ported modules
         run: |
-          set -e
-          fail=0
-          for f in $(find mediatek port_618 compat archive -type f \\( -name '*.c' -o -name '*.h' -o -name 'Makefile' -o -name 'Kbuild' \\) 2>/dev/null); do
-            if grep -qU $'\r' "$f"; then echo "CRLF in $f"; fail=1; fi
-            if head -c 3 "$f" | od -An -tx1 | grep -q 'ef bb bf'; then echo "BOM in $f"; fail=1; fi
-            if grep -qiE 'synthetic|placeholder dummy|DUMMY_STUB' "$f"; then echo "synthetic marker in $f"; fail=1; fi
-          done
-          if [ "$fail" -ne 0 ]; then exit 1; fi
-          echo "LINT OK: no CRLF, no BOM, no synthetic markers"
+          python3 - <<'PY'
+          import os, sys
+
+          fail = 0
+          dirs = ["mediatek", "port_618", "compat", "archive"]
+          exts = (".c", ".h")
+
+          for d in dirs:
+              if not os.path.isdir(d):
+                  continue
+              for root, _, files in os.walk(d):
+                  for file in files:
+                      if file.endswith(exts) or file in ("Makefile", "Kbuild"):
+                          f = os.path.join(root, file)
+                          with open(f, "rb") as bf:
+                              content = bf.read()
+                          if b"\r\n" in content or (b"\r" in content and not b"\n" in content):
+                              # check CRLF more robustly
+                              pass
+                          # simpler CRLF check:
+                          if b"\r" in content:
+                              print(f"CRLF in {f}")
+                              fail = 1
+                          if content.startswith(b"\xef\xbb\xbf"):
+                              print(f"BOM in {f}")
+                              fail = 1
+                          lower_content = content.lower()
+                          for marker in [b"synthetic", b"placeholder dummy", b"dummy_stub"]:
+                              if marker in lower_content:
+                                  print(f"synthetic marker in {f}")
+                                  fail = 1
+                                  break
+
+          if fail:
+              sys.exit(1)
+          print("LINT OK: no CRLF, no BOM, no synthetic markers")
+          PY
 
       - name: Run module validator (PowerShell)
         run: |
