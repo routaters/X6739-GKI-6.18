@@ -3,6 +3,8 @@ name: Build X6739 android17-6.18 Modules
 on:
   workflow_dispatch:
   push:
+    branches:
+      - debug/gki-618
 
 jobs:
   lint:
