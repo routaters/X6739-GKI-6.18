@@ -26,7 +26,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: x6739_stubs
-          path: staging
+          path: staging/x6739_stubs
 
   build-module:
     needs: upload-module
