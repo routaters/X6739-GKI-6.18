@@ -1,4 +1,4 @@
-﻿name: Build X6739 android17-6.18 Modules
+name: Build X6739 android17-6.18 Modules
 
 on:
   workflow_dispatch:
@@ -7,15 +7,44 @@ on:
     paths:
       - "port_618/**"
       - "wave1_clk/**"
+      - "mediatek/**"
+      - "scripts/**"
       - ".github/workflows/build-x6739-618.yml"
 
 jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Check LF, no BOM, no synthetic markers in ported modules
+        run: |
+          set -e
+          fail=0
+          for f in mediatek/wave2/*/Makefile mediatek/wave2/*/*.c mediatek/wave2/*/*.h; do
+            [ -f "$f" ] || continue
+            if grep -qU $'\r' "$f"; then echo "CRLF in $f"; fail=1; fi
+            if head -c 3 "$f" | od -An -tx1 | grep -q 'ef bb bf'; then echo "BOM in $f"; fail=1; fi
+            if grep -qiE 'synthetic|placeholder dummy|DUMMY_STUB' "$f"; then echo "synthetic marker in $f"; fail=1; fi
+          done
+          if [ "$fail" -ne 0 ]; then exit 1; fi
+          echo "LINT OK: no CRLF, no BOM, no synthetic markers"
+
+      - name: Run module validator (PowerShell)
+        run: |
+          if command -v pwsh >/dev/null 2>&1; then
+            pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_modules.ps1
+          else
+            echo "pwsh not present; skipping PowerShell validator"
+          fi
+
   upload-module:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        module: [x6739_stubs, wave1_clk]
+        module: [x6739_stubs, wave1_clk, emi, dramc, scpsys, dvfsrc, infracfg]
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
@@ -24,14 +53,21 @@ jobs:
         run: |
           MOD="${{ matrix.module }}"
           mkdir -p "staging/$MOD"
-          if [ "$MOD" = "x6739_stubs" ]; then
-            cp port_618/stubs.c "staging/$MOD/x6739_stubs.c"
-            sed -i 's/\r$//' "staging/$MOD/x6739_stubs.c"
-            printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > "staging/$MOD/Makefile"
-          else
-            cp wave1_clk/wave1_clk.c wave1_clk/wave1_clk.h wave1_clk/Makefile "staging/$MOD/"
-            sed -i 's/\r$//' "staging/$MOD/wave1_clk.c" "staging/$MOD/wave1_clk.h" "staging/$MOD/Makefile"
-          fi
+          case "$MOD" in
+            x6739_stubs)
+              cp port_618/stubs.c "staging/$MOD/x6739_stubs.c"
+              sed -i 's/\r$//' "staging/$MOD/x6739_stubs.c"
+              printf 'obj-m += x6739_stubs.o\nccflags-y += -Wno-missing-prototypes\n' > "staging/$MOD/Makefile"
+              ;;
+            wave1_clk)
+              cp wave1_clk/wave1_clk.c wave1_clk/wave1_clk.h wave1_clk/Makefile "staging/$MOD/"
+              sed -i 's/\r$//' "staging/$MOD/wave1_clk.c" "staging/$MOD/wave1_clk.h" "staging/$MOD/Makefile"
+              ;;
+            *)
+              cp -r "mediatek/wave2/$MOD/." "staging/$MOD/"
+              find "staging/$MOD" -type f \( -name '*.c' -o -name '*.h' -o -name 'Makefile' \) -exec sed -i 's/\r$//' {} +
+              ;;
+          esac
 
       - name: Upload module source
         uses: actions/upload-artifact@v7
@@ -45,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [x6739_stubs, wave1_clk]
+        module: [x6739_stubs, wave1_clk, emi, dramc, scpsys, dvfsrc, infracfg]
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v2
