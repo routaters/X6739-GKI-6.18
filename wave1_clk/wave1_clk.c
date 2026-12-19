@@ -1,5 +1,5 @@
-/*
- * wave1_clk.c — Wave 1 foundational MT6893 clock/CCF, infracfg, pericfg and apmixedsys driver stub/shim
+﻿/*
+ * wave1_clk.c â€” Wave 1 foundational MT6893 clock/CCF, infracfg, pericfg and apmixedsys driver stub/shim
  * Compatible with Linux 6.18 (android17-6.18) GKI.
  * Built with ccflags-y += -Wno-missing-prototypes.
  */
@@ -22,8 +22,8 @@
 #define PERICFG_BASE     0x10003000
 #define REG_SIZE         0x1000
 
-static void __iomem *infracfg_ao_base;
-static void __iomem *pericfg_base;
+static void __iomem *infracfg_ao_base __maybe_unused;
+static void __iomem *pericfg_base __maybe_unused;
 
 static const struct of_device_id wave1_clk_of_match[] = {
     { .compatible = "mediatek,mt6893-infracfg_ao", },
