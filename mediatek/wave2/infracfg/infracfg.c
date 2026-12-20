@@ -12,6 +12,7 @@
  */
 
 #include <linux/export.h>
+#include <linux/module.h>
 #include <linux/jiffies.h>
 #include <linux/regmap.h>
 #include <linux/soc/mediatek/infracfg.h>
@@ -24,7 +25,14 @@
 #define INFRA_TOPAXI_PROTECTEN		0x0220
 #define INFRA_TOPAXI_PROTECTSTA1	0x0228
 #define INFRA_TOPAXI_PROTECTEN_SET	0x0260
-#define INFRA_TOPAXI_PROTECTEN_CLR	0x0264
+#define INFRA_TOPAXI_PROTECTEN_CLR0x0264
+
+void mtk_infracfg_set_axi_si1_way_en(struct regmap *infracfg, u32 mask);
+void mtk_infracfg_clear_axi_si1_way_en(struct regmap *infracfg, u32 mask);
+int mtk_infracfg_set_bus_protection(struct regmap *infracfg, u32 mask,
+    bool reg_update);
+int mtk_infracfg_clear_bus_protection(struct regmap *infracfg, u32 mask,
+      bool reg_update);
 
 /**
  * mtk_infracfg_set_axi_si1_way_en - enable AXI way_en
@@ -113,3 +121,5 @@ int mtk_infracfg_clear_bus_protection(struct regmap *infracfg, u32 mask,
 
 	return ret;
 }
+
+MODULE_LICENSE("GPL");
