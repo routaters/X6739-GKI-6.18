@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - docs/live-second-stage-subsystems
       - docs/live-remaining-subsystems
       - docs/live-ufs-mmc-bindings
       - docs/live-dvfsrc-bindings
