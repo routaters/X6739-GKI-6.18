@@ -155,3 +155,12 @@ boolean, no `%llx` with `unsigned long` mismatch).
 `python3 scripts/validate_modules.ps1` -> exit 0 (all obj-m targets present,
 source lists complete, LF/no BOM, GPL, no synthetic markers, `void` remove,
 no 6.18 API regressions).
+
+## DT & Bootloader LK Fixup Audit (4k, 6.18.32-4k)
+
+- Verified `dtb_flat_0_64.dts` compatible matches for built `4k` modules:
+  - `wave2/emi/emi.ko`: `mediatek,common-emicen` (`emicen@10219000`, `mediatek,emi-reg = <0x53>` -> `emichn@10235000`)
+  - `wave2/dramc/dramc.ko`: `mediatek,common-dramc` (`dramc@10230000`)
+  - `wave2/clk/clk_mt6893.ko`: `mediatek,mt6893-apmixedsys` (`0x1000c000`), `mediatek,mt6893-topckgen` (`0x10000000`), `mediatek,mt6893-infracfg_ao` (`0x10001000`)
+  - `wave2/infracfg/infracfg.ko`: `regmap` helper library (no standalone `of_device_id`)
+- Verified `lk-X6739-kaeru.bin` (`1479056` bytes) retains `emicen` (6 hits), `ch_cnt` (`0x94b74`), `rk_cnt` (`0x94ab8`), `rk_size` (`0x94ac0`), and `emi-reg` (`0x16206f`), so `emicen_probe()` needs no hardcoded fallback or extra DT overlay.
