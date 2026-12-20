@@ -212,3 +212,9 @@ no 6.18 API regressions).
 - `mediatek/wave2/clk/` exports `59` symbols across `clk-mtk.c`, `clk-gate.c`, `clk-mux.c`, and `clk-mt6893.c` (`pll_force_off`), with zero prefix collisions and zero external call sites inside this tree.
 - Stock `vendor_ramdisk/lib/modules/modules.dep` line 33 lists `/lib/modules/clk-mt6893.ko` depending on `clk-common.ko`, `aee_aed.ko`, `mrdump.ko`, and `log_store.ko`; in the `6.18.32-4k` build, `clk_mt6893.ko` absorbs the `clk-common` helpers with no external module dependencies.
 - Live ADB sysfs inspection for `clk_mt6893` is pending USB reconnection (device was detached during this check).
+
+## Live `clk_mt6893` & `syscon@1000*` Runtime Bindings (mt6893)
+
+- Driver `clk-mt6893` (module `clk_mt6893`, `refcount = 0`, empty `/sys/module/clk_mt6893/holders`) binds `10000000.syscon`, `10001000.syscon`, and `1000c000.syscon`.
+- Under `/proc/device-tree/soc`, `syscon@10000000`, `syscon@10001000`, and `syscon@1000C000` expose `#clock-cells`, `compatible`, `name`, `phandle`, and `reg`, with `reset-controller` present only under `syscon@10001000`.
+- Stock `5.10` splits helper symbols into `clk_common` (`refcount = 38`, shared across `28` `clk_mt6893_<block>` gate modules, `clk_chk_mt6893`, `clk_fmeter_mt6893`, and `clk_mt6893_pg` binding `10006000.scpsys` via `clk-mt6893-scpsys-clk`).
