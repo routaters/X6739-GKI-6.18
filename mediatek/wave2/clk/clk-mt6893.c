@@ -2714,6 +2714,7 @@ static void pll_force_off_internal(const struct mtk_pll_data *plls,
 	}
 }
 
+void pll_force_off(void);
 void pll_force_off(void)
 {
 	int i;
