@@ -3,4 +3,4 @@ subdir-ccflags-y += -I$(src)/../compat
 subdir-ccflags-y += -I$(src)/wave2/emi/include
 subdir-ccflags-y += -I$(src)/wave2/clk
 
-obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o x6739_stubs.o wave2/clk/
+obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o x6739_stubs.o wave2/clk/ wave2/dvfsrc/
