@@ -30,6 +30,7 @@ on:
       - docs/live-clk-syscon-bindings
       - dvfsrc/bind-real-dramc-steps-freq
       - chore/consolidate-dvfsrc-audit-and-headers
+      - feat/stage-vendor-modules-618
 
 jobs:
   lint:

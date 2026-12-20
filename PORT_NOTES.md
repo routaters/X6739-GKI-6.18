@@ -433,4 +433,40 @@ Full zero-overlap membership (sorted within each bucket):
 
 Grand total: 24 built-in + 6 absorbed aliases (3 distinct OOT `.ko`) + 7 GKI core + 147 remaining = **184** stock entries.
 
-`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko.
+`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko.## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
+
+`scripts/stage_modules_618.py` stages compiled `6.18.32-4k` `.ko` artifacts into
+an external directory. It parses each ELF `.modinfo` section directly in Python
+(no `modinfo`/`strings` dependency) and requires `vermagic=` to start with
+`6.18.32-4k`; any mismatch aborts with exit 1 and writes **no** output.
+
+```
+python3 scripts/stage_modules_618.py   --build-dir C:/Users/routa/run43_audit/unified-build   --stock-load C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load   --fragment port_618/x6739_gki_618.fragment   --out-dir C:/Users/routa/image4k_audit/staging_618_4k/lib/modules
+```
+
+Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
+`--fragment` = `port_618/x6739_gki_618.fragment`, `--out-dir` =
+`C:/Users/routa/image4k_audit/staging_618_4k/lib/modules`.
+
+Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
+`mediatek.ko`. `x6739_stubs.ko` is excluded (in-tree helper object, not a
+loadable module). The aggregator `mediatek.ko` and the build output
+`output/android17-6.18_mediatek.ko` are identical builds (same SHA-256).
+
+### Verified run (build `C:/Users/routa/run43_audit/unified-build`)
+
+- Staged 6 (all `vermagic=6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`, `license=GPL`, empty `depends`):
+  `android17-6.18_mediatek.ko` (110,352 B), `clk_mt6893.ko` (928,280 B),
+  `dramc.ko` (253,624 B), `emi.ko` (278,584 B), `infracfg.ko` (114,352 B),
+  `mediatek.ko` (110,352 B).
+- Excluded: `x6739_stubs.ko`. Reported `unexpected`: `android17-6.18_mediatek.ko`
+  (build output copy, SHA-256 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
+- Stock accounting: 184 entries, 24 satisfied by `=y` in
+  `port_618/x6739_gki_618.fragment`, 160 staged/absorbed.
+- Generated outputs (`modules.load`, `modules.dep`, `staging_manifest.json`) are
+  LF, UTF-8 without BOM, trailing newline, sorted; every staged `.ko` SHA-256
+  and size re-verified against the build-dir source.
+- Failure path: a tampered `emi.ko` with `vermagic=5.10.190-...` yields
+  exit 1, `VALIDATION FAILED`, and an absent output directory.
+
+`README.md` documents the script in the repository layout.
