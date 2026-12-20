@@ -34,7 +34,10 @@ display, or peripheral stability on hardware.
 - `dts/` — Device-tree inputs and flattened reference outputs.
 - `mediatek/` — Ported MediaTek modules, `Kbuild`, and `wave2/` subsystem trees.
 - `port_618/` — Port configuration and `6.18`-specific staging files.
-- `scripts/` — Helper scripts for lint, DTB decompilation, and build checks.
+- `scripts/` — Helper scripts for lint, DTB decompilation, and build checks,
+  including `stage_modules_618.py` (validates ELF `.modinfo` `vermagic=` and
+  stages compiled `6.18.32-4k` `.ko` files with `modules.load`, `modules.dep`,
+  and `staging_manifest.json` into an external directory).
 - `archive/` — Historical snapshots kept for reference only (not built by CI).
 - `.github/workflows/` — Automated `lint`, `decompile-dtb`, `build-module`, `verify-kconfig`, and `build-image-4k` checks.
 - `PORT_NOTES.md` — Detailed migration notes across kernel revisions.
