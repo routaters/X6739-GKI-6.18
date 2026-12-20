@@ -16,10 +16,14 @@
 #include <dramc.h>
 #endif
 #ifdef CONFIG_MTK_EMI
+#if IS_ENABLED(CONFIG_MTK_EMI)
 #include <mt_emi_api.h>
 #endif
+#endif
 
+#if defined(CONFIG_MTK_PMIC_COMMON) && !defined(CONFIG_FPGA_EARLY_PORTING)
 #include <mt-plat/upmu_common.h>
+#endif
 #include "helio-dvfsrc-ip-v2.h"
 #include <helio-dvfsrc-opp.h>
 #include <helio-dvfsrc-mt6893.h>

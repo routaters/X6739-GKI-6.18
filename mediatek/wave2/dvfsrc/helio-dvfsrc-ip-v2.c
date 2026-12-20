@@ -21,7 +21,9 @@
 #include <linux/regulator/consumer.h>
 
 #ifdef CONFIG_MTK_WATCHDOG_COMMON
+#if IS_ENABLED(CONFIG_MTK_WATCHDOG)
 #include <ext_wd_drv.h>
+#endif
 #endif
 
 #include <helio-dvfsrc-opp.h>

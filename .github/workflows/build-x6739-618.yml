@@ -6,6 +6,7 @@ on:
     branches:
       - debug/gki-618
       - feat/wave2-clk-scpsys-dvfsrc
+      - feat/wave2-dvfsrc
 
 jobs:
   lint:
