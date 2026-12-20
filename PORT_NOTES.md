@@ -279,3 +279,10 @@ no 6.18 API regressions).
 - `/soc/mmc@11230000`: `compatible = "mediatek,mt6779-mmc"`
 - `/soc/mmc@11240000`: `compatible = "mediatek,mt6779-mmc"`
 - `/soc/ufshci@11270000`: `compatible = "mediatek,mt8183-ufshci"`
+
+## Remaining Work Toward Full `6.18.32-4k` Hardware Boot
+
+- Repack `vendor_boot` and `vendor_dlkm` with `6.18.32-4k` `vermagic` modules (stock device modules target `5.10`).
+- Port or supply second-stage and OEM drivers: display/CMDQ (`mediatek_drm`, `mtk_cmdq_drv_ext`, `mdp_drv_mt6893`), touch (`focaltech_ft3681`, `adaptive_ts`), I2C PMIC/chargers (`mt6360_*`, `mt6315_regulator`, `hl7138`, `rfc_ta`, `mt6359p_battery`), audio (`mt6885_mt6359p`, `snd_soc_mt6885_afe`, `snd_soc_mt6359`, `aw87xxx_main`), camera/VCodec (`camera_*_isp*`, `mtk_vcodec_*`, `mtk_vcu`), and GPU/APU (`mali_kbase_mt6893`, `ged`, `mtk_gpufreq_mt6893`, `apusys`).
+- If enabling out-of-tree `wave2/dvfsrc/`, replace pre-5.10 `pm_qos_*` notifier/class APIs and resolve the missing `mtk-pm-qos.h` include in `compat/mmdvfs_pmqos.h:10`.
+- Establish a safe boot test path that avoids the `lk-X6739-kaeru.bin` `fastboot boot` crash (`lk_crash`) without flashing inactive slot `_b` or changing the active slot.

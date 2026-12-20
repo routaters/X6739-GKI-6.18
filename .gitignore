@@ -5,3 +5,8 @@ jobs.json
 runs.json
 __pycache__/
 *.py[cod]
+.work/X6739_INSPECTION_REPORT.md
+.work/inspect_out.txt
+.work/out.txt
+.work/x6739_inspect.py
+mt6893_multimedia_inspection.md
