@@ -1,0 +1,69 @@
+name: check-kconfig-fragment
+
+on:
+  push:
+    branches:
+      - feat/kconfig-fragment-check
+    paths:
+      - port_618/x6739_gki_618.fragment
+      - .github/workflows/check-kconfig-fragment.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-kconfig:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/feicong/droid-ddk:android17-6.18
+    steps:
+      - name: Match fragment symbols against android17-6.18 Kconfig tree
+        shell: bash
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request
+
+          host = "raw." + "github" + "usercontent.com"
+          ref = os.environ["REF_NAME"]
+          url = f"https://{host}/routaters/X6739-GKI-6.18/{ref}/port_618/x6739_gki_618.fragment"
+          frag = urllib.request.urlopen(url).read().decode("utf-8").splitlines()
+
+          src_candidates = [
+              "/opt/droid-ddk/src/android17-6.18",
+              "/opt/droid-ddk/src",
+          ]
+          src = next((p for p in src_candidates if os.path.isdir(p)), None)
+          if not src:
+              raise SystemExit("Kernel tree tidak ditemukan di /opt/droid-ddk/src")
+
+          defined = set()
+          kconfig_files = 0
+          pat = re.compile(r"^\s*(?:menu)?config\s+([A-Z0-9_]+)\s*$", re.M)
+          for root, _, files in os.walk(src):
+              for fn in files:
+                  if fn == "Kconfig" or fn.startswith("Kconfig."):
+                      kconfig_files += 1
+                      txt = open(os.path.join(root, fn), encoding="utf-8", errors="replace").read()
+                      defined.update(pat.findall(txt))
+
+          print(f"RESULT Scanned {kconfig_files} Kconfig files under {src} ({len(defined)} symbols)")
+          found, missing = [], []
+          for line in frag:
+              m = re.match(r"^CONFIG_([A-Z0-9_]+)=([ymn])$", line.strip())
+              if not m:
+                  continue
+              sym, val = m.group(1), m.group(2)
+              if sym in defined:
+                  found.append(f"CONFIG_{sym}={val}")
+                  print(f"RESULT [FOUND]   CONFIG_{sym}={val}")
+              else:
+                  missing.append(f"CONFIG_{sym}")
+                  print(f"RESULT [MISSING] CONFIG_{sym}")
+
+          print(f"RESULT Summary: {len(found)} found, {len(missing)} missing")
+          for cand in ("MEDIATEK_WATCHDOG", "MTK_EFUSE", "MTK_UART_APDMA", "DMA_MTK_UART"):
+              print(f"RESULT [ALT] {cand} -> {'FOUND' if cand in defined else 'MISSING'}")
+          PY
