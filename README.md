@@ -22,8 +22,8 @@ display, or peripheral stability on hardware.
 | DRAMC | `mediatek/wave2/dramc/` | Builds & exports 4 symbols (`4k`) |
 | INFRACFG | `mediatek/wave2/infracfg/` | Builds & passes `modpost` (`4k`) |
 | Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | 26 `EXPORT_SYMBOL_GPL` stubs (pending replacement) |
-| Clocks (`mt6893`) | `mediatek/wave2/clk/` | Active integration on feature branch |
-| DVFSRC | `mediatek/wave2/dvfsrc/` | Staged, pending Kbuild enablement |
+| Clocks (`mt6893`) | `mediatek/wave2/clk/` | Builds & exports 59 symbols (`4k`, `clk_mt6893.ko`) |
+| DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 
 ## Repository Layout
