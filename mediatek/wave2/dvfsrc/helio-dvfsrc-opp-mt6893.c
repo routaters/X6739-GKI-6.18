@@ -29,7 +29,7 @@
 
 static int dvfsrc_rsrv;
 
-#ifndef CONFIG_MEDIATEK_DRAMC
+#if !defined(CONFIG_MEDIATEK_DRAMC) && !__has_include(<memory/mediatek/dramc.h>)
 static int mtk_dramc_get_steps_freq(unsigned int step)
 {
 	pr_info("get dram steps_freq fail\n");
