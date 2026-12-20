@@ -2,7 +2,7 @@
 #ifndef __HELIO_DVFSRC_OPP_H
 #define __HELIO_DVFSRC_OPP_H
 
-#include <helio-dvfsrc-opp-mt6893.h>
+#include <helio-dvfsrc-mt6893.h>
 
 struct opp_profile {
 int vcore_uv;
