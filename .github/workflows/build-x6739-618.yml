@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - docs/live-infracfg-scpsys-bindings
       - debug/gki-618
       - feat/wave2-clk-scpsys-dvfsrc
       - feat/wave2-dvfsrc
