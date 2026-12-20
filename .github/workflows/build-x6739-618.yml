@@ -8,6 +8,7 @@ on:
       - feat/wave2-clk-scpsys-dvfsrc
       - feat/wave2-dvfsrc
       - feat/kconfig-fragment-check
+      - feat/build-full-image-4k
 
 jobs:
   lint:
