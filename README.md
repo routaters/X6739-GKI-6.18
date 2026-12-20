@@ -1,0 +1,51 @@
+# X6739 — Android 17 / Linux 6.18 GKI Module Port
+
+Out-of-tree module port, compatibility headers, devicetree artifacts, and CI
+verification workflows for rebasing the Infinix GT 10 Pro (`X6739` / `mt6893`
+family) kernel components from `5.10` toward Android 17 / Linux `6.18`.
+
+Build verification in GitHub Actions confirms compilation, `modpost`, and
+metadata checks only. It does not establish device boot, suspend, storage,
+display, or peripheral stability on hardware.
+
+## Target & Current Baseline
+
+- **Device target:** Infinix GT 10 Pro (`X6739`)
+- **Kernel target / page size:** `android17-6.18` (`6.18.32-4k`, `4 KB` page size, `aarch64`)
+- **Build container:** `ghcr.io/feicong/droid-ddk:android17-6.18`
+- **Verified SMC ID:** `MTK_SIP_EMIMPU_CONTROL` = `0xC200050B` (`fn_id = 0x050B`, verified from stock `X6739` `emi.ko`)
+
+| Component | Path | Status |
+| :--- | :--- | :--- |
+| Unified aggregator | `mediatek/mediatek.c` | Builds & passes `modpost` (`4k`) |
+| EMI controller | `mediatek/wave2/emi/` | Builds & exports 5 symbols (`4k`) |
+| DRAMC | `mediatek/wave2/dramc/` | Builds & exports 4 symbols (`4k`) |
+| INFRACFG | `mediatek/wave2/infracfg/` | Builds & passes `modpost` (`4k`) |
+| Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | 26 `EXPORT_SYMBOL_GPL` stubs (pending replacement) |
+| Clocks (`mt6893`) | `mediatek/wave2/clk/` | Active integration on feature branch |
+| DVFSRC | `mediatek/wave2/dvfsrc/` | Staged, pending Kbuild enablement |
+| SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
+
+## Repository Layout
+
+- `compat/` — Minimal compatibility headers bridging `5.10`/`6.6` vendor expectations to `6.18`.
+- `dts/` — Device-tree inputs and flattened reference outputs.
+- `mediatek/` — Ported MediaTek modules, `Kbuild`, and `wave2/` subsystem trees.
+- `port_618/` — Port configuration and `6.18`-specific staging files.
+- `scripts/` — Helper scripts for lint, DTB decompilation, and build checks.
+- `archive/` — Historical snapshots kept for reference only (not built by CI).
+- `.github/workflows/` — Automated `lint`, `decompile-dtb`, and `build-module` checks.
+- `PORT_NOTES.md` — Detailed migration notes across kernel revisions.
+- `SECURITY.md` — Private vulnerability reporting policy.
+- `COPYING` and `LICENSES/` — Dual licensing layout (`GPL-2.0-only` and `MIT`).
+
+## Workflow & Contribution Rules
+
+- Keep `main` protected; develop and debug changes on dedicated branches (`feat/...` or `debug/...`) and merge via pull request after `lint`, `decompile-dtb`, and `build-module` pass.
+- Preserve UTF-8 without BOM and LF line endings (enforced by `.gitattributes`).
+- Prefix commit subjects by area (`clk:`, `emi:`, `dramc:`, `infracfg:`, `compat:`, `dts:`, `ci:`, `docs:`) and include `Signed-off-by:`.
+- Do not commit raw partition dumps (`boot.img`, `vendor_boot.img`, `nvram`, `persist`), credentials, or binaries larger than `50 MB`.
+
+## Licensing
+
+See `COPYING` and `LICENSES/`. Kernel-derived code follows `GPL-2.0-only` (preserving upstream copyright notices), while original build scripts and CI workflows use `MIT`.

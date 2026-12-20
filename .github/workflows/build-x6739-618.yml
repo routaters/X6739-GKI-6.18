@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - debug/gki-618
+      - feat/wave2-clk-scpsys-dvfsrc
 
 jobs:
   lint:

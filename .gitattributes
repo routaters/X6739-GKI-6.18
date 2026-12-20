@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.dts text eol=lf
+*.dtsi text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+Kbuild text eol=lf
+Makefile text eol=lf
+*.ko binary
+*.dtb binary
+*.dtbo binary
+*.img binary

@@ -53,6 +53,7 @@ struct mtk_mux {
 };
 
 extern const struct clk_ops mtk_mux_ops;
+void mtk_mux_set_quick_switch_chk_cb(void (*callback)(void));
 extern const struct clk_ops mtk_mux_clr_set_ops;
 extern const struct clk_ops mtk_mux_clr_set_upd_ops;
 extern const struct clk_ops mtk_mux_gate_ops;

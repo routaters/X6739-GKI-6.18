@@ -1,0 +1,18 @@
+Licensing for X6739-GKI-6.18
+============================
+
+Original copyright and license notices carried by imported kernel and vendor
+files are preserved as-is.
+
+1. Kernel-derived code, compatibility headers, devicetrees, and driver ports
+   (`compat/`, `dts/`, `mediatek/`, `port_618/`, `archive/`):
+   Licensed under the GNU General Public License version 2 only (`GPL-2.0-only`,
+   or `GPL-2.0` where marked in individual imported files). See
+   `LICENSES/GPL-2.0-only.txt`.
+
+2. Original repository automation, helper scripts, and CI workflows
+   (`scripts/`, `.github/workflows/`):
+   Licensed under the MIT License unless a file declares another SPDX header.
+   See `LICENSES/MIT.txt`.
+
+Individual source files declare their license via `SPDX-License-Identifier`.
