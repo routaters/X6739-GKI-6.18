@@ -12,6 +12,7 @@ on:
       - docs/lk-reserved-memory-audit
       - docs/update-readme-4k-image
       - chore/retire-x6739-stubs-build
+      - feat/gen-modules-load-618
 
 jobs:
   lint:
