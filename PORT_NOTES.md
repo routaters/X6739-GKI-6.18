@@ -164,3 +164,9 @@ no 6.18 API regressions).
   - `wave2/clk/clk_mt6893.ko`: `mediatek,mt6893-apmixedsys` (`0x1000c000`), `mediatek,mt6893-topckgen` (`0x10000000`), `mediatek,mt6893-infracfg_ao` (`0x10001000`)
   - `wave2/infracfg/infracfg.ko`: `regmap` helper library (no standalone `of_device_id`)
 - Verified `lk-X6739-kaeru.bin` (`1479056` bytes) retains `emicen` (6 hits), `ch_cnt` (`0x94b74`), `rk_cnt` (`0x94ab8`), `rk_size` (`0x94ac0`), and `emi-reg` (`0x16206f`), so `emicen_probe()` needs no hardcoded fallback or extra DT overlay.
+
+## Full 4k Image & vendor_boot v3 Memory Map Audit
+
+- Full kernel build (`build-gki-image-4k`, `6.18.32-4k`, `CONFIG_ARM64_4K_PAGES=y`): `45,918,720` bytes uncompressed (`image_size = 0x2c70000`), `17,910,052` bytes gzip-compressed (`1f8b0800`), `31/31` fragment options active `=y`.
+- Stock `boot.img` (`ANDROID!` `hdr_ver = 4`, `header_size = 1584`, `page_size = 4096`) pairs with `vendor_boot.img` (`VNDRBOOT` `hdr_ver = 3`, `header_size = 2112`, `vendor_ramdisk = 27,767,243` bytes, `dtb_size = 267,347` bytes, `cmdline = bootopt=64S3,32N2,64N2`).
+- Load addresses leave no overlap: `kernel_addr = 0x40080000` (`Image` ends at `0x42cf0000`), `dtb_addr = tags_addr = 0x47c80000`, `ramdisk_addr = 0x51100000`.
