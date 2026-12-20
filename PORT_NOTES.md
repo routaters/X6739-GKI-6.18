@@ -177,3 +177,17 @@ no 6.18 API regressions).
 - `config-6.18-4k` matches with `CONFIG_COMPAT=y`, `CONFIG_ARM64_4K_PAGES=y`, `CONFIG_SERIAL_8250_NR_UARTS=32`, and `CONFIG_SERIAL_8250_RUNTIME_UARTS=0`.
 - `lk-X6739-kaeru.bin` dynamically populates `/reserved-memory` (`20` hits) including `ramoops` (`4` hits at `0xba148`–`0xba18e`), `pstore` (`3` hits), `mrdump` (`24` hits), and `log_store` (`5` hits), pairing directly with `CONFIG_PSTORE=y`, `CONFIG_PSTORE_CONSOLE=y`, and `CONFIG_PSTORE_RAM=y`.
 - Exact LK `cmdline` injection format at `0xba148`: `ramoops.mem_address=0x%x ramoops.mem_size=0x%x ramoops.pmsg_size=0x%x ramoops.console_size=0x%x` (directly compatible with built-in `CONFIG_PSTORE_RAM=y` in `6.18.32-4k`).
+
+## Stock `modules.load` (`184` Entries) Breakdown vs `6.18.32-4k`
+
+- `24` mapped directly to built-in (`=y`) options in `port_618/x6739_gki_618.fragment`.
+- `3` mapped to out-of-tree `6.18.32-4k` modules: `clk_mt6893.ko` (absorbs `clk-common.ko` helpers), `dramc.ko` (replaces `mtk_dramc.ko`), and `emi.ko`.
+- Remaining `157` unmapped stock entries grouped by subsystem:
+  - Sub-clock & bringup (`34`): `clk-common.ko` (already linked inside `clk_mt6893.ko`), `clk-mt6893-*.ko` peripheral gate modules, bringup, and `pd-chk`/`clk-chk`/`clk-fmeter`.
+  - Charging, battery, TCPC & USB (`27`): `mt6360_*`, `tcpc_*`, `mtk_pep*`, `tran_chg*`, `hl7138.ko`, `extcon-mtk-usb.ko`, `mt6359p_battery.ko`.
+  - Storage, RPMB, bus & IOMMU (`23`): `cqhci.ko`, `rpmb*.ko`, `emi-mpu.ko`, `mmqos*`, `mmdvfs*`, `iommu_*`, `device-apc-*`, `slbc*`.
+  - OEM Transsion & connectivity (`18`): `tran_*`, `tkv*.ko`, `isee.ko`, `mcDrvModule.ko`, `sec*.ko`, `cfg80211.ko`, `mac80211.ko`.
+  - Display, DRM, CMDQ & LED (`16`): `mediatek-drm.ko`, `panel-*`, `mtk-cmdq-*`, `mtk-mml-legacy.ko`, `leds-*`, `mmsram.ko`.
+  - PMIC, regulator, AUXADC & RTC (`15`): `mt6315-regulator.ko`, `mt6360-*`, `mt635x-auxadc.ko`, `mt6577_auxadc.ko`, `rtc-mt6397.ko`, `clkbuf.ko`, `mtk-kpd.ko`.
+  - Diagnostics, AEE & logging (`12`): `aee_*`, `mrdump.ko`, `bootprof.ko`, `log_store.ko`, `monitor_hang.ko`, `mmprofile.ko`, `irq-dbg.ko`.
+  - Other (`12`): `nt37703_fhdp_dsi_vdo_tm_panda_120hz_x6710.ko`, `zram.ko`, `zsmalloc.ko`, `system_heap.ko`, `mtk_mm_heap.ko`, `mtk-dvfsrc-devfreq.ko`, `mtk-socinfo.ko`, `mtk_cpuhp.ko`, `mtk-emi.ko`, `ufs-mediatek-dbg.ko`, `kfifo_buf.ko`, `rt-regmap.ko`.
