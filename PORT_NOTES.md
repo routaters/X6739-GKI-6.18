@@ -256,3 +256,26 @@ no 6.18 API regressions).
 - Audio / ASoC / SCP Audio: `mt6885_mt6359p` binds `sound` as the machine glue linking `snd_soc_mt6885_afe` (`11210000.mt6885-afe-pcm`), `snd_soc_mt6359` (`mt6359-sound`), `mt6359p_accdet` (`mt6359p-accdet`), `mtk_sp_spk_amp`, and `aw87xxx_main` (`aw87xxx_pa` on I2C `6-0058` and `6-0059`, while `tfa98xx` and `speaker_amp` remain unbound). SCP audio runs through `scp` (`10700000.scp`) <- `mtk_scp_vow` <- `mtk_vow` and `mtk_afe_external` with no SoundWire module loaded.
 - Camera / ISP / VCU / VCodec / JPEG: `camera-dip` binds `15020000.imgsys_config`, `15820000.imgsys2_config`, `15021000.dip_a0`, `15821000.dip_b0`, `15810000.msfdl`, and `15812000.mssdl`; `camera-isp` binds the `1a000000`–`1a097000` legacy pipeline; `camera-wpe` (`15011000.wpe_a`, `15811000.wpe_b`), `camera-mfb`, `camera-rsc` (`1b003000.rsc`), `camera-dpe` (`1b100000.dvp`/`dvs`), `camera-fdvt` (`1b001000.aie`), and `seninf` (`1a004000.seninf_top`, 8 `seninf1..8` nodes) sit above `mtk_cmdq_drv_ext` (`refcount = 43`), `mtk_smi` (`refcount = 17`), `mtk_icc_core` (`refcount = 11`), and `system_heap` (`refcount = 151`). Video/JPEG binds `16000000.vdec` (`mtk-vcodec-dec`), `17020000.venc` (`mtk-vcodec-enc`), `16000000.vcu` (`mtk_vcu`, sharing `mtk_vcodec_common` and `iommu_gz`), `17030000.jpgenc`, and `17040000`/`17840000.jpgdec{0,1}`.
 - GPU / APU / MDLA / VPU: `mali_kbase_mt6893` binds `13000000.mali` alongside `ged` (`soc:ged`), `mtk_gpufreq_mt6893` (`1020e000.gpufreq`), `mtk_gpufreq_wrapper`, `mtk_gpu_hal`, and `mtk_gpu_qos`. Compute binds `apusys` (`soc:mtk_apu_mdw`, holding `apu_top`), `apusys_drv_reviser` (`19021000.apusys_reviser`), `apusys_mnoc` (`1906e000.apusys_mnoc`), `apusys-devapc` (`19064000.apusys_devapc`), `mtk_mdla` (`19034000.mdla`, DT node `mdla@19036000`), `vpu` (`19030000`–`19032000.vpu_core{0,1,2}`), and `edma` (`19027000.edma0`, `19028000.edma1`).
+
+## Verified FDT v17 Node Table & Config Cross-Check (`6.18.32-4k`)
+
+- `dts/dtb_flat_0_64.dtb` parsed cleanly as FDT v17 (`267,283` bytes, `1177` total nodes).
+- `config-6.18-4k` cross-check: `31/31` entries in `port_618/x6739_gki_618.fragment` are active `=y` out of `6,941` config entries.
+- `vendor_ramdisk/lib/modules/modules.load` uniqueness check: `184` lines, `184` unique, `0` duplicates (`34` clock + `66` MTK/vendor + `84` other).
+
+- `/soc/syscon@10000000`: `compatible = "mediatek,mt6893-topckgen, syscon"`
+- `/soc/syscon@10001000`: `compatible = "mediatek,mt6893-infracfg_ao, syscon, simple-mfd"`
+- `/soc/syscon@10001000/reset-controller`: `compatible = "ti,syscon-reset"`
+- `/soc/syscon@1000C000`: `compatible = "mediatek,mt6893-apmixedsys, syscon"`
+- `/soc/scpsys@10006000`: `compatible = "mediatek,mt6893-scpsys-clk, syscon"`
+- `/soc/power-controller@10006000`: `compatible = "mediatek,mt6893-scpsys, syscon"`
+- `/soc/dvfsrc@10012000`: `compatible = "mediatek,mt6893-dvfsrc"`
+- `/soc/pinctrl@10005000`: `compatible = "mediatek,mt6885-pinctrl, syscon"`
+- `/soc/emicen@10219000`: `compatible = "mediatek,mt6885-emicen, mediatek,common-emicen"`
+- `/soc/emimpu@10226000`: `compatible = "mediatek,mt6885-emimpu, mediatek,common-emimpu"`
+- `/soc/emichn@10235000`: `compatible = "mediatek,mt6885-emichn, mediatek,common-emichn"`
+- `/soc/dramc@10230000`: `compatible = "mediatek,mt6885-dramc, mediatek,common-dramc"`
+- `/soc/spmi@10027000`: `compatible = "mediatek,mt6893-spmi"`
+- `/soc/mmc@11230000`: `compatible = "mediatek,mt6779-mmc"`
+- `/soc/mmc@11240000`: `compatible = "mediatek,mt6779-mmc"`
+- `/soc/ufshci@11270000`: `compatible = "mediatek,mt8183-ufshci"`

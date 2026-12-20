@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - docs/dtb-v17-config-reconciliation
       - docs/live-multimedia-compute-subsystems
       - docs/live-second-stage-subsystems
       - docs/live-remaining-subsystems
