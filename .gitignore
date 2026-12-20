@@ -1,0 +1,5 @@
+.tmp/
+buildlog*.txt
+buildlog*.tar.gz
+jobs.json
+runs.json

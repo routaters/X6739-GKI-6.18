@@ -62,11 +62,11 @@ static int ddr_info_open(struct inode *inode, struct file *file)
 	return single_open(file, ddr_info_show, NULL);
 }
 
-static const struct file_operations ddr_info_proc_fops = {
-	.open = ddr_info_open,
-	.read = seq_read,
-	.llseek = seq_lseek,
-	.release = single_release,
+static const struct proc_ops ddr_info_proc_fops = {
+.proc_open = ddr_info_open,
+.proc_read = seq_read,
+.proc_lseek = seq_lseek,
+.proc_release = single_release,
 };
 
 static int mr4_v1_init(struct platform_device *pdev,
@@ -164,7 +164,7 @@ static ssize_t dram_data_rate_show(struct device_driver *driver, char *buf)
 		mtk_dramc_get_data_rate());
 }
 
-__weak int mtk_dramc_binning_test(void)
+static int mtk_dramc_binning_test(void)
 {
 	return 0;
 }
@@ -729,3 +729,4 @@ EXPORT_SYMBOL(mtk_dramc_get_ddr_type);
 
 MODULE_DESCRIPTION("MediaTek DRAMC Driver v0.1");
 
+MODULE_LICENSE("GPL");

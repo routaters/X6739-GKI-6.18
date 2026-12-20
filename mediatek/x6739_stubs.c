@@ -13,6 +13,35 @@
 #include <linux/types.h>
 #include <linux/module.h>
 
+/* prototypes: this translation unit exposes vendor helper entry points that
+ * have no header of their own, so declare them before use to satisfy
+ * -Werror,-Wmissing-prototypes */
+void *alloc_msg(void);
+void free_msg(void *msg);
+void msg_put_int(void *msg, int v);
+void msg_put_string(void *msg, const char *s);
+int submit_msg(void *msg);
+int cloudengine_getStringByID(const char *id);
+int cloudengine_feed_back(void *data);
+int register_cloudengine_notifier(void *nb);
+int unregister_cloudengine_notifier(void *nb);
+int mtk_smi_dbg_hang_detect(void);
+int msdc_dump_info(void);
+int gpio_dump_regs_range(void *r);
+int print_subsys_reg_mt6893(void);
+int register_devapc_vio_callback(void *cb);
+unsigned int get_rom_life_time(void);
+int tnek_caller_api(void *ctx);
+int mmprofile_enable(void);
+int mmprofile_start(void);
+int mmprofile_log_ex(void *e);
+int mmprofile_register_event(void *e);
+int mmprofile_enable_event_recursive(void *e);
+int ufs_mtk_dbg_register(void *d);
+int ufs_mtk_dbg_dump(void *d);
+int cmd_hist_disable(void);
+int mtk_smi_dbg_register_notifier(void *nb);
+
 /* --- transsion_tranlog.ko --- */
 void *alloc_msg(void)
 {
@@ -139,6 +168,8 @@ int mtk_smi_dbg_hang_detect(void)
 }
 
 /* --- mtk-mmc-dbg.ko --- */
+int mmc_dbg_register(void *d);
+
 int mmc_dbg_register(void *d)
 {
 	(void)d;
@@ -196,3 +227,5 @@ EXPORT_SYMBOL_GPL(msdc_dump_info);
 EXPORT_SYMBOL_GPL(gpio_dump_regs_range);
 EXPORT_SYMBOL_GPL(print_subsys_reg_mt6893);
 EXPORT_SYMBOL_GPL(register_devapc_vio_callback);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("X6739 legacy stub symbols for MT6893 6.18 build");

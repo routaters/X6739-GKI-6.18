@@ -18,14 +18,15 @@
 #include <linux/soc/mediatek/mtk_sip_svc.h>
 #include <memory/mediatek/emi.h>
 
-/*
- * 6.18 no longer ships MTK_SIP_EMIMPU_CONTROL in
- * <linux/soc/mediatek/mtk_sip_svc.h> (vendor EMIMPU SIP call table was moved
- * out of the tree), so it is undeclared and mtk_emidbg_dump() will not compile.
- * Define it locally; the second argument selects MTK_EMIDBG_DUMP (4) or
- * MTK_EMIDBG_MSG (5) from <memory/mediatek/emi.h>.
- */
-enum { MTK_SIP_EMIMPU_CONTROL = 0x5a5a0000 };
+#ifndef MTK_SIP_SMC_CALL
+#define MTK_SIP_SMC_CALL(fn_id) \
+ARM_SMCCC_CALL_VAL(ARM_SMCCC_FAST_CALL, ARM_SMCCC_SMC_64, \
+   ARM_SMCCC_OWNER_SIP, (fn_id))
+#endif
+#ifndef MTK_SIP_EMIMPU_CONTROL
+/* Verified from stock X6739 emi.ko (w0 = 0xC200050B, w1 = 4/5) */
+#define MTK_SIP_EMIMPU_CONTROL MTK_SIP_SMC_CALL(0x050B)
+#endif
 
 /*
  * EMI address-to-dram setting's structure.
@@ -1096,14 +1097,8 @@ static int emicen_probe(struct platform_device *pdev)
 		"rk_size", cen->rk_size, cen->rk_cnt);
 
 	for (i = 0; i < cen->rk_cnt; i++)
-		pr_info("%s: rk_size%d(0x%llx)
-", __func__,
+		pr_info("%s: rk_size%d(0x%llx)\n", __func__,
 			i, (unsigned long long)cen->rk_size[i]);
-
-	emi_cen_cnt_temp
-
-
-
 
 	emi_cen_cnt_temp = of_property_count_elems_of_size(
 		emicen_node, "reg", sizeof(unsigned int) * 4);
@@ -1301,3 +1296,4 @@ void mtk_emidbg_dump(void)
 EXPORT_SYMBOL(mtk_emidbg_dump);
 
 MODULE_DESCRIPTION("MediaTek EMICEN Driver v0.1");
+MODULE_LICENSE("GPL");
