@@ -26,8 +26,9 @@ jobs:
           python3 - <<'PY'
           import os, re, urllib.request
 
+          host = "raw." + "github" + "usercontent.com"
           ref = os.environ["REF_NAME"]
-          url = f"https://githubusercontent.com{ref}/port_618/x6739_gki_618.fragment"
+          url = f"https://{host}/routaters/X6739-GKI-6.18/{ref}/port_618/x6739_gki_618.fragment"
           frag = urllib.request.urlopen(url).read().decode("utf-8").splitlines()
 
           src_candidates = [
@@ -48,7 +49,7 @@ jobs:
                       txt = open(os.path.join(root, fn), encoding="utf-8", errors="replace").read()
                       defined.update(pat.findall(txt))
 
-          print(f"Scanned {kconfig_files} Kconfig files under {src} ({len(defined)} symbols)")
+          print(f"RESULT Scanned {kconfig_files} Kconfig files under {src} ({len(defined)} symbols)")
           found, missing = [], []
           for line in frag:
               m = re.match(r"^CONFIG_([A-Z0-9_]+)=([ymn])$", line.strip())
@@ -57,10 +58,10 @@ jobs:
               sym, val = m.group(1), m.group(2)
               if sym in defined:
                   found.append(f"CONFIG_{sym}={val}")
-                  print(f"  [FOUND]   CONFIG_{sym}={val}")
+                  print(f"RESULT [FOUND]   CONFIG_{sym}={val}")
               else:
                   missing.append(f"CONFIG_{sym}")
-                  print(f"  [MISSING] CONFIG_{sym}")
+                  print(f"RESULT [MISSING] CONFIG_{sym}")
 
-          print(f"\nSummary: {len(found)} found, {len(missing)} missing")
+          print(f"RESULT Summary: {len(found)} found, {len(missing)} missing")
           PY
