@@ -17,6 +17,7 @@ on:
       - chore/gitignore-pycache
       - docs/emi-runtime-holders
       - docs/dramc-runtime-holders
+      - docs/clk-export-audit
 
 jobs:
   lint:
