@@ -19,15 +19,6 @@
 #include <memory/mediatek/emi.h>
 
 /*
- * 6.18 no longer ships MTK_SIP_EMIMPU_CONTROL in
- * <linux/soc/mediatek/mtk_sip_svc.h> (vendor EMIMPU SIP call table was moved
- * out of the tree), so it is undeclared and mtk_emidbg_dump() will not compile.
- * Define it locally; the second argument selects MTK_EMIDBG_DUMP (4) or
- * MTK_EMIDBG_MSG (5) from <memory/mediatek/emi.h>.
- */
-enum { MTK_SIP_EMIMPU_CONTROL = 0x5a5a0000 };
-
-/*
  * EMI address-to-dram setting's structure.
  * a2d is the abbreviation of addr2dram.
  * s6s is the abbreviation of settings.
