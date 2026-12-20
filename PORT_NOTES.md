@@ -176,3 +176,4 @@ no 6.18 API regressions).
 - `vendor_boot.img` `FDT #0` (`267,283` bytes at offset `0x40`) provides `bootargs` including `8250.nr_uarts=2`, `firmware_class.path=/vendor/firmware`, `allow_mismatched_32bit_el0`, and `fake_cpu_32bit_el0_mask=0x70`.
 - `config-6.18-4k` matches with `CONFIG_COMPAT=y`, `CONFIG_ARM64_4K_PAGES=y`, `CONFIG_SERIAL_8250_NR_UARTS=32`, and `CONFIG_SERIAL_8250_RUNTIME_UARTS=0`.
 - `lk-X6739-kaeru.bin` dynamically populates `/reserved-memory` (`20` hits) including `ramoops` (`4` hits at `0xba148`–`0xba18e`), `pstore` (`3` hits), `mrdump` (`24` hits), and `log_store` (`5` hits), pairing directly with `CONFIG_PSTORE=y`, `CONFIG_PSTORE_CONSOLE=y`, and `CONFIG_PSTORE_RAM=y`.
+- Exact LK `cmdline` injection format at `0xba148`: `ramoops.mem_address=0x%x ramoops.mem_size=0x%x ramoops.pmsg_size=0x%x ramoops.console_size=0x%x` (directly compatible with built-in `CONFIG_PSTORE_RAM=y` in `6.18.32-4k`).

@@ -9,6 +9,7 @@ on:
       - feat/wave2-dvfsrc
       - feat/kconfig-fragment-check
       - feat/build-full-image-4k
+      - docs/lk-reserved-memory-audit
 
 jobs:
   lint:
