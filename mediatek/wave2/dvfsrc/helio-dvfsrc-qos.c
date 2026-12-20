@@ -26,7 +26,9 @@
 
 
 #if defined(CONFIG_MTK_QOS_V2)
+#if defined(CONFIG_MTK_TINYSYS_SSPM_SUPPORT) && defined(CONFIG_MTK_QOS_V2)
 #include <mtk_qos_ipi.h>
+#endif
 #endif
 
 #include <helio-dvfsrc-qos.h>

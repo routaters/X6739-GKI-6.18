@@ -1,3 +1,4 @@
+subdir-ccflags-y += -I$(src)/
 subdir-ccflags-y += -I$(src)/compat
 subdir-ccflags-y += -I$(src)/../compat
 subdir-ccflags-y += -I$(src)/wave2/emi/include

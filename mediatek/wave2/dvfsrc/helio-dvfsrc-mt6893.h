@@ -14,7 +14,9 @@
 #ifndef __HELIO_DVFSRC_MT6893_H
 #define __HELIO_DVFSRC_MT6893_H
 
+#if defined(CONFIG_MTK_PMIC_COMMON) && !defined(CONFIG_FPGA_EARLY_PORTING)
 #include <mach/upmu_hw.h>
+#endif
 
 #define PMIC_VCORE_ADDR		PMIC_RG_BUCK_VGPU11_VOSEL
 #define VCORE_BASE_UV		400000
