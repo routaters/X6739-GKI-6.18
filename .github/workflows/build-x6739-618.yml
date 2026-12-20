@@ -10,6 +10,7 @@ on:
       - feat/kconfig-fragment-check
       - feat/build-full-image-4k
       - docs/lk-reserved-memory-audit
+      - docs/update-readme-4k-image
 
 jobs:
   lint:
