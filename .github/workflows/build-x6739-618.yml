@@ -16,6 +16,7 @@ on:
       - docs/modules-load-breakdown
       - chore/gitignore-pycache
       - docs/emi-runtime-holders
+      - docs/dramc-runtime-holders
 
 jobs:
   lint:
