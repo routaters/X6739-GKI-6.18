@@ -729,3 +729,4 @@ EXPORT_SYMBOL(mtk_dramc_get_ddr_type);
 
 MODULE_DESCRIPTION("MediaTek DRAMC Driver v0.1");
 
+MODULE_LICENSE("GPL");

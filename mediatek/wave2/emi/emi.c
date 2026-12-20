@@ -1296,3 +1296,4 @@ void mtk_emidbg_dump(void)
 EXPORT_SYMBOL(mtk_emidbg_dump);
 
 MODULE_DESCRIPTION("MediaTek EMICEN Driver v0.1");
+MODULE_LICENSE("GPL");

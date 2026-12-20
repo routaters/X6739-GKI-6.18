@@ -196,3 +196,5 @@ EXPORT_SYMBOL_GPL(msdc_dump_info);
 EXPORT_SYMBOL_GPL(gpio_dump_regs_range);
 EXPORT_SYMBOL_GPL(print_subsys_reg_mt6893);
 EXPORT_SYMBOL_GPL(register_devapc_vio_callback);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("X6739 legacy stub symbols for MT6893 6.18 build");

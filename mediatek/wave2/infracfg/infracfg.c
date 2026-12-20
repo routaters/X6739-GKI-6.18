@@ -123,3 +123,4 @@ int mtk_infracfg_clear_bus_protection(struct regmap *infracfg, u32 mask,
 }
 
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("MediaTek INFRACFG driver");
