@@ -21,7 +21,7 @@ display, or peripheral stability on hardware.
 | EMI controller | `mediatek/wave2/emi/` | Builds & exports 5 symbols (`4k`) |
 | DRAMC | `mediatek/wave2/dramc/` | Builds & exports 4 symbols (`4k`) |
 | INFRACFG | `mediatek/wave2/infracfg/` | Builds & passes `modpost` (`4k`) |
-| Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | 26 `EXPORT_SYMBOL_GPL` stubs (pending replacement) |
+| Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | Excluded from build (21 unreferenced; 5 `mmprofile_*` behind disabled `CONFIG_MMPROFILE`) |
 | Clocks (`mt6893`) | `mediatek/wave2/clk/` | Builds & exports 59 symbols (`4k`, `clk_mt6893.ko`) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |

@@ -16,7 +16,6 @@
 # helper) and dvfsrc (missing MT6893 BSP vendor headers). See PORT_NOTES.md.
 
 obj-m += mediatek.o
-obj-m += x6739_stubs.o
 obj-m += emi.o
 obj-m += dramc.o
 obj-m += infracfg.o
