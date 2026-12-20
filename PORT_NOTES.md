@@ -206,3 +206,9 @@ no 6.18 API regressions).
 - Live `/sys/bus/platform/drivers/dramc_drv/` binds `10230000.dramc`; `/sys/module/mtk_dramc/holders` shows 5 direct consumers: `mmqos_common`, `mtk_cm_mgr_mt6893`, `mtk_dvfsrc_helper`, `mtk_perf_common`, and `mtk_qos`.
 - `/sys/module/mmqos_common/holders` lists `mediatek_drm`, `mmqos_mt6893`, `mmqos_wrapper`, and `mtk_qos` (`mtk_qos` consumes both `mtk_dramc` and `mmqos_common`).
 - Note for future `wave2/dvfsrc/` enablement: `helio-dvfsrc-opp-mt6893.c:33` shadows `mtk_dramc_get_steps_freq` with a hardcoded `4266` stub unless `CONFIG_MEDIATEK_DRAMC` is defined.
+
+## `wave2/clk/` Export & `modules.dep` Audit (mt6893, 4k baseline)
+
+- `mediatek/wave2/clk/` exports `59` symbols across `clk-mtk.c`, `clk-gate.c`, `clk-mux.c`, and `clk-mt6893.c` (`pll_force_off`), with zero prefix collisions and zero external call sites inside this tree.
+- Stock `vendor_ramdisk/lib/modules/modules.dep` line 33 lists `/lib/modules/clk-mt6893.ko` depending on `clk-common.ko`, `aee_aed.ko`, `mrdump.ko`, and `log_store.ko`; in the `6.18.32-4k` build, `clk_mt6893.ko` absorbs the `clk-common` helpers with no external module dependencies.
+- Live ADB sysfs inspection for `clk_mt6893` is pending USB reconnection (device was detached during this check).
