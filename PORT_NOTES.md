@@ -191,3 +191,11 @@ no 6.18 API regressions).
   - PMIC, regulator, AUXADC & RTC (`15`): `mt6315-regulator.ko`, `mt6360-*`, `mt635x-auxadc.ko`, `mt6577_auxadc.ko`, `rtc-mt6397.ko`, `clkbuf.ko`, `mtk-kpd.ko`.
   - Diagnostics, AEE & logging (`12`): `aee_*`, `mrdump.ko`, `bootprof.ko`, `log_store.ko`, `monitor_hang.ko`, `mmprofile.ko`, `irq-dbg.ko`.
   - Other (`12`): `nt37703_fhdp_dsi_vdo_tm_panda_120hz_x6710.ko`, `zram.ko`, `zsmalloc.ko`, `system_heap.ko`, `mtk_mm_heap.ko`, `mtk-dvfsrc-devfreq.ko`, `mtk-socinfo.ko`, `mtk_cpuhp.ko`, `mtk-emi.ko`, `ufs-mediatek-dbg.ko`, `kfifo_buf.ko`, `rt-regmap.ko`.
+
+## Runtime `emi` Holder Graph (mt6893, 4k baseline)
+
+- `mediatek/wave2/emi/emi.c` exports 5 `EXPORT_SYMBOL` helpers: `mtk_emicen_addr2dram`, `mtk_emicen_get_ch_cnt`, `mtk_emicen_get_rk_cnt`, `mtk_emicen_get_rk_size`, and `mtk_emidbg_dump`.
+- Live `/sys/module/emi/holders` on `mt6893` shows three direct consumers:
+  - `mtk_qos` (second-stage module; fans out to `apusys`, `mtk_gpu_qos`, `mtk_perf_common`, `mtk_swpm_dbg_v6893`)
+  - `ccci_md_all` (second-stage module; fans out to `wlan_drv_gen4m`, `conninfra`, `snd_soc_mtk_common`, `mddp`, `mtk_md_power_throttling`, `c2k_usb`, `ccci_*`)
+  - `mtk_smi_dbg` (listed in `vendor_ramdisk/lib/modules/modules.dep` as `mtk-smi-dbg.ko`; fans out to `camera_isp`, `mdp_drv_mt6893`, `mediatek_drm`, `mtk_cmdq_drv_ext`, `mtk_iommu`, `mtk_mmdvfs`)
