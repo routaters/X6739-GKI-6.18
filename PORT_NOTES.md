@@ -286,3 +286,151 @@ no 6.18 API regressions).
 - Port or supply second-stage and OEM drivers: display/CMDQ (`mediatek_drm`, `mtk_cmdq_drv_ext`, `mdp_drv_mt6893`), touch (`focaltech_ft3681`, `adaptive_ts`), I2C PMIC/chargers (`mt6360_*`, `mt6315_regulator`, `hl7138`, `rfc_ta`, `mt6359p_battery`), audio (`mt6885_mt6359p`, `snd_soc_mt6885_afe`, `snd_soc_mt6359`, `aw87xxx_main`), camera/VCodec (`camera_*_isp*`, `mtk_vcodec_*`, `mtk_vcu`), and GPU/APU (`mali_kbase_mt6893`, `ged`, `mtk_gpufreq_mt6893`, `apusys`).
 - If enabling out-of-tree `wave2/dvfsrc/`, replace pre-5.10 `pm_qos_*` notifier/class APIs and resolve the missing `mtk-pm-qos.h` include in `compat/mmdvfs_pmqos.h:10`.
 - Establish a safe boot test path that avoids the `lk-X6739-kaeru.bin` `fastboot boot` crash (`lk_crash`) without flashing inactive slot `_b` or changing the active slot.
+
+## Header Parity: `compat/` vs `mediatek/compat/` (verified identical)
+
+- `compat/memory/mediatek/dramc.h` and `mediatek/compat/memory/mediatek/dramc.h`
+  are byte-identical (same 1717 bytes, same mtime set); likewise
+  `compat/memory/mediatek/emi.h` / `mediatek/compat/memory/mediatek/emi.h`
+  (3344 bytes). `diff -rq compat mediatek/compat` shows no difference under
+  `memory/`.
+- Exported-symbol signatures match in both copies:
+  - `mtk_dramc_get_steps_freq(unsigned int step)` (int), `mtk_dramc_get_ddr_type(void)`
+    (unsigned int), `mtk_dramc_get_data_rate(void)` (unsigned int),
+    `mtk_dramc_get_mr4(unsigned int ch)` (unsigned int) — both copies lines 77-80.
+  - `mtk_emicen_get_ch_cnt(void)`, `mtk_emicen_get_rk_cnt(void)`,
+    `mtk_emicen_get_rk_size(unsigned int rk_id)`,
+    `mtk_emicen_addr2dram(unsigned long addr, struct emi_addr_map *map)` (int),
+    `mtk_emidbg_dump(void)` (void) — both copies lines 96-101.
+- `.github/workflows/build-x6739-618.yml` `build-module` "Stage compat headers
+  into the kernel build tree" step does `cp -r compat/. mediatek/compat/`, so the
+  artifact carries the `compat/` copy; `mediatek/compat/` is a tracked duplicate
+  only for the in-tree build paths (`mediatek/Kbuild` adds `-I$(src)/compat` and
+  `-I$(src)/../compat`). The two copies must stay in lockstep; `diff -rq` is
+  the drift check (no `mtk_dramc_*` / `mtk_emicen_*` / `mtk_emidbg_dump`
+  signature drift found).
+- No `dramc.h`/`emi.h` copy exists under `mediatek/` (the memory ones live
+  under `mediatek/compat/memory/mediatek/`), and `mediatek/wave2/dramc/`
+  carries its own private header via `mediatek/wave2/dramc/include/`.
+
+## `mediatek/wave2/dvfsrc/` `pm_qos` Call-Site Migration Audit (verified)
+
+Pre-5.10 `pm_qos` surface used by the ported DVFSRC: `pm_qos_request()`,
+`pm_qos_add_notifier()` and `pm_qos_trace_dbg_dump()`/`pm_qos_trace_dbg_show_request()`
+(the last two are `__weak` and drop to no-ops when the caller is absent).
+There is **zero** `pm_qos_add_request`, `pm_qos_update_request` or
+`pm_qos_remove_request` call site anywhere under `mediatek/` or `compat/` —
+the migration is request-acquisition plus notifier registration, not
+request create/update/remove bookkeeping.
+
+### `mediatek/wave2/dvfsrc/helio-dvfsrc-qos.c`
+
+| Lines | Call | Kind | Target / note |
+|---|---|---|---|
+| 19 | `#include <linux/pm_qos.h>` | header | 6.18 header (pre-5.10 class API gone) |
+| 74-110 | `commit_data()` dispatch: `class_type = PM_QOS_*` for `DVFSRC_QOS_*`, default `continue`, then `commit_data(i, pm_qos_request(class_type), 0)` | request acquire | Single funnel; `helio-dvfsrc-ip-v2.c:239` is the `commit_data()` definition |
+| 115 | `pm_qos_request(class_type)` | request acquire | In-loop acquisition inside the dispatch block |
+| 200-237 | `get_pm_qos_info()` — 11 `pm_qos_request()` sites: 204 MEMORY_BANDWIDTH, 207 CPU_MEMORY_BANDWIDTH, 210 GPU_MEMORY_BANDWIDTH, 213 MM_MEMORY_BANDWIDTH, 216 OTHER_MEMORY_BANDWIDTH, 219 DDR_OPP, 222 VCORE_OPP, 225 SCP_VCORE_REQUEST, 228 POWER_MODEL_DDR_REQUEST, 231 POWER_MODEL_VCORE_REQUEST, 234 VCORE_DVFS_FORCE_OPP, 237 ISP_HRT_BANDWIDTH | request acquire | String-printf dump of the live QoS values |
+| 278 | `get_pm_qos_info(buf)` | helper call | printf into the trace buffer |
+| 293-395 | 11 `pm_qos_*_notify()` notifier handlers (293 MEMORY, 301 CPU_MEMORY, 309 GPU_MEMORY, 317 MM_MEMORY, 325 OTHER_MEMORY, 333 DDR_OPP, 341 VCORE_OPP, 349 SCP_VCORE_REQUEST, 357 POWER_MODEL_DDR_REQUEST, 365 POWER_MODEL_VCORE_REQUEST, 373 VCORE_DVFS_FORCE_OPP, 389 APU_MEMORY_BANDWIDTH) | notifier | Each calls `commit_data(DVFSRC_QOS_*, level, 1)` — the class mapping table at 104-110 is what connects them |
+| 397-451 | `pm_qos_notifier_register()` — 12 `pm_qos_add_notifier()` calls at 426-451 (MEMORY, CPU_MEMORY, GPU_MEMORY, MM_MEMORY, OTHER_MEMORY, DDR_OPP, VCORE_OPP, SCP_VCORE_REQUEST, POWER_MODEL_DDR_REQUEST, POWER_MODEL_VCORE_REQUEST, VCORE_DVFS_FORCE_OPP, ISP_HRT_BANDWIDTH, APU_MEMORY_BANDWIDTH) | notifier register | Pairs 1:1 with the 12 handlers above |
+| 454 | `__weak void pm_qos_trace_dbg_show_request(int pm_qos_class)` | weak stub | Link-time fallback when the real dumper is absent |
+| 463-464 | `vcorefs_trace_qos()` -> `pm_qos_trace_dbg_show_request(PM_QOS_DDR_OPP)` / `(PM_QOS_VCORE_OPP)` | weak call | Ratelimited trace helper |
+| 496 | `pm_qos_apu_memory_bw_notify` body (APU_MEMORY_BANDWIDTH) | notifier | Confirmed handler registered at 423-424 |
+
+### `mediatek/wave2/dvfsrc/helio-dvfsrc-mt6893.c`
+
+| Lines | Call | Kind | Target / note |
+|---|---|---|---|
+| 304 | `pm_qos_request(PM_QOS_VCORE_DVFS_FORCE_OPP)` in `finish_autok_task()` | request acquire | Checked `>= 0 && < VCORE_DVFS_OPP_NUM` before `pr_info` |
+| 346 | `__weak void pm_qos_trace_dbg_dump(int pm_qos_class)` | weak stub | Mirrors the qos.c weak hook |
+| 357 | `pm_qos_request(PM_QOS_VCORE_DVFS_FORCE_OPP)` in `dvfsrc_suspend_cb()` printf | request acquire | Live value printed in the suspend state line |
+| 364 | `pm_qos_trace_dbg_dump(PM_QOS_DDR_OPP)` in the DDR_SW_AP_MASK branch | weak call | Under `sw_req & (DDR_SW_AP_MASK << DDR_SW_AP_SHIFT)` |
+| 367 | `pm_qos_trace_dbg_dump(PM_QOS_VCORE_OPP)` in the VCORE_SW_AP_MASK branch | weak call | Under `sw_req & (VCORE_SW_AP_MASK << VCORE_SW_AP_SHIFT)` |
+
+### `mediatek/wave2/dvfsrc/helio-dvfsrc-qos.h`
+
+| Lines | Content | Kind |
+|---|---|---|
+| 79-91 | `extern int commit_data(int type, int data, int check_spmfw);` and the `DVFSRC_QOS_*` / QoS class mapping declarations used by the dispatch table | header contract |
+| 133-134 | Weak hook declarations (`pm_qos_trace_dbg_dump` / `pm_qos_trace_dbg_show_request`) | header contract |
+
+### Migration summary
+
+- `pm_qos_request()` -> keep: still exported by `linux/pm_qos.h` and used
+  read-only here (no bookkeeping state created/updated/removed).
+- `pm_qos_add_notifier()` / notifier handlers -> keep: still valid in 6.18
+  (`notifier_block` + `pm_qos_add_notifier`); the removed part is only the
+  `PM_QOS_*` *class* enum expansion, not the notifier plumbing.
+- `pm_qos_add_request` / `pm_qos_update_request` / `pm_qos_remove_request`
+  -> **0 call sites**; nothing to migrate in this directory.
+- `helio-dvfsrc-qos.c:19` needs `<linux/pm_qos.h>` only; no vendor
+  `mtk-pm-qos.h` dependency in the DVFSRC path (`compat/mmdvfs_pmqos.h:4-6`
+  keeps the optional `__has_include("mtk-pm-qos.h")` guard for MMDVFS).
+
+### Config status (already active, no change needed)
+
+- `CONFIG_MTK_DVFSRC=y` and `CONFIG_REGULATOR_MTK_DVFSRC=y` are already set
+  in `port_618/x6739_gki_618.fragment` (Power domains / infracfg / DVFSRC
+  block, lines 24-27) and in `Image-6.18-4k` (`config-6.18-4k`), so the
+  stock `mtk-dvfsrc.ko` / `mtk-dvfsrc-regulator.ko` stock entries map to
+  built-in `=y` (see `scripts/gen_modules_load_618.py`: 24 fragment hits).
+- This pass records the audit only; no source or config change is made to
+  `wave2/dvfsrc/` (still deferred from the active unified build, per the
+  header-deferral note above).
+
+## Deterministic 184-entry `modules.load` Breakdown (6.18.32-4k, zero overlap)
+
+- Source: `C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load`, **184** non-comment lines, **184** unique names (no duplicate entries).
+- `scripts/gen_modules_load_618.py` buckets: 24 fragment `=y` built-in, 6 absorbed OOT aliases -> 3 OOT `.ko`, 7 GKI core covered, **147** remaining vendor entries.
+- Bucket definitions are a single ordered keyword matcher applied once per entry; each entry lands in exactly one bucket (first match wins in the order below), so the buckets are disjoint and sum to 147.
+
+| Bucket | Count |
+|---|---|
+| Sub-clock & bringup | 32 |
+| Charging, battery, TCPC & USB | 22 |
+| Storage, RPMB, bus & IOMMU | 17 |
+| OEM Transsion & connectivity | 19 |
+| Display, DRM, CMDQ & LED | 17 |
+| PMIC, regulator, AUXADC & RTC | 16 |
+| Diagnostics, AEE & logging | 10 |
+| Other | 14 |
+| **Total remaining** | **147** |
+
+Full zero-overlap membership (sorted within each bucket):
+
+### Sub-clock & bringup (32)
+
+    clk-bringup.ko, clk-chk-mt6893.ko, clk-fmeter-mt6893.ko, clk-mt6893-apu0.ko, clk-mt6893-apu1.ko, clk-mt6893-apu2.ko, clk-mt6893-apuc.ko, clk-mt6893-apum0.ko, clk-mt6893-apum1.ko, clk-mt6893-apuv.ko, clk-mt6893-audsys.ko, clk-mt6893-cam_m.ko, clk-mt6893-cam_ra.ko, clk-mt6893-cam_rb.ko, clk-mt6893-cam_rc.ko, clk-mt6893-imgsys1.ko, clk-mt6893-imgsys2.ko, clk-mt6893-impc.ko, clk-mt6893-impe.ko, clk-mt6893-impn.ko, clk-mt6893-imps.ko, clk-mt6893-ipe.ko, clk-mt6893-mdp.ko, clk-mt6893-mfgcfg.ko, clk-mt6893-mm.ko, clk-mt6893-pg.ko, clk-mt6893-scp_adsp.ko, clk-mt6893-vde1.ko, clk-mt6893-vde2.ko, clk-mt6893-ven1.ko, clk-mt6893-ven2.ko, pd-chk-mt6893.ko
+
+### Charging, battery, TCPC & USB (22)
+
+    adapter_class.ko, charger_class.ko, extcon-mtk-usb.ko, hl7138.ko, mt6359p_battery.ko, mtk_charger_algorithm_class.ko, mtk_charger_framework.ko, mtk_chg_type_det.ko, mtk_pd_adapter.ko, mtk_pd_charging.ko, mtk_pep.ko, mtk_pep20.ko, mtk_pep40.ko, mtk_pep50.ko, pd_dbg_info.ko, prop_ta_class.ko, rt_pd_manager.ko, tcpc_class.ko, tcpc_mt6360.ko, tcpci_late_sync.ko, tran_battery_aging.ko, tran_chg.ko
+
+### Storage, RPMB, bus & IOMMU (17)
+
+    device-apc-common.ko, device-apc-mt6893.ko, iommu_debug.ko, iommu_secure.ko, iommu_test.ko, mmqos-common.ko, mmqos-mt6893.ko, mmqos_wrapper.ko, mtk-mmc-autok.ko, mtk-mmc-dbg.ko, mtk-mmdvfs-debug.ko, mtk-mmdvfs.ko, mtk_slbc.ko, rpmb-mtk.ko, rpmb.ko, slbc_mt6893.ko, ufs-mediatek-dbg.ko
+
+### OEM Transsion & connectivity (19)
+
+    isee.ko, mcDrvModule.ko, mtk-dvfsrc-devfreq.ko, mtk-socinfo.ko, mtk_cpuhp.ko, mtk_mm_heap.ko, mtk_tran_hvdcp20.ko, mtk_tran_tc30.ko, rt-regmap.ko, sec-rng.ko, sec.ko, tkv.ko, tkv_recovery.ko, tran_auto_test.ko, tran_common_class.ko, tran_fp.ko, tran_otg.ko, tran_rhi.ko, tran_water_detect.ko
+
+### Display, DRM, CMDQ & LED (17)
+
+    cmdq-platform-mt6893.ko, cmdq_helper_inf.ko, leds-aw22xxx.ko, leds-mtk-disp.ko, leds-mtk-pwm.ko, leds-mtk.ko, mediatek-drm.ko, mmsram.ko, mtk-cmdq-drv-ext.ko, mtk-mml-legacy.ko, mtk_panel_ext.ko, mux_switch.ko, nt37703_fhdp_dsi_vdo_tm_panda_120hz_x6710.ko, panel-truly-ft8756-vdo.ko, panel-truly-td4330-vdo.ko, pwm-mtk-disp.ko, sd_tray.ko
+
+### PMIC, regulator, AUXADC & RTC (16)
+
+    clkbuf.ko, mt6315-regulator.ko, mt635x-auxadc.ko, mt6360-adc.ko, mt6360-core.ko, mt6360-regulator.ko, mt6360_pmu_chg.ko, mt63xx-debug.ko, mt6577_auxadc.ko, mtk-kpd.ko, mtk-pmic-keys.ko, mtk-spmi-pmic.ko, nvmem_mtk-devinfo.ko, pmic_lbat_service.ko, regmap-spmi.ko, rtc-mt6397.ko
+
+### Diagnostics, AEE & logging (10)
+
+    aee_aed.ko, aee_hangdet.ko, aee_rs.ko, bootprof.ko, irq-dbg.ko, log_store.ko, mmprofile.ko, monitor_hang.ko, mrdump.ko, mtk-smi-dbg.ko
+
+### Other (14)
+
+    blocktag.ko, et5904.ko, mtk-icc-core.ko, mtk-scpsys-bringup.ko, mtk-swpm-perf-arm-pmu.ko, mtk_disp_notify.ko, mtk_printk_ctrl.ko, mtk_sync.ko, pca_rfc_ta.ko, pinctrl-mtk-common-v2_debug.ko, rfc_ta.ko, teeperf.ko, transsion_thermal_ntc.ko, usb_switch.ko
+
+Grand total: 24 built-in + 6 absorbed aliases (3 distinct OOT `.ko`) + 7 GKI core + 147 remaining = **184** stock entries.
+
+`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko.
