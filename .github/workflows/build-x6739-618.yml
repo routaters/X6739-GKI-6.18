@@ -28,6 +28,7 @@ on:
       - docs/dramc-runtime-holders
       - docs/clk-export-audit
       - docs/live-clk-syscon-bindings
+      - dvfsrc/bind-real-dramc-steps-freq
 
 jobs:
   lint:
