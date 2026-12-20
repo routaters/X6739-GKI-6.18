@@ -34,8 +34,21 @@ BUILTIN_MAP = {
 
 OOT_RENAME_MAP = {
     "clk-mt6893.ko": "clk_mt6893.ko",
+    "clk-common.ko": "clk_mt6893.ko",
     "mtk_dramc.ko": "dramc.ko",
     "emi.ko": "emi.ko",
+    "emi-mpu.ko": "emi.ko",
+    "mtk-emi.ko": "emi.ko",
+}
+
+GKI_CORE_PROVIDED = {
+    "zram.ko",
+    "zsmalloc.ko",
+    "system_heap.ko",
+    "kfifo_buf.ko",
+    "cfg80211.ko",
+    "mac80211.ko",
+    "cqhci.ko",
 }
 
 
@@ -57,14 +70,16 @@ def main() -> None:
 
     active = load_active_configs(args.fragment)
     entries = [
-        l.strip()
-        for l in args.stock_load.read_text(encoding="utf-8", errors="replace").splitlines()
-        if l.strip() and not l.strip().startswith("#")
+        line.strip()
+        for line in args.stock_load.read_text(encoding="utf-8", errors="replace").splitlines()
+        if line.strip() and not line.strip().startswith("#")
     ]
 
     oot_out: list[str] = []
     builtin_hits: list[str] = []
-    unmapped: list[str] = []
+    absorbed_hits: list[str] = []
+    gki_core_hits: list[str] = []
+    remaining: list[str] = []
 
     for mod in entries:
         cfg = BUILTIN_MAP.get(mod)
@@ -75,16 +90,23 @@ def main() -> None:
             target = OOT_RENAME_MAP[mod]
             if target not in oot_out:
                 oot_out.append(target)
+            else:
+                absorbed_hits.append(f"{mod} -> {target}")
             continue
-        unmapped.append(mod)
+        if mod in GKI_CORE_PROVIDED:
+            gki_core_hits.append(mod)
+            continue
+        remaining.append(mod)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(oot_out) + ("\n" if oot_out else ""), encoding="utf-8", newline="\n")
 
-    print(f"Stock entries : {len(entries)}")
-    print(f"Built-in (=y) : {len(builtin_hits)}")
-    print(f"OOT 6.18 .ko  : {len(oot_out)} -> {oot_out}")
-    print(f"Unmapped      : {len(unmapped)}")
+    print(f"Stock entries    : {len(entries)}")
+    print(f"Fragment (=y)    : {len(builtin_hits)}")
+    print(f"OOT 6.18 .ko     : {len(oot_out)} -> {oot_out}")
+    print(f"Absorbed aliases : {len(absorbed_hits)} -> {absorbed_hits}")
+    print(f"GKI core covered : {len(gki_core_hits)} -> {gki_core_hits}")
+    print(f"Remaining vendor : {len(remaining)}")
 
 
 if __name__ == "__main__":
