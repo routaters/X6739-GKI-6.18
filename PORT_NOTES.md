@@ -170,3 +170,9 @@ no 6.18 API regressions).
 - Full kernel build (`build-gki-image-4k`, `6.18.32-4k`, `CONFIG_ARM64_4K_PAGES=y`): `45,918,720` bytes uncompressed (`image_size = 0x2c70000`), `17,910,052` bytes gzip-compressed (`1f8b0800`), `31/31` fragment options active `=y`.
 - Stock `boot.img` (`ANDROID!` `hdr_ver = 4`, `header_size = 1584`, `page_size = 4096`) pairs with `vendor_boot.img` (`VNDRBOOT` `hdr_ver = 3`, `header_size = 2112`, `vendor_ramdisk = 27,767,243` bytes, `dtb_size = 267,347` bytes, `cmdline = bootopt=64S3,32N2,64N2`).
 - Load addresses leave no overlap: `kernel_addr = 0x40080000` (`Image` ends at `0x42cf0000`), `dtb_addr = tags_addr = 0x47c80000`, `ramdisk_addr = 0x51100000`.
+
+## Bootargs & LK Runtime reserved-memory Audit (4k, 6.18.32-4k)
+
+- `vendor_boot.img` `FDT #0` (`267,283` bytes at offset `0x40`) provides `bootargs` including `8250.nr_uarts=2`, `firmware_class.path=/vendor/firmware`, `allow_mismatched_32bit_el0`, and `fake_cpu_32bit_el0_mask=0x70`.
+- `config-6.18-4k` matches with `CONFIG_COMPAT=y`, `CONFIG_ARM64_4K_PAGES=y`, `CONFIG_SERIAL_8250_NR_UARTS=32`, and `CONFIG_SERIAL_8250_RUNTIME_UARTS=0`.
+- `lk-X6739-kaeru.bin` dynamically populates `/reserved-memory` (`20` hits) including `ramoops` (`4` hits at `0xba148`–`0xba18e`), `pstore` (`3` hits), `mrdump` (`24` hits), and `log_store` (`5` hits), pairing directly with `CONFIG_PSTORE=y`, `CONFIG_PSTORE_CONSOLE=y`, and `CONFIG_PSTORE_RAM=y`.
