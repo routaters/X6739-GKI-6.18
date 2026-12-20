@@ -18,16 +18,17 @@ jobs:
     container:
       image: ghcr.io/feicong/droid-ddk:android17-6.18
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-
       - name: Match fragment symbols against android17-6.18 Kconfig tree
         shell: bash
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
           python3 - <<'PY'
-          import os, re
+          import os, re, urllib.request
+
+          ref = os.environ["REF_NAME"]
+          url = f"https://githubusercontent.com{ref}/port_618/x6739_gki_618.fragment"
+          frag = urllib.request.urlopen(url).read().decode("utf-8").splitlines()
 
           src_candidates = [
               "/opt/droid-ddk/src/android17-6.18",
@@ -48,7 +49,6 @@ jobs:
                       defined.update(pat.findall(txt))
 
           print(f"Scanned {kconfig_files} Kconfig files under {src} ({len(defined)} symbols)")
-          frag = open("port_618/x6739_gki_618.fragment", encoding="utf-8").read().splitlines()
           found, missing = [], []
           for line in frag:
               m = re.match(r"^CONFIG_([A-Z0-9_]+)=([ymn])$", line.strip())
