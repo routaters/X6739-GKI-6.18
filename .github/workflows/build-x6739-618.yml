@@ -18,6 +18,7 @@ on:
       - docs/emi-runtime-holders
       - docs/dramc-runtime-holders
       - docs/clk-export-audit
+      - docs/live-clk-syscon-bindings
 
 jobs:
   lint:
