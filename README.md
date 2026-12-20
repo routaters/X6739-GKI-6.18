@@ -25,6 +25,8 @@ display, or peripheral stability on hardware.
 | Clocks (`mt6893`) | `mediatek/wave2/clk/` | Builds & exports 59 symbols (`4k`, `clk_mt6893.ko`) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
+| Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |
+| First-stage config fragment | `port_618/x6739_gki_618.fragment` | Verified against `android17-6.18` Kconfig (`CONFIG_ARM64_4K_PAGES=y`) |
 
 ## Repository Layout
 
@@ -34,7 +36,7 @@ display, or peripheral stability on hardware.
 - `port_618/` — Port configuration and `6.18`-specific staging files.
 - `scripts/` — Helper scripts for lint, DTB decompilation, and build checks.
 - `archive/` — Historical snapshots kept for reference only (not built by CI).
-- `.github/workflows/` — Automated `lint`, `decompile-dtb`, and `build-module` checks.
+- `.github/workflows/` — Automated `lint`, `decompile-dtb`, `build-module`, `verify-kconfig`, and `build-image-4k` checks.
 - `PORT_NOTES.md` — Detailed migration notes across kernel revisions.
 - `SECURITY.md` — Private vulnerability reporting policy.
 - `COPYING` and `LICENSES/` — Dual licensing layout (`GPL-2.0-only` and `MIT`).
