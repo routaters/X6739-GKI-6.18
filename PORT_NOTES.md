@@ -199,3 +199,10 @@ no 6.18 API regressions).
   - `mtk_qos` (second-stage module; fans out to `apusys`, `mtk_gpu_qos`, `mtk_perf_common`, `mtk_swpm_dbg_v6893`)
   - `ccci_md_all` (second-stage module; fans out to `wlan_drv_gen4m`, `conninfra`, `snd_soc_mtk_common`, `mddp`, `mtk_md_power_throttling`, `c2k_usb`, `ccci_*`)
   - `mtk_smi_dbg` (listed in `vendor_ramdisk/lib/modules/modules.dep` as `mtk-smi-dbg.ko`; fans out to `camera_isp`, `mdp_drv_mt6893`, `mediatek_drm`, `mtk_cmdq_drv_ext`, `mtk_iommu`, `mtk_mmdvfs`)
+
+## Runtime `dramc` Holder Graph (mt6893, 4k baseline)
+
+- `mediatek/wave2/dramc/dramc.c` exports 4 `EXPORT_SYMBOL` helpers: `mtk_dramc_get_steps_freq` (`:507`), `mtk_dramc_get_data_rate` (`:669`), `mtk_dramc_get_mr4` (`:710`), and `mtk_dramc_get_ddr_type` (`:728`).
+- Live `/sys/bus/platform/drivers/dramc_drv/` binds `10230000.dramc`; `/sys/module/mtk_dramc/holders` shows 5 direct consumers: `mmqos_common`, `mtk_cm_mgr_mt6893`, `mtk_dvfsrc_helper`, `mtk_perf_common`, and `mtk_qos`.
+- `/sys/module/mmqos_common/holders` lists `mediatek_drm`, `mmqos_mt6893`, `mmqos_wrapper`, and `mtk_qos` (`mtk_qos` consumes both `mtk_dramc` and `mmqos_common`).
+- Note for future `wave2/dvfsrc/` enablement: `helio-dvfsrc-opp-mt6893.c:33` shadows `mtk_dramc_get_steps_freq` with a hardcoded `4266` stub unless `CONFIG_MEDIATEK_DRAMC` is defined.
