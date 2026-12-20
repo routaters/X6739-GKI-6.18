@@ -230,3 +230,9 @@ no 6.18 API regressions).
 - Live `/proc/device-tree/soc/dvfsrc@10012000` exposes `#interconnect-cells`, `compatible`, `name`, `phandle`, `reg`, and `reg-names`, with 4 child nodes (`dvfsrc-helper`, `dvfsrc-met`, `dvfsrc-vcore`, `dvfsrc-vscp`) and `opp0`–`opp7`.
 - Stock `5.10` binds `10012000.dvfsrc` via `mtk-dvfsrc`, `mtk-dvfsrc-helper`, `mtk-dvfsrc-met`, `mtk-dvfsrc-regulator` (`refcount = 20`), `mtk-dvfsrc-start`, and `mtk-dvfsrc-devfreq`; `mtk_dvfsrc` (`refcount = 9`) is held by `mtk_cm_mgr_mt6893`, `mtk_fpsgo`, `mtk_dvfsrc_helper` (held by `mtk_perf_common`), `ccci_dpmaif`, `usb_boost`, `mtk_dvfsrc_devfreq`, `mtk_emi`, `mtk_mmc`, and `mtk_dvfsrc_regulator`.
 - `mediatek/wave2/dvfsrc/` exports 9 `EXPORT_SYMBOL` helpers (`vcorefs_get_*` and `get_cur_ddr_ratio`), matches only `mediatek,dvfsrc` and `mediatek,mt6785-dvfsrc` (`helio-dvfsrc-qos.c:517`), and still uses removed pre-5.10 `pm_qos` class/notifier APIs (`PM_QOS_VCORE_DVFS_FORCE_OPP` and ~15 callbacks at `helio-dvfsrc-qos.c:115-397`), confirming `CONFIG_MTK_DVFSRC=y` and `CONFIG_REGULATOR_MTK_DVFSRC=y` in `Image-6.18-4k` as the right path.
+
+## Live `ufs` & `mmc` Storage Bindings (mt6893, 4k baseline)
+
+- Live `/proc/device-tree/soc` exposes `mmc@11230000`, `mmc@11240000`, and `ufshci@11270000`.
+- Stock `5.10` binds `11270000.ufshci` via `ufshcd-mtk` (module `ufs_mediatek_mod`) and `11240000.mmc` via `mtk-msdc` (module `mtk_mmc`), pulling vendor debug/OEM chains (`cqhci`, `rpmb`, `rpmb_mtk`, `mtk_mmc_autok`, `mtk_mmc_dbg`, `ufs_mediatek_dbg`, `blocktag`, `transsion_tranlog`).
+- `port_618/x6739_gki_618.fragment` builds `CONFIG_PHY_MTK_UFS=y`, `CONFIG_SCSI_UFS_MEDIATEK=y`, and `CONFIG_MMC_MTK=y` directly into `Image-6.18-4k` (`scripts/gen_modules_load_618.py` maps `phy-mtk-ufs.ko`, `ufs-mediatek-mod.ko`, and `mtk-mmc.ko` as built-in).
