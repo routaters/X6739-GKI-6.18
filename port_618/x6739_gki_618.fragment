@@ -3,6 +3,12 @@
 # Note: COMMON_CLK_MT6893* is not in mainline 6.18 Kconfig; supplied by mediatek/wave2/clk/clk_mt6893.ko.
 
 CONFIG_ARM64_4K_PAGES=y
+CONFIG_ARCH_MEDIATEK=y
+CONFIG_SPMI=y
+CONFIG_MTK_IOMMU_V2=y
+CONFIG_IOMMU_SUPPORT=y
+CONFIG_USB_SUPPORT=y
+CONFIG_USB_XHCI_HCD=y
 
 # Pinmux, reset & reboot mode
 CONFIG_PINCTRL_MT6893=y
