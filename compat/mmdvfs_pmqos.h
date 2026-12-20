@@ -7,7 +7,9 @@
 #define __MMDVFS_PMQOS_H__
 
 #include <linux/pm_qos.h>
+#if __has_include("mtk-pm-qos.h")
 #include "mtk-pm-qos.h"
+#endif
 
 
 #define MAX_FREQ_STEP 6

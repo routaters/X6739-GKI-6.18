@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - compat/guard-missing-mtk-pm-qos
       - feat/complete-modules-load-mapper
       - docs/dtb-v17-config-reconciliation
       - docs/live-multimedia-compute-subsystems
