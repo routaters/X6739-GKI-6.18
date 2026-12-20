@@ -218,3 +218,9 @@ no 6.18 API regressions).
 - Driver `clk-mt6893` (module `clk_mt6893`, `refcount = 0`, empty `/sys/module/clk_mt6893/holders`) binds `10000000.syscon`, `10001000.syscon`, and `1000c000.syscon`.
 - Under `/proc/device-tree/soc`, `syscon@10000000`, `syscon@10001000`, and `syscon@1000C000` expose `#clock-cells`, `compatible`, `name`, `phandle`, and `reg`, with `reset-controller` present only under `syscon@10001000`.
 - Stock `5.10` splits helper symbols into `clk_common` (`refcount = 38`, shared across `28` `clk_mt6893_<block>` gate modules, `clk_chk_mt6893`, `clk_fmeter_mt6893`, and `clk_mt6893_pg` binding `10006000.scpsys` via `clk-mt6893-scpsys-clk`).
+
+## Live `infracfg` & `scpsys` Runtime Bindings (mt6893, 4k baseline)
+
+- Live `/proc/device-tree/soc` exposes `scpsys@10006000` (`#clock-cells`, `compatible`, `name`, `phandle`, `reg`) and `power-controller@10006000` (adds `clock-names`, `clocks`, `infracfg`, `#power-domain-cells`), plus `syscon@10001000/reset-controller`.
+- Stock `5.10` binds `10006000.power-controller` via `mtk-scpsys-mt6893` (module `mtk_scpsys_mt6893`), `10001000.scp_infra` via `scpsys` (module `scp`), and `10006000.scpsys` via `clk-mt6893-scpsys-clk` (module `clk_mt6893_pg`).
+- `mtk_scpsys` (`refcount = 2`) is held by `mtk_dvfsrc` and `mtk_scpsys_mt6893`; `wave2/infracfg/infracfg.c` and `wave2/scpsys/` export no symbols (`mtk-scpsys.c` lists only `mt2701`/`mt6797`/`mt7622`/`mt8173`/`mt8168` compatibles and uses `builtin_platform_driver()`), matching our decision to rely on built-in `CONFIG_MTK_SCPSYS=y` and `CONFIG_MTK_SCPSYS_PM_DOMAINS=y` in `Image-6.18-4k`.
