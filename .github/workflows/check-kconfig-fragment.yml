@@ -64,4 +64,6 @@ jobs:
                   print(f"RESULT [MISSING] CONFIG_{sym}")
 
           print(f"RESULT Summary: {len(found)} found, {len(missing)} missing")
+          for cand in ("MEDIATEK_WATCHDOG", "MTK_EFUSE", "MTK_UART_APDMA", "DMA_MTK_UART"):
+              print(f"RESULT [ALT] {cand} -> {'FOUND' if cand in defined else 'MISSING'}")
           PY
