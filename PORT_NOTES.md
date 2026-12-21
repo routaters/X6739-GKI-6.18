@@ -1,5 +1,35 @@
 # MT6893 Out-of-Tree Driver Port — android17-6.18 (aarch64)
 
+## PR #44 reconciliation update (PRs #40–#43)
+
+PR #40 added the 6.18 module staging/reconciliation tooling and wave3 base
+modules; PR #41 enabled the 4k GKI platform/storage config and build
+verification; PR #42 enabled five MT6360 subdrivers plus ADC; PR #43 enabled
+15 upstream MT6893 platform, PMIC, thermal, CMDQ, SCP, display and audio
+symbols. This update adds only mappings whose exact stock 5.10 module filename
+was verified in the local stock `modules.load`.
+
+Verified matches added: `mt6360-core.ko`, `mt6360-regulator.ko`,
+`mt6360_pmu_chg.ko`, `tcpc_mt6360.ko`, `mt6360-adc.ko`,
+`nvmem_mtk-devinfo.ko`, `rtc-mt6397.ko`, `mtk-pmic-keys.ko`,
+`mt635x-auxadc.ko`, `mt6577_auxadc.ko`, `mediatek-drm.ko`, and
+`pwm-mtk-disp.ko`. No stock filename matched `CONFIG_LEDS_MT6360`,
+`CONFIG_PHY_MTK_MIPI_DSI`, `CONFIG_MTK_THERMAL`, `CONFIG_MTK_CMDQ_MBOX`,
+`CONFIG_MTK_CMDQ`, `CONFIG_MTK_SCP`, `CONFIG_SND_SOC_MT6359`, or
+`CONFIG_SND_SOC_MT6359_ACCDET`, so these are not mapped. Vendor modules
+`mtk-cmdq-drv-ext.ko`, `cmdq-platform-mt6893.ko`, and `cmdq_helper_inf.ko`
+remain required/unported. No standalone `scp.ko` or generic `mtk-thermal.ko`
+exists (`clk-mt6893-scp_adsp.ko` and `transsion_thermal_ntc.ko` are different
+names).
+
+Latest local stock reconciliation (`Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load`, 184 entries; output generated in scratch):
+
+- Fragment (`=y`): 37
+- OOT 6.18 `.ko`: 3 (`clk_mt6893.ko`, `dramc.ko`, `emi.ko`)
+- Absorbed aliases: 3 (`clk-mt6893.ko`, `emi.ko`, `emi-mpu.ko`)
+- GKI core covered: 7
+- Remaining vendor (unported): 134
+
 Real MediaTek GPL driver sources ported for out-of-tree modules built with
 droid-ddk against `android17-6.18`. No synthetic/placeholder drivers remain:
 `wave1_clk` is preserved strictly as an early reference outside the real
