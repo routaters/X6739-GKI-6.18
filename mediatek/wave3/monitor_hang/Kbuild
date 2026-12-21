@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: GPL-2.0-only
+# MT6893 (X6739) bounded heartbeat / hang monitor helper (wave3).
+obj-m += monitor_hang.o

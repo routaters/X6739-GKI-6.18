@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * aee_aed/Kbuild - AEE/AED status summary (wave3 diagnostics batch).
+ */
+obj-m += aee_aed.o

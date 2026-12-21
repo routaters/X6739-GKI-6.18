@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-only
+# MT6893 (X6739) read-only IRQ diagnostic helper (wave3).
+# Module name is irq-dbg, so the object uses irq-dbg-y := irq_dbg.o
+# (source stem differs from the module name).
+obj-m += irq-dbg.o
+irq-dbg-y := irq_dbg.o

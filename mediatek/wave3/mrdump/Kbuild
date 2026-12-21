@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-only
+# LK-X6739-kaeru.bin ramoops reservation reporter (wave3).
+obj-m += mrdump.o

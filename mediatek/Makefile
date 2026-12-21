@@ -15,6 +15,11 @@
 #   mtk-socinfo.o      (/proc/mtk_socinfo SoC metadata helper, GPL)
 #   mtk_printk_ctrl.o  (/proc/mtk_printk_ctrl verbosity control, GPL)
 #   log_store.o        (/proc/pl_lk LK ramoops reservation reporter, GPL)
+#   aee_aed.o          (/proc/aed read-only AEE/AED status summary, GPL)
+#   mrdump.o           (/proc/mrdump lk-X6739-kaeru.bin ramoops reservation reporter, GPL)
+#   irq-dbg.o          (/proc/mtk_irq_dbg read-only IRQ diagnostic summary, GPL)
+#   monitor_hang.o     (/proc/monitor_hang heartbeat toggle + hang report, GPL)
+#   aee_rs.o           (/proc/aee_rs read-only reboot-status helper, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -29,6 +34,11 @@ obj-m += nvmem_mtk-devinfo.o
 obj-m += mtk-socinfo.o
 obj-m += mtk_printk_ctrl.o
 obj-m += log_store.o
+obj-m += aee_aed.o
+obj-m += mrdump.o
+obj-m += irq-dbg.o
+obj-m += monitor_hang.o
+obj-m += aee_rs.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)
