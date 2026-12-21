@@ -32,7 +32,7 @@ static struct proc_dir_entry *socinfo_entry;
 
 static int socinfo_show(struct seq_file *m, void *v)
 {
-	const struct utsname *uts;
+	const struct new_utsname *uts;
 	char buf[SOCINFO_BUF_LEN];
 
 	(void)v;
