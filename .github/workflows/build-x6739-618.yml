@@ -2,6 +2,9 @@ name: Build X6739 android17-6.18 Modules
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - scripts/annotate-subclock-coverage
