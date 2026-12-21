@@ -48,6 +48,11 @@ display, or peripheral stability on hardware.
 | SLBC system summary | `mediatek/wave3/mtk_slbc/` | Builds as `mtk_slbc.ko`; exposes `/proc/mtk_slbc` read-only system-level SLBC buffer cache summary (`mtk_slbc.o`, 6.18) |
 | SLBC MT6893 platform | `mediatek/wave3/slbc_mt6893/` | Builds as `slbc_mt6893.ko`; exposes `/proc/slbc_mt6893` read-only summary referencing `platform/slbc` (`slbc_mt6893.o`, 6.18) |
 | MMSRAM | `mediatek/wave3/mmsram/` | Builds as `mmsram.ko`; exposes `/proc/mmsram` read-only summary referencing `1f005000.mmsram` (`mmsram.o`, 6.18) |
+| FocalTech FT3681 touch | `mediatek/wave3/focaltech_ft3681/` | Builds as `focaltech_ft3681.ko`; exposes `/proc/focaltech_ft3681` read-only panel status referencing `input4` (`mtk-tpd`) on `mt6893` / `X6739` (`obj-m += focaltech_ft3681.o`, 6.18) |
+| Adaptive touch (tran-tpd) | `mediatek/wave3/adaptive_ts/` | Builds as `adaptive-ts.ko`; exposes `/proc/adaptive_ts` read-only adaptive touch status referencing platform driver `tran-tpd` on `platform/touch` (`adaptive-ts-y := adaptive_ts.o`, 6.18) |
+| Haptic IC / NV-data | `mediatek/wave3/haptic_nv/` | Builds as `haptic_nv.ko`; exposes `/proc/haptic_nv` read-only haptic IC/NV-data status referencing `input6` on I2C `7-0058` (`obj-m += haptic_nv.o`, 6.18) |
+| MT6360 PMU charger | `mediatek/wave3/mt6360_chg/` | Builds as `mt6360_pmu_chg.ko`; exposes `/proc/mt6360_pmu_chg` read-only charger status referencing I2C-5 `11f00000.i2c` (`5-0034`, `mt6360_chg.2.auto`) (`obj-m += mt6360_pmu_chg.o`, 6.18) |
+| HL7138 external charger | `mediatek/wave3/hl7138/` | Builds as `hl7138.ko`; exposes `/proc/hl7138` read-only external charger status referencing buses `3-0067` and `11-0055` (`obj-m += hl7138.o`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |
@@ -72,14 +77,17 @@ display, or peripheral stability on hardware.
   overlay of the staged modules and validates `Image-6.18-4k` against the
   stock `boot.img` / `vendor_boot.img` memory bounds, writing an offline pack
   report).
-- `scripts/annotate-subclock-coverage` — branch documenting the informational
-  `SUBCLOCK_COVERED_BY = "clk_mt6893.ko"` annotation added to
-  `unported_vendor_gaps.json`: the 34 stock clock-domain entries are covered
-  by the MT6893 clock aggregator, leaving `hardware_peripheral_remaining = 93`
-  inside the unchanged `unported = 127` total
-  (24 `=y` + 7 GKI core + 26 staged/absorbed + 127 unported = 184). No
+- `scripts/stage_modules_618.py` — rebuilds the 184-entry stock accounting
+  with the informational `subclock_coverage` annotation (`SUBCLOCK_COVERED_BY
+  = "clk_mt6893.ko"`: the 34 stock clock-domain entries are covered by the
+  MT6893 clock aggregator, leaving `hardware_peripheral_remaining = 93`
+  inside the unchanged `unported = 127` total; 24 `=y` + 7 GKI core +
+  26 staged/absorbed + 127 unported = 184, zero overlap). `EXPECTED_NAMES`
+  carries all thirty `wave3` module names (35 entries with the 5 base
+  modules) and `WAVE3_STOCK_TARGETS` maps all thirty; no
   `clk-mt6893-*.ko` entry is moved out of the `unported` bucket or added to
-  `OOT_RENAME_MAP` / `ABSORBED_ALIASES`.
+  `OOT_RENAME_MAP` / `ABSORBED_ALIASES`. The delete-only
+  `scripts/annotate-subclock-coverage` branch artifact is removed.
 - `archive/` — Historical snapshots kept for reference only (not built by CI).
 - `.github/workflows/` — Automated `lint`, `decompile-dtb`, `build-module`, `verify-kconfig`, and `build-image-4k` checks.
 - `PORT_NOTES.md` — Detailed migration notes across kernel revisions.
