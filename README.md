@@ -38,6 +38,11 @@ display, or peripheral stability on hardware.
 | pinctrl debug | `mediatek/wave3/pinctrl_dbg/` | Builds as `pinctrl-mtk-common-v2_debug.ko`; exposes `/proc/mtk_pinctrl_dbg` read-only pinctrl summary, referencing `pinctrl@10005000` (`pinctrl-mtk-common-v2_debug-y := pinctrl_mtk_common_v2_debug.o`, 6.18) |
 | SPM PMU perf-arm | `mediatek/wave3/swpm_pmu/` | Builds as `mtk-swpm-perf-arm-pmu.ko`; exposes `/proc/mtk_swpm_pmu` read-only SPM PMU perf-arm pmu summary (`mtk-swpm-perf-arm-pmu-y := mtk_swpm_perf_arm_pmu.o`, 6.18) |
 | MMC/EMMC debug | `mediatek/wave3/mmc_dbg/` | Builds as `mtk-mmc-dbg.ko`; exposes `/proc/mtk_mmc_dbg` read-only MMC/EMMC summary, referencing `mmc@11230000` and `mmc@11240000` (`mtk-mmc-dbg-y := mtk_mmc_dbg.o`, 6.18) |
+| PMIC keys | `mediatek/wave3/pmic_keys/` | Builds as `mtk-pmic-keys.ko`; exposes `/proc/mtk_pmic_keys` read-only pwrap/mt6359p key status (`mtk-pmic-keys-y := mtk_pmic_keys.o`, 6.18) |
+| Keypad (KPD) | `mediatek/wave3/kpd/` | Builds as `mtk-kpd.ko`; exposes `/proc/mtk_kpd` read-only keypad status (`mtk-kpd-y := mtk_kpd.o`, 6.18) |
+| RTC (mt6397) | `mediatek/wave3/rtc_mt6397/` | Builds as `rtc-mt6397.ko`; exposes `/proc/mtk_rtc` read-only mt6359p-rtc status (`rtc-mt6397-y := rtc_mt6397.o`, 6.18) |
+| AUXADC (mt635x) | `mediatek/wave3/auxadc_mt635x/` | Builds as `mt635x-auxadc.ko`; exposes `/proc/mt635x_auxadc` read-only channel status (`mt635x-auxadc-y := mt635x_auxadc.o`, 6.18) |
+| Clock buffer | `mediatek/wave3/clkbuf/` | Builds as `clkbuf.ko`; exposes `/proc/mtk_clkbuf` read-only clock-buffer topology (`clkbuf.o`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |

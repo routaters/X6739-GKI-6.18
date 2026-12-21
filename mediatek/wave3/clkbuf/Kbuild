@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# clkbuf.ko is a single-file module.
+obj-m += clkbuf.o

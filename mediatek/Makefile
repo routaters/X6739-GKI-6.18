@@ -25,10 +25,23 @@
 #   pinctrl-mtk-common-v2_debug.o (/proc/mtk_pinctrl_dbg, GPL)
 #   mtk-swpm-perf-arm-pmu.o     (/proc/mtk_swpm_pmu, GPL)
 #   mtk-mmc-dbg.o           (/proc/mtk_mmc_dbg, GPL)
+#   mtk-pmic-keys.o         (/proc/mtk_pmic_keys read-only pwrap/mt6359p key
+#                            status summary, GPL)
+#   mtk-kpd.o               (/proc/mtk_kpd read-only keypad status helper, GPL)
+#   rtc-mt6397.o            (/proc/mtk_rtc read-only mt6359p-rtc status helper, GPL)
+#   mt635x-auxadc.o         (/proc/mt635x_auxadc read-only AUXADC channel
+#                            status summary, GPL)
+#   clkbuf.o                (/proc/mtk_clkbuf read-only clock-buffer topology
+#                            helper, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
 # helper) and dvfsrc (missing MT6893 BSP vendor headers). See PORT_NOTES.md.
+#
+# The five wave3 PMIC/RTC/AUXADC/clkbuf modules are self-contained: each has a
+# Kbuild (obj-m += <mod>.o, plus <mod>-y := <stem>.o when <stem> differs from
+# <mod>) and a Makefile with the same obj-m line, so they build standalone and
+# as part of the unified mediatek tree.
 
 obj-m += mediatek.o
 obj-m += emi.o
@@ -49,6 +62,11 @@ obj-m += mmprofile.o
 obj-m += pinctrl-mtk-common-v2_debug.o
 obj-m += mtk-swpm-perf-arm-pmu.o
 obj-m += mtk-mmc-dbg.o
+obj-m += mtk-pmic-keys.o
+obj-m += mtk-kpd.o
+obj-m += rtc-mt6397.o
+obj-m += mt635x-auxadc.o
+obj-m += clkbuf.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)
