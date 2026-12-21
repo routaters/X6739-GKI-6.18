@@ -1096,3 +1096,36 @@ is unaffected.
 
 The 35 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 30 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
 
+## Live ColorOS 16 `lsmod` audit and blocker snapshot
+
+Read-only snapshot from the attached X6739 (`CPH2797` / `OP5E8BL1`): Android 16, build `CPH2797_16.0.10.600(EX01)`, kernel `5.10.272-StargazerKernel-NextColorPlanet`, active slot `_a`, `ro.boot.hardware=mt6893`; `lsmod` listed 364 active modules. This is the stock live OS snapshot, not a test of the 6.18 build.
+
+The actual kernel cmdline included `firmware_class.path=/vendor/firmware`, `bootopt=64S3,32N2,64N2`, and ramoops parameters `ramoops.mem_address=0x48090000`, `ramoops.mem_size=0xe0000`, `ramoops.pmsg_size=0x40000`, `ramoops.console_size=0x40000`.
+
+Security state reported `verifiedbootstate=green`, `flash.locked=1`, and `vbmeta.device_state=locked`. Verify independently whether these values reflect genuine lock/verified-boot state or spoofing before any flashing. `su` was unavailable via ADB (`su: inaccessible or not found`); partition backup access through ADB was not established.
+
+Recovery assets inventoried under `C:/Users/routa/Downloads/platform-tools` (archive listing only; no large archive was extracted):
+
+- `[Infinix_GT_10_Pro]-ColorOS-16.0.10-ID-2026-12-03-BETA-V2.zip`, listing `boot.img`, `vendor_boot.img`, `firmware/dtbo.img`, and `firmware/vbmeta.img`.
+- `OrangeFox-R12.0_A12+-Unofficial-X6739.img`.
+- `axion-2.9-NOESIS-20261108-UNOFFICIAL-GMS-X6739.zip`.
+
+Comparison of all 364 live names against the fragment's active `=y` mappings, wave2 OOT modules, and wave3 helper inventory: 39 covered directly (37 built-in `=y` and 2 wave2 modules, `clk_mt6893` and `emi`); 34 match the wave3 `/proc/*` helper/stub set. Of the top 25 remaining names ranked by `lsmod` refcount, 13 are implicitly covered: `system_heap` (216, GKI core), 11 `clk_mt6893_*` sub-clock names / `clk_common` (provided by `clk_mt6893.ko`), and `mtk_icc_core` (11, interconnect/DVFSRC in 6.18). The 12 highest-refcount remaining blockers are:
+
+| Module | `lsmod` refcount |
+| --- | ---: |
+| `mali_kbase_mt6893` | 62 |
+| `mtk_cmdq_drv_ext` | 43 |
+| `ccci_md_all` | 37 |
+| `ccci_util_lib` | 24 |
+| `charger_class` | 18 |
+| `tran_common_class` | 14 |
+| `mcDrvModule` | 13 |
+| `transsion_tranlog` | 12 |
+| `mtk_charger_algorithm_class` | 11 |
+| `mtk_charger_framework` | 11 |
+| `mtk_disp_notify` | 11 |
+| `mtk_tinysys_ipi` | 11 |
+
+CI baseline reported verified for PRs #43 and #48: `Image-6.18-4k` is 46,455,296 bytes, with 24/24 requested options confirmed `=y` and zero overlap with DTB at `0x47c80000` or ramoops at `0x48090000`. `unified-build` reported 41/41 genuine ELF64-ARM64 modules with vermagic `6.18.32-4k-g4c9f09783a1d`; `clk_mt6893.ko` has active `MODULE_DESCRIPTION`. These are CI artifact results, distinct from the live stock 5.10 module snapshot.
+
