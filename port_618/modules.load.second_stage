@@ -4,6 +4,7 @@ aee_hangdet.ko
 aee_rs.ko
 aw87xxx_main.ko
 bootprof.ko
+charger_class.ko
 clkbuf.ko
 irq-dbg.ko
 leds_aw22xxx.ko
