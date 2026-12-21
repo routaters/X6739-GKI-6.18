@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - feat/kconfig-fragment-check
+      - main
+    paths:
+      - port_618/x6739_gki_618.fragment
+      - .github/workflows/check-kconfig-fragment.yml
+  pull_request:
+    branches: [main]
     paths:
       - port_618/x6739_gki_618.fragment
       - .github/workflows/check-kconfig-fragment.yml
@@ -21,7 +27,7 @@ jobs:
       - name: Match fragment symbols against android17-6.18 Kconfig tree
         shell: bash
         env:
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python3 - <<'PY'
           import os, re, urllib.request
