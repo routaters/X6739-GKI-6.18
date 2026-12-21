@@ -80,7 +80,7 @@ static int mtk_swpm_pmu_show(struct seq_file *m, void *v)
 			   mtk_swpm_pmu_events[i].id,
 			   mtk_swpm_pmu_events[i].name,
 			   mtk_swpm_pmu_events[i].config);
-	seq_printf(m, "perf_event_paranoid: %d\n", perf_event_paranoid);
+	seq_printf(m, "perf_events: %s\n", IS_ENABLED(CONFIG_PERF_EVENTS) ? "enabled" : "disabled");
 	seq_printf(m, "status: ok (read-only)\n");
 
 	return 0;
