@@ -25,13 +25,21 @@
  */
 
 #include <linux/module.h>
+#include <linux/utsname.h>
 #include <linux/kernel.h>
+#include <linux/utsname.h>
 #include <linux/proc_fs.h>
+#include <linux/utsname.h>
 #include <linux/seq_file.h>
+#include <linux/utsname.h>
 #include <linux/string.h>
+#include <linux/utsname.h>
 #include <linux/mutex.h>
+#include <linux/utsname.h>
 #include <linux/cpumask.h>
+#include <linux/utsname.h>
 #include <linux/uaccess.h>
+#include <linux/utsname.h>
 
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("MT6893 (X6739) hang monitor heartbeat toggle");

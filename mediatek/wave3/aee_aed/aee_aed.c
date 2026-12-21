@@ -20,13 +20,21 @@
  */
 
 #include <linux/module.h>
+#include <linux/utsname.h>
 #include <linux/kernel.h>
+#include <linux/utsname.h>
 #include <linux/proc_fs.h>
+#include <linux/utsname.h>
 #include <linux/seq_file.h>
+#include <linux/utsname.h>
 #include <linux/string.h>
+#include <linux/utsname.h>
 #include <linux/sizes.h>
+#include <linux/utsname.h>
 #include <linux/jiffies.h>
+#include <linux/utsname.h>
 #include <linux/cpumask.h>
+#include <linux/utsname.h>
 
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("MT6893 (X6739) read-only AEE/AED status summary");
