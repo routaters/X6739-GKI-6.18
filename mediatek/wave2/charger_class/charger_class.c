@@ -43,7 +43,7 @@ struct charger_device *charger_device_register(const char *name,
 	if (props)
 		chg_dev->props = *props;
 	mutex_init(&chg_dev->ops_lock);
-	SRCU_INIT_NOTIFIER_HEAD(&chg_dev->evt_nh);
+	srcu_init_notifier_head(&chg_dev->evt_nh);
 	chg_dev->dev.class = charger_class;
 	chg_dev->dev.parent = parent;
 	chg_dev->dev.release = charger_device_release;
