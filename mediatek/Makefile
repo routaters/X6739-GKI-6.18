@@ -53,6 +53,17 @@
 #                            charger status helper, I2C-5 11f00000.i2c 5-0034, GPL)
 #   hl7138.o                (/proc/hl7138 read-only HL7138 external charger
 #                            status helper, I2C-3 3-0067 and I2C-11 11-0055, GPL)
+#   leds_mtk.o              (/proc/mtk_leds read-only soc:mtk_leds LED
+#                            framework topology reader, GPL)
+#   leds_mtk_disp.o         (/proc/mtk_leds_disp read-only mtk_leds_disp
+#                            platform driver (1400e000.dsi / 14116000.dispsys_config)
+#                            summary, GPL)
+#   leds_mtk_pwm.o          (/proc/mtk_leds_pwm read-only 1100e000.pwm
+#                            (mediatek-disp-pwm) summary, GPL)
+#   leds_aw22xxx.o          (/proc/leds_aw22xxx read-only aw22xxx_led
+#                            I2C 7-006a summary, GPL)
+#   aw87xxx_main.o          (/proc/aw87xxx_main read-only aw87xxx_pa
+#                            smart-PA I2C 6-0058/6-0059 summary, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -98,6 +109,11 @@ obj-m += adaptive-ts.o
 obj-m += haptic_nv.o
 obj-m += mt6360_pmu_chg.o
 obj-m += hl7138.o
+obj-m += leds_mtk.o
+obj-m += leds_mtk_disp.o
+obj-m += leds_mtk_pwm.o
+obj-m += leds_aw22xxx.o
+obj-m += aw87xxx_main.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)

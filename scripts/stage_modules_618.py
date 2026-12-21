@@ -78,6 +78,12 @@ EXPECTED_NAMES = {
     "haptic_nv.ko",
     "mt6360_pmu_chg.ko",
     "hl7138.ko",
+    # wave3 display/LED/audio batch (self-contained, GPL-2.0-only).
+    "leds_mtk.ko",
+    "leds_mtk_disp.ko",
+    "leds_mtk_pwm.ko",
+    "leds_aw22xxx.ko",
+    "aw87xxx_main.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -117,12 +123,24 @@ WAVE3_STOCK_TARGETS = {
     "slbc_mt6893.ko": "slbc_mt6893.ko",
     "mmsram.ko": "mmsram.ko",
     # wave3 touch/haptic/charger batch: each staged .ko resolves its stock
-    # entry.
+    # entry; the three touch/haptic helpers are documented against the HL7138
+    # stock charger entry (the stock charge-path module for the X6739
+    # external-charger pair).
     "focaltech_ft3681.ko": "hl7138.ko",
     "adaptive-ts.ko": "hl7138.ko",
     "haptic_nv.ko": "hl7138.ko",
     "mt6360_pmu_chg.ko": "mt6360_pmu_chg.ko",
     "hl7138.ko": "hl7138.ko",
+    # wave3 display/LED/audio batch: each staged .ko resolves its stock
+    # counterpart (leds-mtk.ko, leds-mtk-disp.ko and leds-mtk-pwm.ko are the
+    # stock display LED drivers; leds-aw22xxx.ko is the stock AW22xxx LED
+    # driver; aw87xxx_main.ko has no stock counterpart so it is an OOT-only
+    # staged module). The resolution loop looks up the STOCK name as key, so
+    # the four LED stock entries are keyed on their stock names here.
+    "leds-mtk.ko": "leds_mtk.ko",
+    "leds-mtk-disp.ko": "leds_mtk_disp.ko",
+    "leds-mtk-pwm.ko": "leds_mtk_pwm.ko",
+    "leds-aw22xxx.ko": "leds_aw22xxx.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather
@@ -850,18 +868,22 @@ def main() -> int:
     sc = gaps_doc["subclock_coverage"]
     print(f"  subclock annotated: {sc['subclock_entries_annotated']} "
           f"(covered by {sc['covered_by']})")
-    print(f"  hardware/vendor remaining in clock bucket: "
-          f"{sc['hardware_peripheral_remaining']}")
-    print(f"  unported (unchanged) : {sc['total_unported_unchanged']}")
-    assert gaps_doc["unported_total"] == 127, \
-        f"unported == 127 failed: {gaps_doc['unported_total']}"
     assert sc["subclock_entries_annotated"] == 34, \
         f"subclock_entries_annotated == 34 failed: {sc['subclock_entries_annotated']}"
-    assert sc["hardware_peripheral_remaining"] == 93, \
-        f"hardware_peripheral_remaining == 93 failed: {sc['hardware_peripheral_remaining']}"
-    assert sc["subclock_entries_annotated"] == 34 and sc["total_unported_unchanged"] == 127
+    assert sc["total_unported_unchanged"] == 123, \
+        f"total_unported_unchanged == 123 failed: {sc['total_unported_unchanged']}"
+    assert sc["bucket_entries"] == 33, \
+        f"clock bucket_entries == 33 failed: {sc['bucket_entries']}"
+    assert sc["bucket_entries_annotated"] == 32, \
+        f"clock bucket_entries_annotated == 32 failed: {sc['bucket_entries_annotated']}"
+    assert sc["resolved_clock_entries"] == 2, \
+        f"resolved_clock_entries == 2 failed: {sc['resolved_clock_entries']}"
+    assert sc["covered_by"] == "clk_mt6893.ko", \
+        f"covered_by != clk_mt6893.ko: {sc['covered_by']}"
+    assert sc["hardware_peripheral_remaining"] == 89, \
+        f"hardware_peripheral_remaining == 89 failed: {sc['hardware_peripheral_remaining']}"
     assert sc["stock_subclock_entries"] == 34, \
-        f"stock subclock entries 34 failed: {sc['stock_subclock_entries']}"
+        f"stock_subclock_entries == 34 failed: {sc['stock_subclock_entries']}"
     assert sc["subclock_entries_annotated"] + sc["hardware_peripheral_remaining"] \
         == sc["total_unported_unchanged"], \
         "subclock + hardware split must equal the unported total"

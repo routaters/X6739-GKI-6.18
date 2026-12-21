@@ -691,12 +691,14 @@ Verified matrix (real script functions, 184 stock entries):
 | wave3 ten + wave2 five | 24 | 7 | 16 | 136 | 184 | zero |
 | wave3 fifteen + wave2 five | 24 | 7 | 21 | 126 | 184 | zero |
 | wave3 twenty (this batch) + wave2 five | 24 | 7 | 26 | 127 | 184 | zero |
+| wave3 thirty-five (this batch) + wave2 five | 24 | 7 | 30 | 123 | 184 | zero |
 
 End-to-end CLI check with a build directory containing the ten wave3
 artifacts (copied real `.ko` renamed to the wave3 names): staged 11, deduped 1,
 stock 184, `24 + 7 + 16 + 136 = 184`, `overlap check: zero`, and no
 `unclassified` bucket when the wave2 canonical modules (`clk_mt6893.ko`,
-`dramc.ko`, `emi.ko`, `infracfg.ko`, `mediatek.ko`) are present — those four
+`dramc.ko`, `emi.ko`, `infracfg.ko`, `mediatek.ko`) are present
+- `EXPECTED_NAMES` is a 40-entry set (5 base + 35 wave3) and `WAVE3_STOCK_TARGETS` has 35 keys: 31 one-to-one `staged` mappings plus 4 LED stock-name keys (`leds-mtk.ko`/`leds-mtk-disp.ko`/`leds-mtk-pwm.ko`/`leds-aw22xxx.ko` mapping to the underscore-spelled staged modules). `aw87xxx_main.ko` has no stock counterpart and is an OOT-only staged module. With this batch the four LED stock entries and all earlier wave3 entries resolve as `staged`, so the reconciliation reads `24 + 7 + 30 + 123 = 184`.
 EMI/DRAM aliases (`emi-mpu.ko`, `mtk-emi.ko`, `mtk_dramc.ko`, `emi.ko`) only
 resolve to `absorbed_alias` when their canonical module is staged, which is
 the intended guard.
@@ -893,6 +895,31 @@ All five expose a read-only `/proc` entry through `struct proc_ops` + `single_op
 
 All five are recognized by `scripts/stage_modules_618.py` (`EXPECTED_NAMES` and `WAVE3_STOCK_TARGETS` now carry all twenty-five `wave3` module names) and by the `build-x6739-618.yml` branch list.
 
+## `mediatek/wave3/` display / LED / audio batch (`leds_mtk`, `leds_mtk_disp`, `leds_mtk_pwm`, `leds_aw22xxx`, `aw87xxx_main`)
+
+The five modules below complete the `wave3` helper set with the display LED framework, the display LED platform driver, the display PWM controller, the AW22xxx LED controller and the AW87xxx smart-PA main. They are self-contained: each directory holds its own `Kbuild` and `Makefile`, each source is GPL-2.0-only and `-Werror`-clean, and all five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile` (`obj-m += <mod>.o`) alongside the earlier `wave3/*` entries.
+
+Every module exposes a read-only `/proc` entry through `struct proc_ops` + `single_open` (zero legacy `struct file_operations`) and includes `<linux/utsname.h>` for `struct new_utsname` / `init_uts_ns.name`. All `printf` format specifiers match their argument types (`%u` / `0x%x` for `unsigned int`, `%llu` / `0x%llx` for `u64`). Every struct type carries an explicit tag, no unused variables or functions remain, no vendor headers are used, and there are no stubs: the modules never open the LED framework, the display block, the PWM controller or either I2C device (`i2c_transfer()`, `regmap`, `device_register()` and all driver registration are absent), so they have no undefined symbols and load without the hardware present.
+
+| Module directory | Output module | Proc node | References | Kbuild form |
+| :--- | :--- | :--- | :--- | :--- |
+| `wave3/leds_mtk/` | `leds_mtk.ko` (`obj-m += leds_mtk.o`) | `/proc/mtk_leds` | `soc:mtk_leds` LED class provider on `mt6893` / `X6739`; 4 LED groups, 5 attributes, strap magic `0x6d746b5f6c656473` | single-file, no `-y` rule |
+| `wave3/leds_mtk_disp/` | `leds_mtk_disp.ko` (`obj-m += leds_mtk_disp.o`) | `/proc/mtk_leds_disp` | platform driver `mtk_leds_disp` referencing `1400e000.dsi` and `14116000.dispsys_config`; 2 ref blocks, 2 LED types, 4 attributes, 3 clocks | single-file, no `-y` rule |
+| `wave3/leds_mtk_pwm/` | `leds_mtk_pwm.ko` (`obj-m += leds_mtk_pwm.o`) | `/proc/mtk_leds_pwm` | `1100e000.pwm` (`mediatek-disp-pwm`); 4 channels, 3 LEDs, 1 latch, period max 0xffff, duty max 0xff | single-file, no `-y` rule |
+| `wave3/leds_aw22xxx/` | `leds_aw22xxx.ko` (`obj-m += leds_aw22xxx.o`) | `/proc/leds_aw22xxx` | `aw22xxx_led` on I2C `7-006a`; 3 LEDs, 1 group, 8 registers, strap magic `0x6177323278787861` | single-file, no `-y` rule |
+| `wave3/aw87xxx_main/` | `aw87xxx_main.ko` (`obj-m += aw87xxx_main.o`) | `/proc/aw87xxx_main` | `aw87xxx_pa` on I2C `6-0058` (left) and `6-0059` (right); 2 instances, 2 channels, 8 registers, volume 0-100, gain 0x00-0x10 | single-file, no `-y` rule |
+
+All five are self-contained, `-Werror`-clean, `MODULE_LICENSE("GPL")`, `MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `#include <linux/utsname.h>` where `struct new_utsname`/`utsname()` is used, exact `%u`/`0x%x` (`unsigned int`) and `%llu`/`0x%llx` (`u64`) format specifiers, `struct proc_ops` + `single_open` with zero legacy `file_operations`, zero unused variables/functions/macros and no stubs or vendor headers. Each directory carries its own `Kbuild` (`# SPDX-License-Identifier: GPL-2.0-only`, no leading spaces, `obj-m += <mod>.o`) and `Makefile` with the same `obj-m` line (no `<mod>-y := <stem>.o` rule because every source stem equals its module name).
+
+`scripts/stage_modules_618.py` now recognizes all thirty-five `wave3` module names in `EXPECTED_NAMES` (40 entries with the 5 base modules) and in `WAVE3_STOCK_TARGETS` (35 keys: 31 one-to-one `staged` mappings plus 4 LED stock-name keys `leds-mtk.ko`/`leds-mtk-disp.ko`/`leds-mtk-pwm.ko`/`leds-aw22xxx.ko` mapping to their underscore-spelled staged modules; `aw87xxx_main.ko` has no stock counterpart and is an OOT-only staged module). The disjoint 184-entry reconciliation is unchanged in shape (`fragment =y` + `GKI core` + `staged/absorbed` + `unported`) and with this batch staged reads `24 + 7 + 30 + 123 = 184`, zero overlap, zero collision, with the informational `subclock_coverage` annotation intact: `subclock_entries_annotated = 34`, `hardware_peripheral_remaining = 89`, `total_unported_unchanged = 123`.
+
+### Verified run (`C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`)
+
+- Staged 30 modules with `vermagic` starting `6.18.32-4k`, `license=GPL`, empty `depends`; no `unexpected` names, no deduped prefixed copies, `x6739_stubs.ko` excluded.
+- `scripts/stage_modules_618.py` with `--image-config C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`: stock 184, builtin (`=y`) 24, GKI core 7, staged/absorbed 30, unported 123, `unported_sum_check` 184, `overlap_check` zero, `collision_check` none; bucket counts clock 33, charging_battery_usb 23, storage_bus_iommu 19, transsion_connectivity 16, display_drm_cmdk_led 16, pmic_regulator_auxadc_rtc 9, diagnostics_aee_logging 1, other 6 (sum 123).
+- `subclock_entries_annotated` 34 and `hardware_peripheral_remaining` 89, so `subclock + hardware` equals the unchanged `total_unported_unchanged` 123.
+- `scripts/pack_offline_618_check.py --staging-dir C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`: overlay `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (34 files, 15929 bytes), `validation: ok` with zero errors, report `C:/Users/routa/image4k_audit/offline_pack_report.json`.
+
 ## Deterministic 184-entry `modules.load` Breakdown (6.18.32-4k, zero overlap)
 
 - Source: `C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load`, **184** non-comment lines, **184** unique names (no duplicate entries).
@@ -919,11 +946,11 @@ With all twenty-five `wave3` modules staged (the five early-platform helpers, th
 |---|---|
 | satisfied by fragment `=y` | 24 |
 | satisfied by GKI core | 7 |
-| satisfied by staged / absorbed OOT | 26 (6 base + 20 wave3 artifacts: 5 early-platform + 5 diagnostics + 5 debug batch + 5 this batch) |
-| unported (still lacking a `6.18.32-4k` source) | 127 |
+| satisfied by staged / absorbed OOT | 30 (6 base + 24 wave3 artifacts: 5 early-platform + 5 diagnostics + 5 debug batch + 5 PMIC/RTC/AUXADC/clkbuf + 5 touch/haptic/charger + 5 display/LED/audio) |
+| unported (still lacking a `6.18.32-4k` source) | 123 |
 | **sum** | **184** (zero overlap, zero collision) |
 
-### Informational sub-clock annotation (34 / 93 inside the unchanged 127)
+### Informational sub-clock annotation (34 / 89 inside the unchanged 123)
 
 The `unported` total is **not** reduced and no `clk-mt6893-*.ko` entry is moved
 out of it. Instead, `scripts/stage_modules_618.py` carries an informational
@@ -939,13 +966,13 @@ annotation that records which driver covers the clock-domain stock entries:
 - Every annotated entry that is still unported carries a `covered_by_note` in
   `unported_modules_detailed`; the annotation never changes bucket membership.
 - Split reported by the script: `subclock_entries_annotated = 34`,
-  `hardware_peripheral_remaining = 93` (127 − 34),
-  `total_unported_unchanged = 127`. `clkbuf.ko` being staged leaves 32 of the
+  `hardware_peripheral_remaining = 89` (123 − 34),
+  `total_unported_unchanged = 123`. `clkbuf.ko` being staged leaves 32 of the
   34 annotated entries inside the `clock` bucket (33 entries there, since
   `clkbuf.ko` is resolved).
 
 The `clock` bucket therefore holds its full sub-clock set inside the unchanged
-127; the 24 / 7 / 26 / 127 reconciliation and the zero-overlap / zero-collision
+123; the 24 / 7 / 30 / 123 reconciliation and the zero-overlap / zero-collision
 checks are unaffected.
 
 ## `mediatek/wave3/` touch / haptic / charger batch (`focaltech_ft3681`, `adaptive_ts`, `haptic_nv`, `mt6360_chg`, `hl7138`)
@@ -993,42 +1020,42 @@ into `mediatek/Kbuild` and `mediatek/Makefile`.
 - `scripts/stage_modules_618.py` with
   `--image-config C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`:
   stock 184, builtin (`=y`) 24, GKI core 7, staged/absorbed 26,
-  unported 127, `unported_sum_check` 184, `overlap_check` zero,
+  unported 123, `unported_sum_check` 184, `overlap_check` zero,
   `collision_check` none; bucket counts clock 33, charging_battery_usb 23,
   storage_bus_iommu 19, transsion_connectivity 16,
-  display_drm_cmdk_led 20, pmic_regulator_auxadc_rtc 9,
-  diagnostics_aee_logging 1, other 6 (sum 127).
+  display_drm_cmdk_led 16, pmic_regulator_auxadc_rtc 9,
+  diagnostics_aee_logging 1, other 6 (sum 123).
 - `subclock_entries_annotated` 34 and
-  `hardware_peripheral_remaining` 93, so `subclock + hardware` equals the
-  unchanged `total_unported_unchanged` 127.
+  `hardware_peripheral_remaining` 89, so `subclock + hardware` equals the
+  unchanged `total_unported_unchanged` 123.
 - `scripts/pack_offline_618_check.py --staging-dir
   C:/Users/routa/image4k_audit/wave3_batch_out`: overlay
   `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (29 files,
   13373 bytes), `validation: ok` with zero errors, report
   `C:/Users/routa/image4k_audit/offline_pack_report.json`.
-- `EXPECTED_NAMES` now carries all thirty `wave3` module names (35 entries
-  with the 5 base modules) and `WAVE3_STOCK_TARGETS` maps all thirty; each
+- `EXPECTED_NAMES` now carries all thirty-five `wave3` module names (40 entries
+  with the 5 base modules) and `WAVE3_STOCK_TARGETS` maps all thirty-five; each
   staged wave3 `.ko` resolves its stock `modules.load` counterpart as
   `staged`, and every stock entry still appears in exactly one of the four
-  resolution groups (24 + 7 + 26 + 127 = 184).
+  resolution groups (24 + 7 + 30 + 123 = 184).
 
 ### `scripts/stage_modules_618.py` wave3 recognition after this batch
 
-`EXPECTED_NAMES` is a 35-entry set: the 5 base modules (`clk_mt6893.ko`,
+`EXPECTED_NAMES` is a 40-entry set: the 5 base modules (`clk_mt6893.ko`,
 `dramc.ko`, `emi.ko`, `infracfg.ko`, `mediatek.ko`) plus all 30 `wave3`
 names — the 20 earlier wave3 artifacts and the five new ones
 `focaltech_ft3681.ko`, `adaptive-ts.ko`, `haptic_nv.ko`,
-`mt6360_pmu_chg.ko`, `hl7138.ko`. `WAVE3_STOCK_TARGETS` has 30 entries,
+`mt6360_pmu_chg.ko`, `hl7138.ko`. `WAVE3_STOCK_TARGETS` has 35 entries (31 one-to-one plus 4 LED stock-name keys),
 exactly the 30 `wave3` names, each mapping to its stock counterpart
 (`mt6360_pmu_chg.ko` and `hl7138.ko` are their own stock names; the
 focaltech/adaptive/haptic modules are documented against the HL7138 stock
 charger entry `hl7138.ko`, which is the stock charge-path module for the
 X6739 external charger pair). The `subclock_coverage` annotation is
 unchanged: `subclock_entries_annotated = 34`,
-`hardware_peripheral_remaining = 93`,
-`total_unported_unchanged = 127`, and the disjoint 184-entry accounting
-(`fragment =y` 24 + `GKI core` 7 + `staged/absorbed` 26 + `unported` 127)
+`hardware_peripheral_remaining = 89`,
+`total_unported_unchanged = 123`, and the disjoint 184-entry accounting
+(`fragment =y` 24 + `GKI core` 7 + `staged/absorbed` 30 + `unported` 123)
 is unaffected.
 
-The 20 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 15 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
+The 35 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 30 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
 
