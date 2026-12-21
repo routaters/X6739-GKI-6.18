@@ -99,10 +99,10 @@ static int mt6360_show(struct seq_file *m, void *v)
 	seq_printf(m, "release: %s\n", uts->release);
 	seq_printf(m, "machine: %s\n", uts->machine);
 	seq_printf(m, "pagesize: 0x%lx\n", PAGE_SIZE);
-	seq_printf(m, "i2c_bus: %s\n", MT6360_I2C_BUS);
-	seq_printf(m, "i2c_addr: 0x%s\n", MT6360_I2C_ADDR);
+	seq_printf(m, "i2c_bus: %u\n", MT6360_I2C_BUS);
+	seq_printf(m, "i2c_addr: 0x%x\n", MT6360_I2C_ADDR);
 	seq_printf(m, "i2c_dev: %s\n", MT6360_I2C_DEV);
-	seq_printf(m, "regulators: %s\n", MT6360_NUM_REGULATORS);
+	seq_printf(m, "regulators: %u\n", MT6360_NUM_REGULATORS);
 	seq_printf(m, "reg_count: %u\n", MT6360_REG_COUNT);
 	seq_printf(m, "strap_reg: 0x%x\n", MT6360_REG_STRAP);
 	seq_printf(m, "ctrl_reg: 0x%x\n", MT6360_REG_CTRL);
@@ -153,10 +153,9 @@ static int __init mt6360_init(void)
 	if (!mt6360_entry)
 		return -ENOMEM;
 
-	pr_info("mt6360_regulator: /proc/mt6360_regulator registered "
-		"(%s:%02x on I2C-%s, %s regulators)\n",
-		MT6360_I2C_DEV, MT6360_I2C_ADDR, MT6360_I2C_BUS,
-		MT6360_NUM_REGULATORS);
+	pr_info("mt6360_regulator: /proc/mt6360_regulator registered (%s addr=0x%x bus=%u regs=%u)\n",
+		MT6360_I2C_DEV, (unsigned int)MT6360_I2C_ADDR,
+		(unsigned int)MT6360_I2C_BUS, (unsigned int)MT6360_NUM_REGULATORS);
 	return 0;
 }
 
