@@ -975,6 +975,13 @@ The `clock` bucket therefore holds its full sub-clock set inside the unchanged
 123; the 24 / 7 / 30 / 123 reconciliation and the zero-overlap / zero-collision
 checks are unaffected.
 
+## Stage 1–3 audit note and CI artifact guard
+
+- Boot-first merged config: UFS host/Mediatek/crypto, MTK MMC/CQHCI, USB TPHY/MTU3/XHCI, configfs/FunctionFS, SPMI/PWRAP, SMI/IOMMU, MT6893 pinctrl, watchdog, serial and pstore console/pmsg were enabled `=y` in the inspected local config.
+- `REGULATOR_MT6315` and `MFD_MT6360` were explicitly disabled; `REGULATOR_MT6360`, `CHARGER_MT6360`, `TCPC_MT6360`, `LEDS_MT6360` and `COMMON_CLK_MT6893` were absent. The 4k build also carries no explicit MT6893 clock Kconfig symbol in its inspected config; `clk_mt6893` is provided separately by the OOT tree.
+- Local `image4k_audit/wave3_artifacts` contained 25 placeholder-sized `.ko` files (345–369 bytes), not verified CI ELF outputs. Remote Actions artifacts were not checked in this audit.
+- Added an Actions gate before `unified-build` upload to require at least one `.ko`, validate ELF64 little-endian AArch64 and size >1024 bytes, print each size and report/check available vermagic against `6.18.32-4k`. The image workflow already uploads both `Image-6.18-4k` and merged `config-6.18-4k`.
+
 ## `mediatek/wave3/` touch / haptic / charger batch (`focaltech_ft3681`, `adaptive_ts`, `haptic_nv`, `mt6360_chg`, `hl7138`)
 
 The five modules below complete the `wave3` helper set with the touch-panel
