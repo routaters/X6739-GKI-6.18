@@ -72,6 +72,14 @@ display, or peripheral stability on hardware.
   overlay of the staged modules and validates `Image-6.18-4k` against the
   stock `boot.img` / `vendor_boot.img` memory bounds, writing an offline pack
   report).
+- `scripts/annotate-subclock-coverage` — branch documenting the informational
+  `SUBCLOCK_COVERED_BY = "clk_mt6893.ko"` annotation added to
+  `unported_vendor_gaps.json`: the 34 stock clock-domain entries are covered
+  by the MT6893 clock aggregator, leaving `hardware_peripheral_remaining = 93`
+  inside the unchanged `unported = 127` total
+  (24 `=y` + 7 GKI core + 26 staged/absorbed + 127 unported = 184). No
+  `clk-mt6893-*.ko` entry is moved out of the `unported` bucket or added to
+  `OOT_RENAME_MAP` / `ABSORBED_ALIASES`.
 - `archive/` — Historical snapshots kept for reference only (not built by CI).
 - `.github/workflows/` — Automated `lint`, `decompile-dtb`, `build-module`, `verify-kconfig`, and `build-image-4k` checks.
 - `PORT_NOTES.md` — Detailed migration notes across kernel revisions.
