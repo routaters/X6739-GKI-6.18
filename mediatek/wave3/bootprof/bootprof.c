@@ -31,7 +31,7 @@ MODULE_VERSION("1.0");
 #define BOOTPROF_MAX_VALUE 65535
 #define BOOTPROF_PLATFORM_LEN 64
 
-static proc_dir_entry *bootprof_entry;
+static struct proc_dir_entry *bootprof_entry;
 static atomic_t bootprof_phase = ATOMIC_INIT(0);
 static char bootprof_platform[BOOTPROF_PLATFORM_LEN] = "mt6893-x6739";
 
@@ -100,8 +100,6 @@ static const struct proc_ops bootprof_proc_ops = {
 
 static int __init bootprof_init(void)
 {
-	int ret;
-
 	bootprof_entry = proc_create("bootprof", 0644, NULL,
 				    &bootprof_proc_ops);
 	if (!bootprof_entry)
