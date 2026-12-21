@@ -10,6 +10,7 @@
 #   emi.o          (MemoryEmiCen module)
 #   dramc.o        (DRAM module)
 #   infracfg.o     (Infracfg helper, GPL)
+#   bootprof.o     (/proc/bootprof early boot profiling helper, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -19,6 +20,7 @@ obj-m += mediatek.o
 obj-m += emi.o
 obj-m += dramc.o
 obj-m += infracfg.o
+obj-m += bootprof.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)
