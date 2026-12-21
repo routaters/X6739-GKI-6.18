@@ -164,6 +164,52 @@ jobs:
           module-name: mediatek
           registry: ghcr
 
+      - name: Validate module ELF, size and vermagic
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, os, struct, subprocess, sys
+
+          modules = sorted(glob.glob('**/*.ko', recursive=True))
+          print(f'Total .ko files: {len(modules)}')
+          if not modules:
+              print('ERROR: no .ko artifacts found')
+              sys.exit(1)
+
+          failed = False
+          for path in modules:
+              size = os.path.getsize(path)
+              with open(path, 'rb') as f:
+                  header = f.read(64)
+              valid_elf = (len(header) >= 20 and header[:4] == bytes.fromhex('7f454c46')
+                           and header[4] == 2 and header[5] == 1
+                           and struct.unpack_from('<H', header, 18)[0] == 183)
+              print(f'{path}: {size} bytes; ELF64-ARM64={valid_elf}')
+              if not valid_elf or size <= 1024:
+                  print(f'ERROR: invalid ELF/architecture or size <= 1024: {path}')
+                  failed = True
+              try:
+                  result = subprocess.run(['modinfo', '-F', 'vermagic', path],
+                                          capture_output=True, text=True, check=False)
+                  vermagic = result.stdout.strip() if result.returncode == 0 else ''
+              except FileNotFoundError:
+                  vermagic = ''
+              if not vermagic:
+                  result = subprocess.run(['strings', path], capture_output=True,
+                                          text=True, check=False)
+                  vermagic = next((line.removeprefix('vermagic=') for line in
+                                   result.stdout.splitlines() if line.startswith('vermagic=')),
+                                  'NOT FOUND')
+              aligned = vermagic.startswith('6.18.32-4k')
+              print(f'  vermagic={vermagic}; matches 6.18.32-4k={aligned}')
+              if vermagic != 'NOT FOUND' and not aligned:
+                  print(f'ERROR: unexpected vermagic: {path}')
+                  failed = True
+          if failed:
+              sys.exit(1)
+          PY
+
       - name: Upload build outputs
         uses: actions/upload-artifact@v7
         with:
