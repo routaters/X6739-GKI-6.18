@@ -158,6 +158,9 @@ jobs:
           name: mediatek
           path: mediatek
 
+      - name: Wait for artifact propagation
+        run: sleep 5
+
       - name: Build unified MT6893 module tree
         uses: feicong/android-kernel-build-action@v2
         with:
