@@ -40,6 +40,7 @@ on:
       - feat/wave3-pmic-input-batch
       - feat/wave3-pmic-slbc-and-readme-fix
       - feat/wave3-touch-chg-batch
+      - feat/wave3-disp-led-audio-batch
 
 jobs:
   lint:

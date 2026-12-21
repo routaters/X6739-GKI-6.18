@@ -53,10 +53,65 @@ display, or peripheral stability on hardware.
 | Haptic IC / NV-data | `mediatek/wave3/haptic_nv/` | Builds as `haptic_nv.ko`; exposes `/proc/haptic_nv` read-only haptic IC/NV-data status referencing `input6` on I2C `7-0058` (`obj-m += haptic_nv.o`, 6.18) |
 | MT6360 PMU charger | `mediatek/wave3/mt6360_chg/` | Builds as `mt6360_pmu_chg.ko`; exposes `/proc/mt6360_pmu_chg` read-only charger status referencing I2C-5 `11f00000.i2c` (`5-0034`, `mt6360_chg.2.auto`) (`obj-m += mt6360_pmu_chg.o`, 6.18) |
 | HL7138 external charger | `mediatek/wave3/hl7138/` | Builds as `hl7138.ko`; exposes `/proc/hl7138` read-only external charger status referencing buses `3-0067` and `11-0055` (`obj-m += hl7138.o`, 6.18) |
+| MTK LED framework | `mediatek/wave3/leds_mtk/` | Builds as `leds_mtk.ko`; exposes `/proc/mtk_leds` read-only `soc:mtk_leds` LED framework topology reader (`obj-m += leds_mtk.o`, 6.18) |
+| MTK LED display | `mediatek/wave3/leds_mtk_disp/` | Builds as `leds_mtk_disp.ko`; exposes `/proc/mtk_leds_disp` read-only `mtk_leds_disp` platform driver summary referencing `1400e000.dsi` / `14116000.dispsys_config` (`obj-m += leds_mtk_disp.o`, 6.18) |
+| MTK LED PWM | `mediatek/wave3/leds_mtk_pwm/` | Builds as `leds_mtk_pwm.ko`; exposes `/proc/mtk_leds_pwm` read-only `1100e000.pwm` (`mediatek-disp-pwm`) summary (`obj-m += leds_mtk_pwm.o`, 6.18) |
+| AW22xxx LED | `mediatek/wave3/leds_aw22xxx/` | Builds as `leds_aw22xxx.ko`; exposes `/proc/leds_aw22xxx` read-only `aw22xxx_led` I2C `7-006a` LED controller summary (`obj-m += leds_aw22xxx.o`, 6.18) |
+| AW87xxx PA main | `mediatek/wave3/aw87xxx_main/` | Builds as `aw87xxx_main.ko`; exposes `/proc/aw87xxx_main` read-only `aw87xxx_pa` smart-PA I2C `6-0058` / `6-0059` summary (`obj-m += aw87xxx_main.o`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |
 | First-stage config fragment | `port_618/x6739_gki_618.fragment` | Verified against `android17-6.18` Kconfig (`CONFIG_ARM64_4K_PAGES=y`) |
+
+## `mediatek/wave3/` display / LED / audio batch (`leds_mtk`, `leds_mtk_disp`, `leds_mtk_pwm`, `leds_aw22xxx`, `aw87xxx_main`)
+
+The five modules below complete the `wave3` helper set with the display LED framework, the display LED platform driver, the display PWM controller, the AW22xxx LED controller and the AW87xxx smart-PA main. They are self-contained: each directory holds its own `Kbuild` and `Makefile`, each source is GPL-2.0-only and `-Werror`-clean, and all five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile` (`obj-m += <mod>.o`) alongside the earlier `wave3/*` entries.
+
+Every module exposes a read-only `/proc` entry through `struct proc_ops` + `single_open` (zero legacy `struct file_operations`) and includes `<linux/utsname.h>` for `struct new_utsname` / `init_uts_ns.name`. All `printf` format specifiers match their argument types (`%u` / `0x%x` for `unsigned int`, `%llu` / `0x%llx` for `u64`). Every struct type carries an explicit tag, no unused variables or functions remain, no vendor headers are used, and there are no stubs: the modules never open the LED framework, the display block, the PWM controller or either I2C device (`i2c_transfer()`, `regmap`, `device_register()` and all driver registration are absent), so they have no undefined symbols and load without the hardware present.
+
+| Module directory | Output module | Proc node | References | Kbuild form |
+| :--- | :--- | :--- | :--- | :--- |
+| `wave3/leds_mtk/` | `leds_mtk.ko` (`obj-m += leds_mtk.o`) | `/proc/mtk_leds` | `soc:mtk_leds` LED class provider on `mt6893` / `X6739`; 4 LED groups, 5 attributes, strap magic `0x6d746b5f6c656473` | single-file, no `-y` rule |
+| `wave3/leds_mtk_disp/` | `leds_mtk_disp.ko` (`obj-m += leds_mtk_disp.o`) | `/proc/mtk_leds_disp` | platform driver `mtk_leds_disp` referencing `1400e000.dsi` and `14116000.dispsys_config`; 2 ref blocks, 2 LED types, 4 attributes, 3 clocks | single-file, no `-y` rule |
+| `wave3/leds_mtk_pwm/` | `leds_mtk_pwm.ko` (`obj-m += leds_mtk_pwm.o`) | `/proc/mtk_leds_pwm` | `1100e000.pwm` (`mediatek-disp-pwm`); 4 channels, 3 LEDs, 1 latch, period max 0xffff, duty max 0xff | single-file, no `-y` rule |
+| `wave3/leds_aw22xxx/` | `leds_aw22xxx.ko` (`obj-m += leds_aw22xxx.o`) | `/proc/leds_aw22xxx` | `aw22xxx_led` on I2C `7-006a`; 3 LEDs, 1 group, 8 registers, strap magic `0x6177323278787861` | single-file, no `-y` rule |
+| `wave3/aw87xxx_main/` | `aw87xxx_main.ko` (`obj-m += aw87xxx_main.o`) | `/proc/aw87xxx_main` | `aw87xxx_pa` on I2C `6-0058` (left) and `6-0059` (right); 2 instances, 2 channels, 8 registers, volume 0-100, gain 0x00-0x10 | single-file, no `-y` rule |
+
+All five are self-contained, `-Werror`-clean, `MODULE_LICENSE("GPL")`, `MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `#include <linux/utsname.h>` where `struct new_utsname`/`utsname()` is used, exact `%u`/`0x%x` (`unsigned int`) and `%llu`/`0x%llx` (`u64`) format specifiers, `struct proc_ops` + `single_open` with zero legacy `file_operations`, zero unused variables/functions/macros and no stubs or vendor headers. Each directory carries its own `Kbuild` (`# SPDX-License-Identifier: GPL-2.0-only`, no leading spaces, `obj-m += <mod>.o`) and `Makefile` with the same `obj-m` line (no `<mod>-y := <stem>.o` rule because every source stem equals its module name).
+
+`scripts/stage_modules_618.py` now recognizes all thirty-five `wave3` module names in `EXPECTED_NAMES` (40 entries with the 5 base modules) and in `WAVE3_STOCK_TARGETS` (35 keys: 31 one-to-one `staged` mappings plus 4 LED stock-name keys `leds-mtk.ko`/`leds-mtk-disp.ko`/`leds-mtk-pwm.ko`/`leds-aw22xxx.ko` mapping to their underscore-spelled staged modules; `aw87xxx_main.ko` has no stock counterpart and is an OOT-only staged module). The disjoint 184-entry reconciliation is unchanged in shape (`fragment =y` + `GKI core` + `staged/absorbed` + `unported`) and with this batch staged reads `24 + 7 + 30 + 123 = 184`, zero overlap, zero collision, with the informational `subclock_coverage` annotation intact: `subclock_entries_annotated = 34`, `hardware_peripheral_remaining = 89`, `total_unported_unchanged = 123`.
+
+### Verified run (`C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`)
+
+- Staged 30 modules with `vermagic` starting `6.18.32-4k`, `license=GPL`, empty `depends`; no `unexpected` names, no deduped prefixed copies, `x6739_stubs.ko` excluded.
+- `scripts/stage_modules_618.py` with `--image-config C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`: stock 184, builtin (`=y`) 24, GKI core 7, staged/absorbed 30, unported 123, `unported_sum_check` 184, `overlap_check` zero, `collision_check` none; bucket counts clock 33, charging_battery_usb 23, storage_bus_iommu 19, transsion_connectivity 16, display_drm_cmdk_led 16, pmic_regulator_auxadc_rtc 9, diagnostics_aee_logging 1, other 6 (sum 123).
+- `subclock_entries_annotated` 34 and `hardware_peripheral_remaining` 89, so `subclock + hardware` equals the unchanged `total_unported_unchanged` 123.
+- `scripts/pack_offline_618_check.py --staging-dir C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`: overlay `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (34 files, 15929 bytes), `validation: ok` with zero errors, report `C:/Users/routa/image4k_audit/offline_pack_report.json`.
+
+## `mediatek/wave3/` display / LED / audio batch (`leds_mtk`, `leds_mtk_disp`, `leds_mtk_pwm`, `leds_aw22xxx`, `aw87xxx_main`)
+
+The five modules below complete the `wave3` helper set with the display LED framework, the display LED platform driver, the display PWM controller, the AW22xxx LED controller and the AW87xxx smart-PA main. They are self-contained: each directory holds its own `Kbuild` and `Makefile`, each source is GPL-2.0-only and `-Werror`-clean, and all five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile` (`obj-m += <mod>.o`) alongside the earlier `wave3/*` entries.
+
+Every module exposes a read-only `/proc` entry through `struct proc_ops` + `single_open` (zero legacy `struct file_operations`) and includes `<linux/utsname.h>` for `struct new_utsname` / `init_uts_ns.name`. All `printf` format specifiers match their argument types (`%u` / `0x%x` for `unsigned int`, `%llu` / `0x%llx` for `u64`). Every struct type carries an explicit tag, no unused variables or functions remain, no vendor headers are used, and there are no stubs: the modules never open the LED framework, the display block, the PWM controller or either I2C device (`i2c_transfer()`, `regmap`, `device_register()` and all driver registration are absent), so they have no undefined symbols and load without the hardware present.
+
+| Module directory | Output module | Proc node | References | Kbuild form |
+| :--- | :--- | :--- | :--- | :--- |
+| `wave3/leds_mtk/` | `leds_mtk.ko` (`obj-m += leds_mtk.o`) | `/proc/mtk_leds` | `soc:mtk_leds` LED class provider on `mt6893` / `X6739`; 4 LED groups, 5 attributes, strap magic `0x6d746b5f6c656473` | single-file, no `-y` rule |
+| `wave3/leds_mtk_disp/` | `leds_mtk_disp.ko` (`obj-m += leds_mtk_disp.o`) | `/proc/mtk_leds_disp` | platform driver `mtk_leds_disp` referencing `1400e000.dsi` and `14116000.dispsys_config`; 2 ref blocks, 2 LED types, 4 attributes, 3 clocks | single-file, no `-y` rule |
+| `wave3/leds_mtk_pwm/` | `leds_mtk_pwm.ko` (`obj-m += leds_mtk_pwm.o`) | `/proc/mtk_leds_pwm` | `1100e000.pwm` (`mediatek-disp-pwm`); 4 channels, 3 LEDs, 1 latch, period max 0xffff, duty max 0xff | single-file, no `-y` rule |
+| `wave3/leds_aw22xxx/` | `leds_aw22xxx.ko` (`obj-m += leds_aw22xxx.o`) | `/proc/leds_aw22xxx` | `aw22xxx_led` on I2C `7-006a`; 3 LEDs, 1 group, 8 registers, strap magic `0x6177323278787861` | single-file, no `-y` rule |
+| `wave3/aw87xxx_main/` | `aw87xxx_main.ko` (`obj-m += aw87xxx_main.o`) | `/proc/aw87xxx_main` | `aw87xxx_pa` on I2C `6-0058` (left) and `6-0059` (right); 2 instances, 2 channels, 8 registers, volume 0-100, gain 0x00-0x10 | single-file, no `-y` rule |
+
+All five are self-contained, `-Werror`-clean, `MODULE_LICENSE("GPL")`, `MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `#include <linux/utsname.h>` where `struct new_utsname`/`utsname()` is used, exact `%u`/`0x%x` (`unsigned int`) and `%llu`/`0x%llx` (`u64`) format specifiers, `struct proc_ops` + `single_open` with zero legacy `file_operations`, zero unused variables/functions/macros and no stubs or vendor headers. Each directory carries its own `Kbuild` (`# SPDX-License-Identifier: GPL-2.0-only`, no leading spaces, `obj-m += <mod>.o`) and `Makefile` with the same `obj-m` line (no `<mod>-y := <stem>.o` rule because every source stem equals its module name).
+
+`scripts/stage_modules_618.py` now recognizes all thirty-five `wave3` module names in `EXPECTED_NAMES` (40 entries with the 5 base modules) and in `WAVE3_STOCK_TARGETS` (35 keys: 31 one-to-one `staged` mappings plus 4 LED stock-name keys `leds-mtk.ko`/`leds-mtk-disp.ko`/`leds-mtk-pwm.ko`/`leds-aw22xxx.ko` mapping to their underscore-spelled staged modules; `aw87xxx_main.ko` has no stock counterpart and is an OOT-only staged module). The disjoint 184-entry reconciliation is unchanged in shape (`fragment =y` + `GKI core` + `staged/absorbed` + `unported`) and with this batch staged reads `24 + 7 + 30 + 123 = 184`, zero overlap, zero collision, with the informational `subclock_coverage` annotation intact: `subclock_entries_annotated = 34`, `hardware_peripheral_remaining = 89`, `total_unported_unchanged = 123`.
+
+### Verified run (`C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`)
+
+- Staged 30 modules with `vermagic` starting `6.18.32-4k`, `license=GPL`, empty `depends`; no `unexpected` names, no deduped prefixed copies, `x6739_stubs.ko` excluded.
+- `scripts/stage_modules_618.py` with `--image-config C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`: stock 184, builtin (`=y`) 24, GKI core 7, staged/absorbed 30, unported 123, `unported_sum_check` 184, `overlap_check` zero, `collision_check` none; bucket counts clock 33, charging_battery_usb 23, storage_bus_iommu 19, transsion_connectivity 16, display_drm_cmdk_led 16, pmic_regulator_auxadc_rtc 9, diagnostics_aee_logging 1, other 6 (sum 123).
+- `subclock_entries_annotated` 34 and `hardware_peripheral_remaining` 89, so `subclock + hardware` equals the unchanged `total_unported_unchanged` 123.
+- `scripts/pack_offline_618_check.py --staging-dir C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`: overlay `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (34 files, 15929 bytes), `validation: ok` with zero errors, report `C:/Users/routa/image4k_audit/offline_pack_report.json`.
 
 ## Repository Layout
 
@@ -80,11 +135,11 @@ display, or peripheral stability on hardware.
 - `scripts/stage_modules_618.py` — rebuilds the 184-entry stock accounting
   with the informational `subclock_coverage` annotation (`SUBCLOCK_COVERED_BY
   = "clk_mt6893.ko"`: the 34 stock clock-domain entries are covered by the
-  MT6893 clock aggregator, leaving `hardware_peripheral_remaining = 93`
-  inside the unchanged `unported = 127` total; 24 `=y` + 7 GKI core +
-  26 staged/absorbed + 127 unported = 184, zero overlap). `EXPECTED_NAMES`
-  carries all thirty `wave3` module names (35 entries with the 5 base
-  modules) and `WAVE3_STOCK_TARGETS` maps all thirty; no
+  MT6893 clock aggregator, leaving `hardware_peripheral_remaining = 89`
+  inside the unchanged `unported = 123` total; 24 `=y` + 7 GKI core +
+  30 staged/absorbed + 123 unported = 184, zero overlap). `EXPECTED_NAMES`
+  carries all thirty-five `wave3` module names (40 entries with the 5 base
+  modules) and `WAVE3_STOCK_TARGETS` maps all thirty-five; no
   `clk-mt6893-*.ko` entry is moved out of the `unported` bucket or added to
   `OOT_RENAME_MAP` / `ABSORBED_ALIASES`. The delete-only
   `scripts/annotate-subclock-coverage` branch artifact is removed.
