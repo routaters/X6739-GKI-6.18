@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# pinctrl-mtk-common-v2_debug.ko is the stock modules.load name for this
+# helper; the source stem differs, so the -y rule is used.
+obj-m += pinctrl-mtk-common-v2_debug.o
+pinctrl-mtk-common-v2_debug-y := pinctrl_mtk_common_v2_debug.o

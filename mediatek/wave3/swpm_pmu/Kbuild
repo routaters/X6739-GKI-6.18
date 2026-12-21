@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# mtk-swpm-perf-arm-pmu.ko is the stock modules.load name for this helper;
+# the source stem differs, so the -y rule is used.
+obj-m += mtk-swpm-perf-arm-pmu.o
+mtk-swpm-perf-arm-pmu-y := mtk_swpm_perf_arm_pmu.o

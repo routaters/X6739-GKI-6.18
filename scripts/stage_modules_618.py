@@ -52,6 +52,13 @@ EXPECTED_NAMES = {
     "irq-dbg.ko",
     "monitor_hang.ko",
     "aee_rs.ko",
+    # wave3 diagnostics/storage/bus debug batch (self-contained,
+    # GPL-2.0-only).
+    "aee_hangdet.ko",
+    "mmprofile.ko",
+    "pinctrl-mtk-common-v2_debug.ko",
+    "mtk-swpm-perf-arm-pmu.ko",
+    "mtk-mmc-dbg.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -69,6 +76,13 @@ WAVE3_STOCK_TARGETS = {
     "irq-dbg.ko": "irq-dbg.ko",
     "monitor_hang.ko": "monitor_hang.ko",
     "aee_rs.ko": "aee_rs.ko",
+    # wave3 diagnostics/storage/bus debug batch: each staged .ko resolves
+    # its stock entry.
+    "aee_hangdet.ko": "aee_hangdet.ko",
+    "mmprofile.ko": "mmprofile.ko",
+    "pinctrl-mtk-common-v2_debug.ko": "pinctrl-mtk-common-v2_debug.ko",
+    "mtk-swpm-perf-arm-pmu.ko": "mtk-swpm-perf-arm-pmu.ko",
+    "mtk-mmc-dbg.ko": "mtk-mmc-dbg.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather

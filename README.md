@@ -33,6 +33,11 @@ display, or peripheral stability on hardware.
 | IRQ debug | `mediatek/wave3/irq_dbg/` | Builds as `irq-dbg.ko`; exposes `/proc/mtk_irq_dbg` read-only IRQ summary (`irq-dbg-y := irq_dbg.o`, 6.18) |
 | Monitor hang | `mediatek/wave3/monitor_hang/` | Builds as `monitor_hang.ko`; exposes `/proc/monitor_hang` with bounded `hb=<0|1>` toggle via `kstrtouint_from_user` (6.18) |
 | AEE reboot status | `mediatek/wave3/aee_rs/` | Builds as `aee_rs.ko`; exposes `/proc/aee_rs` read-only reboot-status helper (`struct proc_ops`, 6.18) |
+| AEE hang detector | `mediatek/wave3/aee_hangdet/` | Builds as `aee_hangdet.ko`; exposes `/proc/aee_hangdet` read-only hang-detector status summary (`struct proc_ops`, 6.18) |
+| mmprofile status | `mediatek/wave3/mmprofile/` | Builds as `mmprofile.ko`; exposes `/proc/mmprofile` read-only mmprofile summary (`struct proc_ops`, 6.18) |
+| pinctrl debug | `mediatek/wave3/pinctrl_dbg/` | Builds as `pinctrl-mtk-common-v2_debug.ko`; exposes `/proc/mtk_pinctrl_dbg` read-only pinctrl summary, referencing `pinctrl@10005000` (`pinctrl-mtk-common-v2_debug-y := pinctrl_mtk_common_v2_debug.o`, 6.18) |
+| SPM PMU perf-arm | `mediatek/wave3/swpm_pmu/` | Builds as `mtk-swpm-perf-arm-pmu.ko`; exposes `/proc/mtk_swpm_pmu` read-only SPM PMU perf-arm pmu summary (`mtk-swpm-perf-arm-pmu-y := mtk_swpm_perf_arm_pmu.o`, 6.18) |
+| MMC/EMMC debug | `mediatek/wave3/mmc_dbg/` | Builds as `mtk-mmc-dbg.ko`; exposes `/proc/mtk_mmc_dbg` read-only MMC/EMMC summary, referencing `mmc@11230000` and `mmc@11240000` (`mtk-mmc-dbg-y := mtk_mmc_dbg.o`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |

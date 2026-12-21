@@ -20,6 +20,11 @@
 #   irq-dbg.o          (/proc/mtk_irq_dbg read-only IRQ diagnostic summary, GPL)
 #   monitor_hang.o     (/proc/monitor_hang heartbeat toggle + hang report, GPL)
 #   aee_rs.o           (/proc/aee_rs read-only reboot-status helper, GPL)
+#   aee_hangdet.o      (/proc/aee_hangdet hang-detector status helper, GPL)
+#   mmprofile.o        (/proc/mmprofile mmprofile status summary, GPL)
+#   pinctrl-mtk-common-v2_debug.o (/proc/mtk_pinctrl_dbg, GPL)
+#   mtk-swpm-perf-arm-pmu.o     (/proc/mtk_swpm_pmu, GPL)
+#   mtk-mmc-dbg.o           (/proc/mtk_mmc_dbg, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -39,6 +44,11 @@ obj-m += mrdump.o
 obj-m += irq-dbg.o
 obj-m += monitor_hang.o
 obj-m += aee_rs.o
+obj-m += aee_hangdet.o
+obj-m += mmprofile.o
+obj-m += pinctrl-mtk-common-v2_debug.o
+obj-m += mtk-swpm-perf-arm-pmu.o
+obj-m += mtk-mmc-dbg.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)

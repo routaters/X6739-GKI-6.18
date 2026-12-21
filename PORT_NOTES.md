@@ -409,8 +409,35 @@ and `Makefile`, built with `-Werror`. They share one contract:
 | `wave3/monitor_hang/` | `monitor_hang.ko` | `/proc/monitor_hang` | R/O heartbeat + last report, with a bounded `hb=<0|1>` write parsed by `kstrtouint_from_user(sep+1, strlen(sep+1), 0, &val)`; rejects `*ppos != 0`, unknown keys and values > 65535 with `-EINVAL`; no timer/work armed |
 | `wave3/aee_rs/` | `aee_rs.ko` | `/proc/aee_rs` | R/O reboot-status helper: `mt6893`/`X6739`, release, `restart_pending`/`restart_ticks`, last `reason`, status line |
 
-All ten are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
+The ten are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
 (`obj-m += <name>.o`) alongside the earlier `wave3/` entries, and are recognized by
+`scripts/stage_modules_618.py` (see the staging section below).
+
+## `mediatek/wave3/` diagnostics/storage/bus debug batch (`aee_hangdet`, `mmprofile`, `pinctrl_dbg`, `swpm_pmu`, `mmc_dbg`)
+
+The five modules below complete the `wave3` helper set. They are self-contained
+`GPL-2.0-only` out-of-tree modules for `android17-6.18` (`6.18.32-4k`,
+`CONFIG_ARM64_4K_PAGES=y`, aarch64), each with its own `Kbuild` and `Makefile`,
+built with `-Werror`, and share the same contract as the earlier wave3 entries:
+
+- procfs via `struct proc_ops` (`.proc_open`/`.proc_read`/`.proc_lseek`/
+  `.proc_release`) and `single_open`; no legacy `struct file_operations`.
+- Every struct type is explicitly tagged; no untagged `struct`/`union`.
+- Zero unused variables/parameters, `static` on every file-local symbol,
+  `MODULE_LICENSE`/`MODULE_DESCRIPTION`/`MODULE_VERSION` present.
+- No stubs, no synthetic markers, no vendor headers, no undefined symbols.
+- UTF-8 without BOM, LF line endings.
+
+| Module | Artifact | proc entry | Notes |
+| :--- | :--- | :--- | :--- |
+| `wave3/aee_hangdet/` | `aee_hangdet.ko` | `/proc/aee_hangdet` | R/O hang-detector status summary: watchdog tick budgets (60 s / 12 s at 100 MHz), lock timeout, strap magic, page size, RAM totals, possible/online CPUs, detector counters |
+| `wave3/mmprofile/` | `mmprofile.ko` | `/proc/mmprofile` | R/O mmprofile summary: memory model, NUMA node counts, total/free pages and availability percentage, LK ramoops/pstore geometry (0x48090000 / 0xe0000 / 0x40000 / 0x40000), dump counters |
+| `wave3/pinctrl_dbg/` | `pinctrl-mtk-common-v2_debug.ko` | `/proc/mtk_pinctrl_dbg` | R/O pinctrl summary referencing `pinctrl@10005000` (0x10005000, 1 nreg, 32 groups, 160 pins) and reporting whether that DT node is present via `of_find_node_by_path()`; built as `pinctrl-mtk-common-v2_debug.ko` through `pinctrl-mtk-common-v2_debug-y := pinctrl_mtk_common_v2_debug.o` |
+| `wave3/swpm_pmu/` | `mtk-swpm-perf-arm-pmu.ko` | `/proc/mtk_swpm_pmu` | R/O SPM PMU perf-arm pmu summary: possible/online CPUs, hw breakpoints, GP ports, the six static PMU events (`cpu_cycles`, `instructions`, `cache_references`, `cache_misses`, `branch_misses`, `tlb_load_misses`) and `perf_event_paranoid`; built as `mtk-swpm-perf-arm-pmu.ko` through `mtk-swpm-perf-arm-pmu-y := mtk_swpm_perf_arm_pmu.o` |
+| `wave3/mmc_dbg/` | `mtk-mmc-dbg.ko` | `/proc/mtk_mmc_dbg` | R/O MMC/EMMC summary referencing `mmc@11230000` and `mmc@11240000` with per-controller caps/frequency and DT presence; built as `mtk-mmc-dbg.ko` through `mtk-mmc-dbg-y := mtk_mmc_dbg.o` |
+
+All five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
+(`obj-m += <name>.o`) alongside the other `wave3/` entries, and are recognized by
 `scripts/stage_modules_618.py` (see the staging section below).
 
 Devinfo probing note: the MMIO base is registered as a platform device
@@ -543,18 +570,37 @@ becomes:
 | unported (still lacking a `6.18.32-4k` source) | 136 |
 | **sum** | **184** (zero overlap, zero collision) |
 
-The five wave3 diagnostics stock entries sit in the `diagnostics_aee_logging`
-bucket (11 entries: `aee_aed.ko`, `aee_hangdet.ko`, `aee_rs.ko`, `bootprof.ko`,
+With the five diagnostics/storage/bus debug batch modules also staged
+(`aee_hangdet.ko`, `mmprofile.ko`, `pinctrl-mtk-common-v2_debug.ko`,
+`mtk-swpm-perf-arm-pmu.ko`, `mtk-mmc-dbg.ko`), the full reconciliation for
+this branch is:
+
+| Bucket | Count |
+|---|---|
+| satisfied by fragment `=y` | 24 |
+| satisfied by GKI core | 7 |
+| satisfied by staged / absorbed OOT | 21 (6 base + 5 wave3 early-platform + 5 wave3 diagnostics + 5 wave3 debug batch) |
+| unported (still lacking a `6.18.32-4k` source) | 126 |
+| **sum** | **184** (zero overlap, zero collision) |
+
+The 15 wave3 stock entries sit in the `diagnostics_aee_logging` bucket
+(11 entries: `aee_aed.ko`, `aee_hangdet.ko`, `aee_rs.ko`, `bootprof.ko`,
 `irq-dbg.ko`, `log_store.ko`, `mmprofile.ko`, `monitor_hang.ko`, `mrdump.ko`,
-`mtk-smi-dbg.ko`); after staging `aee_aed.ko`, `irq-dbg.ko`, `monitor_hang.ko`
-and `aee_rs.ko` they are removed from `unported_modules` and reported under
-`oot_staged_or_absorbed` with reason `staged`. `bootprof.ko` and `log_store.ko`
-were already staged by the previous wave3 batch, so that bucket drops from
-10 to 6 unported entries.
+`mtk-smi-dbg.ko`) plus the `other` bucket (`pinctrl-mtk-common-v2_debug.ko`,
+`mtk-swpm-perf-arm-pmu.ko`); the MMC debug entry `mtk-mmc-dbg.ko` sits in
+`storage_bus_iommu`. After staging `aee_aed.ko`, `irq-dbg.ko`,
+`monitor_hang.ko`, `aee_rs.ko`, `aee_hangdet.ko`, `mmprofile.ko`,
+`pinctrl-mtk-common-v2_debug.ko`, `mtk-swpm-perf-arm-pmu.ko` and
+`mtk-mmc-dbg.ko` those ten stock entries are removed from `unported_modules`
+and reported under `oot_staged_or_absorbed` with reason `staged`.
+`bootprof.ko` and `log_store.ko` were already staged by the previous wave3
+batch, so the `diagnostics_aee_logging` bucket drops from 10 to 1 unported
+entry (`mtk-smi-dbg.ko`).
 
 `modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko,
-emi.ko, infracfg.ko, mediatek.ko, plus the ten wave3 artifacts when they are
-present in the build directory.
+emi.ko, infracfg.ko, mediatek.ko, plus the fifteen wave3 artifacts when they
+are present in the build directory (ten early-platform/diagnostics artifacts
+plus the five diagnostics/storage/bus debug batch artifacts).
 
 ## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
 
@@ -577,7 +623,7 @@ The script also:
 - **Emits `unported_vendor_gaps.json`** classifying every remaining stock
   `modules.load` entry not satisfied by `port_618/x6739_gki_618.fragment`
   (`=y`), the staged `6.18.32-4k` `.ko` modules (the five wave2 modules plus
-  the five wave3 helpers, plus the absorbed aliases `clk-common.ko`,
+  the fifteen wave3 helpers, plus the absorbed aliases `clk-common.ko`,
   `emi-mpu.ko`, `mtk-emi.ko`), or the GKI core
   (`zram.ko`, `zsmalloc.ko`, `system_heap.ko`, `kfifo_buf.ko`,
   `cfg80211.ko`, `mac80211.ko`, `cqhci.ko`) into deterministic subsystem
@@ -596,23 +642,27 @@ Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
 `C:/Users/routa/image4k_audit/staging_618_4k/lib/modules`.
 
 Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
-`mediatek.ko`, plus `bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`,
-`mtk_printk_ctrl.ko`, `log_store.ko`, plus the five diagnostics-batch
-artifacts `aee_aed.ko`, `mrdump.ko`, `irq-dbg.ko`, `monitor_hang.ko`,
-`aee_rs.ko`. `x6739_stubs.ko` is excluded (in-tree helper object, not a
+`mediatek.ko`, plus the ten early-platform/diagnostics-batch artifacts
+`bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`, `mtk_printk_ctrl.ko`,
+`log_store.ko`, `aee_aed.ko`, `mrdump.ko`, `irq-dbg.ko`, `monitor_hang.ko`,
+`aee_rs.ko`, plus the five diagnostics/storage/bus debug batch artifacts
+`aee_hangdet.ko`, `mmprofile.ko`, `pinctrl-mtk-common-v2_debug.ko`,
+`mtk-swpm-perf-arm-pmu.ko`, `mtk-mmc-dbg.ko` (fifteen wave3 artifacts in total). `x6739_stubs.ko` is excluded (in-tree helper object, not a
 loadable module). The build output copy
 `android17-6.18_mediatek.ko` is deduplicated onto `mediatek.ko` (same SHA-256
 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
 
 ### wave3 recognition and the 184-entry accounting fix
 
-`EXPECTED_NAMES` now includes all ten wave3 artifacts (five early-platform:
+`EXPECTED_NAMES` now includes all fifteen wave3 artifacts
 `bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`, `mtk_printk_ctrl.ko`,
 `log_store.ko`; five diagnostics-batch: `aee_aed.ko`, `mrdump.ko`,
-`irq-dbg.ko`, `monitor_hang.ko`, `aee_rs.ko`), and
-`WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to its stock
-`modules.load` counterpart so those entries resolve as `staged` instead of
-falling into `unported`. Two correctness fixes were required:
+`irq-dbg.ko`, `monitor_hang.ko`, `aee_rs.ko`; five diagnostics/storage/bus
+debug batch: `aee_hangdet.ko`, `mmprofile.ko`,
+`pinctrl-mtk-common-v2_debug.ko`, `mtk-swpm-perf-arm-pmu.ko`,
+`mtk-mmc-dbg.ko`), and `WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to
+its stock `modules.load` counterpart so those entries resolve as `staged`
+instead of falling into `unported`. Two correctness fixes were required:
 
 1. `ABSORBED_ALIASES` entries used to be reported as satisfied unconditionally.
    When the canonical module (e.g. `emi.ko`, `mtk_dramc.ko`) is **not** staged,
@@ -634,6 +684,7 @@ Verified matrix (real script functions, 184 stock entries):
 | diagnostics five only | 24 | 7 | 5 | 148 | 184 | zero |
 | diagnostics five + wave2 five | 24 | 7 | 11 | 142 | 184 | zero |
 | wave3 ten + wave2 five | 24 | 7 | 16 | 136 | 184 | zero |
+| wave3 fifteen + wave2 five | 24 | 7 | 21 | 126 | 184 | zero |
 
 End-to-end CLI check with a build directory containing the ten wave3
 artifacts (copied real `.ko` renamed to the wave3 names): staged 11, deduped 1,
@@ -671,6 +722,45 @@ read-only or bounded write `/proc` helpers for the MT6893 (X6739) target:
 - `aee_rs/aee_rs.c` -> `aee_rs.ko`, `/proc/aee_rs`: read-only reboot-status
   helper (`restart_pending`/`restart_ticks`, last `reason`, release,
   status line). Does not issue a reboot itself.
+
+All five are self-contained, `MODULE_LICENSE("GPL")`,
+`MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `struct proc_ops`
++ `single_open` with zero legacy `file_operations`, single-file
+`obj-m += <mod>.o` rules (never self-referential `<mod>-y := <mod>.o` when
+`<mod>.c` shares the stem), and no stubs or vendor headers.
+
+The ten wave3 entries are wired into `mediatek/Kbuild` and `mediatek/Makefile`
+and recognized by `scripts/stage_modules_618.py`; the same holds for the five
+modules in the batch below.
+
+### wave3 diagnostics/storage/bus debug batch (`aee_hangdet`, `mmprofile`, `pinctrl_dbg`, `swpm_pmu`, `mmc_dbg`)
+
+The five modules below add the hang-detector status, mmprofile summary,
+pinctrl, SPM PMU perf-arm pmu and MMC/EMMC debug views to the wave3 set:
+
+- `aee_hangdet/aee_hangdet.c` -> `aee_hangdet.ko`, `/proc/aee_hangdet`:
+  read-only hang-detector status summary (watchdog 60 s / soft 12 s ticks
+  @ 100 MHz, lock timeout 1000 ms, strap magic 0x583637339, page size,
+  RAM totals, possible/online CPUs, frozen/warm/hard counters).
+- `mmprofile/mmprofile.c` -> `mmprofile.ko`, `/proc/mmprofile`: read-only
+  mmprofile summary (memory model, NUMA nodes, total/free pages and
+  availability percentage, LK ramoops/pstore geometry, dump counters).
+- `pinctrl_dbg/pinctrl_mtk_common_v2_debug.c` ->
+  `pinctrl-mtk-common-v2_debug.ko`, `/proc/mtk_pinctrl_dbg`: read-only
+  pinctrl summary referencing `pinctrl@10005000` (0x10005000, 1 nreg, 32
+  groups, 160 pins) and reporting DT presence via `of_find_node_by_path()`;
+  built as `pinctrl-mtk-common-v2_debug.ko` through
+  `pinctrl-mtk-common-v2_debug-y := pinctrl_mtk_common_v2_debug.o` so the
+  source stem differs from the module name.
+- `swpm_pmu/mtk_swpm_perf_arm_pmu.c` -> `mtk-swpm-perf-arm-pmu.ko`,
+  `/proc/mtk_swpm_pmu`: read-only SPM PMU perf-arm pmu summary (possible/
+  online CPUs, hw breakpoints, GP ports, six static PMU events, perf
+  paranoid); built as `mtk-swpm-perf-arm-pmu.ko` through
+  `mtk-swpm-perf-arm-pmu-y := mtk_swpm_perf_arm_pmu.o`.
+- `mmc_dbg/mtk_mmc_dbg.c` -> `mtk-mmc-dbg.ko`, `/proc/mtk_mmc_dbg`:
+  read-only MMC/EMMC summary referencing `mmc@11230000` and
+  `mmc@11240000` with per-controller caps/frequency and DT presence;
+  built as `mtk-mmc-dbg.ko` through `mtk-mmc-dbg-y := mtk_mmc_dbg.o`.
 
 All five are self-contained, `MODULE_LICENSE("GPL")`,
 `MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `struct proc_ops`
