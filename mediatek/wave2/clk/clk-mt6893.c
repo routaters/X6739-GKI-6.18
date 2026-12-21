@@ -2779,4 +2779,5 @@ static void __exit clk_mt6893_exit(void)
 arch_initcall(clk_mt6893_init);
 module_exit(clk_mt6893_exit);
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("MediaTek MT6893 clock driver");
 
