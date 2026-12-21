@@ -27,7 +27,12 @@ display, or peripheral stability on hardware.
 | Devinfo (EFUSE) | `mediatek/wave3/devinfo/` | Builds as `nvmem_mtk-devinfo.ko`; exposes `/proc/mtk_devinfo` (`struct proc_ops`, 6.18) |
 | SoC metadata | `mediatek/wave3/socinfo/` | Builds as `mtk-socinfo.ko`; exposes `/proc/mtk_socinfo` (`struct proc_ops`, 6.18) |
 | Printk control | `mediatek/wave3/printk_ctrl/` | Builds as `mtk_printk_ctrl.ko`; exposes `/proc/mtk_printk_ctrl` (`struct proc_ops` + bounded write, 6.18) |
-| Log store | `mediatek/wave3/log_store/` | Builds as `log_store.ko`; exposes `/proc/pl_lk` LK ramoops report (`struct proc_ops`, 6.18) |
+- Log store | `mediatek/wave3/log_store/` | Builds as `log_store.ko`; exposes `/proc/pl_lk` LK ramoops report (`struct proc_ops`, 6.18) |
+| AEE status | `mediatek/wave3/aee_aed/` | Builds as `aee_aed.ko`; exposes `/proc/aed` read-only AEE/AED summary (`struct proc_ops`, 6.18) |
+| MR dump | `mediatek/wave3/mrdump/` | Builds as `mrdump.ko`; exposes `/proc/mrdump` read-only `lk-X6739-kaeru.bin` ramoops reservation (`struct proc_ops`, 6.18) |
+| IRQ debug | `mediatek/wave3/irq_dbg/` | Builds as `irq-dbg.ko`; exposes `/proc/mtk_irq_dbg` read-only IRQ summary (`irq-dbg-y := irq_dbg.o`, 6.18) |
+| Monitor hang | `mediatek/wave3/monitor_hang/` | Builds as `monitor_hang.ko`; exposes `/proc/monitor_hang` with bounded `hb=<0|1>` toggle via `kstrtouint_from_user` (6.18) |
+| AEE reboot status | `mediatek/wave3/aee_rs/` | Builds as `aee_rs.ko`; exposes `/proc/aee_rs` read-only reboot-status helper (`struct proc_ops`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |

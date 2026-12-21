@@ -379,9 +379,9 @@ request create/update/remove bookkeeping.
   `wave2/dvfsrc/` (still deferred from the active unified build, per the
   header-deferral note above).
 
-## `mediatek/wave3/` early-platform helpers (bootprof, devinfo, socinfo, printk_ctrl, log_store)
+## `mediatek/wave3/` early-platform helpers (bootprof, devinfo, socinfo, printk_ctrl, log_store, aee_aed, mrdump, irq_dbg, monitor_hang, aee_rs)
 
-All five are self-contained `GPL-2.0-only` out-of-tree modules for `android17-6.18`
+All ten are self-contained `GPL-2.0-only` out-of-tree modules for `android17-6.18`
 (`6.18.32-4k`, `CONFIG_ARM64_4K_PAGES=y`, aarch64), each with its own `Kbuild`
 and `Makefile`, built with `-Werror`. They share one contract:
 
@@ -403,9 +403,14 @@ and `Makefile`, built with `-Werror`. They share one contract:
 | `wave3/socinfo/` | `mtk-socinfo.ko` | `/proc/mtk_socinfo` | R/O static metadata: `mt6893` / `X6739`, plus `init_uts_ns` release/version/machine |
 | `wave3/printk_ctrl/` | `mtk_printk_ctrl.ko` | `/proc/mtk_printk_ctrl` | R/W `level=<0-15>` / `lines=<0-64>`; bounded copy, `kstrtouint`, mutex-guarded, `-EINVAL` on out-of-range or bad key |
 | `wave3/log_store/` | `log_store.ko` | `/proc/pl_lk` | R/O LK `lk-X6739-kaeru.bin` ramoops reservation: 0x48090000, 0xe0000, pmsg 0x40000, console 0x40000 |
+| `wave3/aee_aed/` | `aee_aed.ko` | `/proc/aed` | R/O AEE/AED status summary: engine/version identifiers, `mt6893`/`X6739` target, `init_uts_ns` release/version/machine, page size, online CPU count, heap size, low-res tick |
+| `wave3/mrdump/` | `mrdump.ko` | `/proc/mrdump` | R/O `lk-X6739-kaeru.bin` ramoops reservation: 0x48090000, 0xe0000, pmsg 0x40000, console 0x40000, plus offsets/end check |
+| `wave3/irq_dbg/` | `irq-dbg.ko` | `/proc/mtk_irq_dbg` | R/O IRQ summary: `mt6893`/`X6739`, release/version, page size, possible/online CPU counts, core-accounting note; built as `irq-dbg.ko` via `irq-dbg-y := irq_dbg.o` |
+| `wave3/monitor_hang/` | `monitor_hang.ko` | `/proc/monitor_hang` | R/O heartbeat + last report, with a bounded `hb=<0|1>` write parsed by `kstrtouint_from_user(sep+1, strlen(sep+1), 0, &val)`; rejects `*ppos != 0`, unknown keys and values > 65535 with `-EINVAL`; no timer/work armed |
+| `wave3/aee_rs/` | `aee_rs.ko` | `/proc/aee_rs` | R/O reboot-status helper: `mt6893`/`X6739`, release, `restart_pending`/`restart_ticks`, last `reason`, status line |
 
-All five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
-(`obj-m += <name>.o`) alongside `wave3/bootprof/`, and are recognized by
+All ten are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
+(`obj-m += <name>.o`) alongside the earlier `wave3/` entries, and are recognized by
 `scripts/stage_modules_618.py` (see the staging section below).
 
 Devinfo probing note: the MMIO base is registered as a platform device
@@ -526,14 +531,29 @@ entries resolve to the staged modules, so the reconciliation becomes:
 | unported (still lacking a `6.18.32-4k` source) | 142 |
 | **sum** | **184** (zero overlap, zero collision) |
 
-The five wave3 stock entries sit in the `diagnostics_aee_logging` (2),
-`display_drm_cmdk_led` (1: `nvmem_mtk-devinfo.ko`), `transsion_connectivity`
-(1: `mtk-socinfo.ko`) and `other` (1: `mtk_printk_ctrl.ko`) bucket maps; after
-staging they are removed from `unported_modules` and reported under
-`oot_staged_or_absorbed` with reason `staged`.
+With the five wave3 diagnostics-batch modules also staged (`aee_aed.ko`,
+`mrdump.ko`, `irq-dbg.ko`, `monitor_hang.ko`, `aee_rs.ko`), the reconciliation
+becomes:
+
+| Bucket | Count |
+|---|---|
+| satisfied by fragment `=y` | 24 |
+| satisfied by GKI core | 7 |
+| satisfied by staged / absorbed OOT | 16 (6 base + 5 wave3 early-platform + 5 wave3 diagnostics) |
+| unported (still lacking a `6.18.32-4k` source) | 136 |
+| **sum** | **184** (zero overlap, zero collision) |
+
+The five wave3 diagnostics stock entries sit in the `diagnostics_aee_logging`
+bucket (11 entries: `aee_aed.ko`, `aee_hangdet.ko`, `aee_rs.ko`, `bootprof.ko`,
+`irq-dbg.ko`, `log_store.ko`, `mmprofile.ko`, `monitor_hang.ko`, `mrdump.ko`,
+`mtk-smi-dbg.ko`); after staging `aee_aed.ko`, `irq-dbg.ko`, `monitor_hang.ko`
+and `aee_rs.ko` they are removed from `unported_modules` and reported under
+`oot_staged_or_absorbed` with reason `staged`. `bootprof.ko` and `log_store.ko`
+were already staged by the previous wave3 batch, so that bucket drops from
+10 to 6 unported entries.
 
 `modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko,
-emi.ko, infracfg.ko, mediatek.ko, plus the five wave3 artifacts when they are
+emi.ko, infracfg.ko, mediatek.ko, plus the ten wave3 artifacts when they are
 present in the build directory.
 
 ## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
@@ -577,14 +597,19 @@ Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
 
 Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
 `mediatek.ko`, plus `bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`,
-`mtk_printk_ctrl.ko`, `log_store.ko`. `x6739_stubs.ko` is excluded (in-tree
-helper object, not a loadable module). The build output copy
+`mtk_printk_ctrl.ko`, `log_store.ko`, plus the five diagnostics-batch
+artifacts `aee_aed.ko`, `mrdump.ko`, `irq-dbg.ko`, `monitor_hang.ko`,
+`aee_rs.ko`. `x6739_stubs.ko` is excluded (in-tree helper object, not a
+loadable module). The build output copy
 `android17-6.18_mediatek.ko` is deduplicated onto `mediatek.ko` (same SHA-256
 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
 
 ### wave3 recognition and the 184-entry accounting fix
 
-`EXPECTED_NAMES` now includes all five wave3 artifacts, and
+`EXPECTED_NAMES` now includes all ten wave3 artifacts (five early-platform:
+`bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`, `mtk_printk_ctrl.ko`,
+`log_store.ko`; five diagnostics-batch: `aee_aed.ko`, `mrdump.ko`,
+`irq-dbg.ko`, `monitor_hang.ko`, `aee_rs.ko`), and
 `WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to its stock
 `modules.load` counterpart so those entries resolve as `staged` instead of
 falling into `unported`. Two correctness fixes were required:
@@ -606,11 +631,52 @@ Verified matrix (real script functions, 184 stock entries):
 | wave2 five only | 24 | 7 | 6 | 147 | 184 | zero |
 | wave3 five only | 24 | 7 | 5 | 148 | 184 | zero |
 | wave3 five + wave2 five | 24 | 7 | 11 | 142 | 184 | zero |
+| diagnostics five only | 24 | 7 | 5 | 148 | 184 | zero |
+| diagnostics five + wave2 five | 24 | 7 | 11 | 142 | 184 | zero |
+| wave3 ten + wave2 five | 24 | 7 | 16 | 136 | 184 | zero |
 
-End-to-end CLI check with a build directory containing the five wave3
-artifacts (copied real `.ko` renamed to the wave3 names): staged 10,
-deduped 1, stock 184, `24 + 7 + 11 + 142 = 184`, `overlap check: zero`,
-bucket counts 34/25/20/16/20/11/8/8.
+End-to-end CLI check with a build directory containing the ten wave3
+artifacts (copied real `.ko` renamed to the wave3 names): staged 11, deduped 1,
+stock 184, `24 + 7 + 16 + 136 = 184`, `overlap check: zero`, and no
+`unclassified` bucket when the wave2 canonical modules (`clk_mt6893.ko`,
+`dramc.ko`, `emi.ko`, `infracfg.ko`, `mediatek.ko`) are present — those four
+EMI/DRAM aliases (`emi-mpu.ko`, `mtk-emi.ko`, `mtk_dramc.ko`, `emi.ko`) only
+resolve to `absorbed_alias` when their canonical module is staged, which is
+the intended guard.
+
+### wave3 diagnostics batch (`aee_aed`, `mrdump`, `irq_dbg`, `monitor_hang`, `aee_rs`)
+
+The five diagnostics-batch modules extend the wave3 early-platform set with
+read-only or bounded write `/proc` helpers for the MT6893 (X6739) target:
+
+- `aee_aed/aee_aed.c` -> `aee_aed.ko`, `/proc/aed`: engine/version
+  identifiers, target (`mt6893`/`X6739`), `init_uts_ns` release/version/machine,
+  page size, online CPU count, heap size, low-res tick. Read-only.
+- `mrdump/mrdump.c` -> `mrdump.ko`, `/proc/mrdump`: the verified
+  `lk-X6739-kaeru.bin` ramoops reservation 0x48090000 / 0xe0000 /
+  pmsg 0x40000 / console 0x40000, with offsets and an end/total cross-check.
+  Read-only; never writes the reserved pages.
+- `irq_dbg/irq_dbg.c` -> `irq-dbg.ko`, `/proc/mtk_irq_dbg`: release/version,
+  page size, possible/online CPU counts, core-accounting note. Built as
+  `irq-dbg.ko` through `irq-dbg-y := irq_dbg.o` so the source stem
+  (`irq_dbg.c`) differs from the module name (`irq-dbg`). Uses only exported
+  core APIs (`num_possible_cpus`/`num_online_cpus`, `init_uts_ns`) and avoids
+  `struct irq_desc` internals so there are no undefined symbols.
+- `monitor_hang/monitor_hang.c` -> `monitor_hang.ko`, `/proc/monitor_hang`:
+  read-only heartbeat/report view plus a bounded write `hb=<0|1>` parsed with
+  `kstrtouint_from_user(sep + 1, strlen(sep + 1), 0, &val)`; rejects
+  `*ppos != 0`, unknown keys, non-numeric input and values > 65535 with
+  `-EINVAL`; mutex-guarded state, `count` returned on success. No hrtimer or
+  work is armed, so the module has no pending work.
+- `aee_rs/aee_rs.c` -> `aee_rs.ko`, `/proc/aee_rs`: read-only reboot-status
+  helper (`restart_pending`/`restart_ticks`, last `reason`, release,
+  status line). Does not issue a reboot itself.
+
+All five are self-contained, `MODULE_LICENSE("GPL")`,
+`MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `struct proc_ops`
++ `single_open` with zero legacy `file_operations`, single-file
+`obj-m += <mod>.o` rules (never self-referential `<mod>-y := <mod>.o` when
+`<mod>.c` shares the stem), and no stubs or vendor headers.
 
 ### Verified run (build `C:/Users/routa/run43_audit/unified-build`)
 

@@ -46,6 +46,12 @@ EXPECTED_NAMES = {
     "mtk-socinfo.ko",
     "mtk_printk_ctrl.ko",
     "log_store.ko",
+    # wave3 diagnostics batch (self-contained, GPL-2.0-only).
+    "aee_aed.ko",
+    "mrdump.ko",
+    "irq-dbg.ko",
+    "monitor_hang.ko",
+    "aee_rs.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -57,6 +63,12 @@ WAVE3_STOCK_TARGETS = {
     "mtk-socinfo.ko": "mtk-socinfo.ko",
     "mtk_printk_ctrl.ko": "mtk_printk_ctrl.ko",
     "log_store.ko": "log_store.ko",
+    # wave3 diagnostics batch: each staged .ko resolves its stock entry.
+    "aee_aed.ko": "aee_aed.ko",
+    "mrdump.ko": "mrdump.ko",
+    "irq-dbg.ko": "irq-dbg.ko",
+    "monitor_hang.ko": "monitor_hang.ko",
+    "aee_rs.ko": "aee_rs.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather
