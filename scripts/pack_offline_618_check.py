@@ -39,6 +39,8 @@ VNDRBOOT_MAGIC = b"VNDRBOOT"
 KERNEL_ADDR = 0x40080000
 DTB_ADDR = 0x47C80000
 TAGS_ADDR = 0x47C80000
+RAMOOPS_ADDR = 0x48090000
+RAMOOPS_SIZE = 0xE0000
 RAMDISK_ADDR = 0x51100000
 CMDLINE = b"bootopt=64S3,32N2,64N2"
 
@@ -152,21 +154,62 @@ def validate_image(image: Path, boot_bounds, vendor_bounds, report):
     detail["uncompressed_size"] = len(data)
     detail["image_size"] = len(data)
 
-    # Address overlap checks against the LK/Android memory map constants.
-    kern = KERNEL_ADDR
-    dtb = DTB_ADDR
-    ram = RAMDISK_ADDR
-    detail["kernel_addr"] = kern
-    detail["dtb_addr"] = dtb
-    detail["ramdisk_addr"] = ram
-    # Image must fit in the kernel window [KERNEL_ADDR, DTB_ADDR) and the
-    # DTB window [DTB_ADDR, RAMDISK_ADDR) must be free.
-    detail["kernel_fits"] = len(data) <= (dtb - kern)
-    detail["dtb_fits"] = True  # no DTB packed into this image
-    detail["zero_address_overlap"] = detail["kernel_fits"]
-    if not detail["zero_address_overlap"]:
-        errors.append("kernel image exceeds [0x%x, 0x%x) window" % (kern, dtb))
+    # Explicitly check half-open memory regions. The ramdisk is a start
+    # address only here, so it is represented as a zero-length point region.
+    kern = (KERNEL_ADDR, KERNEL_ADDR + len(data))
+    regions = [("kernel", *kern)]
+    dtb_path = report.get("dtb_path")
+    if dtb_path:
+        dtb_size = Path(dtb_path).stat().st_size
+        regions.append(("dtb", DTB_ADDR, DTB_ADDR + dtb_size))
+    regions.append(("ramoops", RAMOOPS_ADDR, RAMOOPS_ADDR + RAMOOPS_SIZE))
+    regions.append(("ramdisk-start", RAMDISK_ADDR, RAMDISK_ADDR))
+    detail["kernel_addr"] = KERNEL_ADDR
+    detail["dtb_addr"] = DTB_ADDR
+    detail["ramoops_addr"] = RAMOOPS_ADDR
+    detail["ramoops_size"] = RAMOOPS_SIZE
+    detail["ramdisk_addr"] = RAMDISK_ADDR
+    overlaps = []
+    for i, (name_a, start_a, end_a) in enumerate(regions):
+        for name_b, start_b, end_b in regions[i + 1:]:
+            if start_a < end_b and start_b < end_a:
+                overlaps.append(f"{name_a} [0x{start_a:x}, 0x{end_a:x}) overlaps "
+                                f"{name_b} [0x{start_b:x}, 0x{end_b:x})")
+    detail["kernel_fits"] = kern[1] <= DTB_ADDR
+    detail["dtb_fits"] = not any(name == "dtb" and end > RAMOOPS_ADDR
+                                  for name, start, end in regions)
+    detail["zero_address_overlap"] = not overlaps
+    if overlaps:
+        errors.extend(overlaps)
         ok = False
+    if not detail["kernel_fits"]:
+        errors.append("kernel image exceeds [0x%x, 0x%x) window" %
+                      (KERNEL_ADDR, DTB_ADDR))
+        ok = False
+
+    # Validate the DTB file itself; default to the repository's flat DTB.
+    if "dtb_path" not in report:
+        default_dtb = Path(__file__).resolve().parents[1] / "dts/dtb_flat_0_64.dtb"
+        if default_dtb.is_file():
+            report["dtb_path"] = str(default_dtb)
+            dtb_size = default_dtb.stat().st_size
+            # Include it for explicit overlap checks even when caller omitted it.
+            regions.insert(1, ("dtb", DTB_ADDR, DTB_ADDR + dtb_size))
+            for name_a, start_a, end_a in regions:
+                if name_a != "dtb":
+                    continue
+                # Re-evaluate all pairs after adding the default DTB.
+                for name_b, start_b, end_b in regions:
+                    if name_b != "dtb" and start_a < end_b and start_b < end_a:
+                        msg = f"dtb [0x{start_a:x}, 0x{end_a:x}) overlaps {name_b} [0x{start_b:x}, 0x{end_b:x})"
+                        if msg not in errors:
+                            errors.append(msg)
+                            ok = False
+                        detail["zero_address_overlap"] = False
+                        break
+            detail["dtb_fits"] = not any("dtb [" in e for e in errors)
+    detail["memory_regions"] = regions
+    detail["overlaps"] = errors
 
     # Verify the cmdline matches the expected boot option string.
     detail["cmdline_expected"] = CMDLINE.decode("latin-1")
@@ -284,6 +327,8 @@ def main() -> int:
                     default=Path("C:/Users/routa/image4k_audit/staging_618_4k/lib/modules"))
     ap.add_argument("--image", type=Path,
                     default=Path("C:/Users/routa/image4k_audit/run3/Image-6.18-4k"))
+    ap.add_argument("--dtb", type=Path,
+                    default=Path(__file__).resolve().parents[1] / "dts/dtb_flat_0_64.dtb")
     ap.add_argument("--boot-img", type=Path,
                     default=Path("C:/Users/routa/Downloads/x6739_unpack/boot.img"))
     ap.add_argument("--vendor-boot-img", type=Path,
@@ -306,7 +351,11 @@ def main() -> int:
         "target": "android17-6.18 / 6.18.32-4k",
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "staging_dir": str(args.staging_dir),
+        "dtb_path": str(args.dtb) if args.dtb.is_file() else None,
     }
+    if report["dtb_path"] is None:
+        print(f"error: DTB input missing: {args.dtb}", file=sys.stderr)
+        return 2
     try:
         build_cpio_overlay(args.staging_dir, args.overlay, report, args.allow_placeholders)
     except ValueError as exc:
