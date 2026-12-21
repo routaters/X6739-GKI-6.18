@@ -190,14 +190,43 @@ def validate_image(image: Path, boot_bounds, vendor_bounds, report):
     return ok, errors
 
 
-def build_cpio_overlay(src_dir: Path, out_path: Path, report):
+def validate_staged_modules(src_dir: Path, allow_placeholders: bool = False):
+    """Validate staged modules as real ELF64 little-endian AArch64 objects."""
+    errors = []
+    details = []
+    for path in sorted(src_dir.glob("*.ko")):
+        data = path.read_bytes()
+        problems = []
+        if len(data) <= 1024:
+            problems.append(f"size {len(data)} bytes is not > 1024")
+        if len(data) < 64 or data[:4] != b"\x7fELF":
+            problems.append("not ELF")
+        elif data[4] != 2 or data[5] != 1 or struct.unpack_from("<H", data, 18)[0] != 183:
+            problems.append("not ELF64 little-endian AArch64")
+        if b"6.18.32-4k" not in data:
+            problems.append('missing vermagic "6.18.32-4k"')
+        details.append({"name": path.name, "size": len(data), "valid": not problems,
+                        "problems": problems})
+        if problems and not allow_placeholders:
+            errors.append(f"{path.name}: " + "; ".join(problems))
+    return details, errors
+
+
+def build_cpio_overlay(src_dir: Path, out_path: Path, report, allow_placeholders=False):
     """Build a deterministic SVR4 newc cpio archive of the module overlay.
 
     Each record is: 6-byte "070701" magic, 13 x 8-hex-digit fields (104 bytes),
     the NUL-terminated filename, then the file data padded so the next record
     header starts on a 4-byte boundary measured from the archive start.
     """
+    module_details, module_errors = validate_staged_modules(src_dir, allow_placeholders)
+    report["staged_modules"] = module_details
+    if module_errors:
+        raise ValueError("invalid staged module(s): " + " | ".join(module_errors))
     files = []
+    for name in sorted(os.listdir(src_dir)):
+        if name == "modules.load" and bytes([13]) in (src_dir / name).read_bytes():
+            raise ValueError(f"{src_dir / name}: CRLF/carriage return is not allowed")
     for name in sorted(os.listdir(src_dir)):
         p = src_dir / name
         if p.is_file() and (name.endswith(".ko") or name in (
@@ -263,6 +292,8 @@ def main() -> int:
                     default=Path("C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio"))
     ap.add_argument("--report", type=Path,
                     default=Path("C:/Users/routa/image4k_audit/offline_pack_report.json"))
+    ap.add_argument("--allow-placeholders", action="store_true",
+                    help="allow invalid/small/non-ELF .ko files (for diagnostics only)")
     args = ap.parse_args()
 
     for p in (args.staging_dir, args.image, args.boot_img, args.vendor_boot_img):
@@ -276,7 +307,11 @@ def main() -> int:
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "staging_dir": str(args.staging_dir),
     }
-    build_cpio_overlay(args.staging_dir, args.overlay, report)
+    try:
+        build_cpio_overlay(args.staging_dir, args.overlay, report, args.allow_placeholders)
+    except ValueError as exc:
+        print(f"validation: FAILED\n  - {exc}", file=sys.stderr)
+        return 1
 
     # Parse stock bounds.
     boot = parse_boot_img_v4(args.boot_img)

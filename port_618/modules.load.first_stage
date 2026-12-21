@@ -1,0 +1,10 @@
+# First-stage OOT modules required before /vendor is mounted.
+clk_mt6893.ko
+dramc.ko
+emi.ko
+infracfg.ko
+# GKI core is built-in/provided by GKI; do not load these from vendor_dlkm:
+# zram.ko
+# zsmalloc.ko
+# system_heap.ko
+# kfifo_buf.ko
