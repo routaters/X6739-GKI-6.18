@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# mtk-pmic-keys.ko is the stock modules.load name for this helper; the source stem
+# mtk_pmic_keys differs, so the -y rule is used.
+obj-m += mtk-pmic-keys.o
+mtk-pmic-keys-y := mtk_pmic_keys.o

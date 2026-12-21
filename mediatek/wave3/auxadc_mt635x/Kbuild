@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# mt635x-auxadc.ko is the stock modules.load name for this helper; the source stem
+# mt635x_auxadc differs, so the -y rule is used.
+obj-m += mt635x-auxadc.o
+mt635x-auxadc-y := mt635x_auxadc.o

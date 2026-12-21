@@ -4,4 +4,4 @@ subdir-ccflags-y += -I$(src)/../compat
 subdir-ccflags-y += -I$(src)/wave2/emi/include
 subdir-ccflags-y += -I$(src)/wave2/clk
 
-obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o wave2/clk/ wave3/bootprof/ wave3/devinfo/ wave3/socinfo/ wave3/printk_ctrl/ wave3/log_store/ wave3/aee_aed/ wave3/mrdump/ wave3/irq_dbg/ wave3/monitor_hang/ wave3/aee_rs/ wave3/aee_hangdet/ wave3/mmprofile/ wave3/pinctrl_dbg/ wave3/swpm_pmu/ wave3/mmc_dbg/
+obj-m += mediatek.o wave2/emi/emi.o wave2/dramc/dramc.o wave2/infracfg/infracfg.o wave2/clk/ wave3/bootprof/ wave3/devinfo/ wave3/socinfo/ wave3/printk_ctrl/ wave3/log_store/ wave3/aee_aed/ wave3/mrdump/ wave3/irq_dbg/ wave3/monitor_hang/ wave3/aee_rs/ wave3/aee_hangdet/ wave3/mmprofile/ wave3/pinctrl_dbg/ wave3/swpm_pmu/ wave3/mmc_dbg/ wave3/pmic_keys/ wave3/kpd/ wave3/rtc_mt6397/ wave3/auxadc_mt635x/ wave3/clkbuf/

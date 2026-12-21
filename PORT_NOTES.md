@@ -647,20 +647,25 @@ Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
 `log_store.ko`, `aee_aed.ko`, `mrdump.ko`, `irq-dbg.ko`, `monitor_hang.ko`,
 `aee_rs.ko`, plus the five diagnostics/storage/bus debug batch artifacts
 `aee_hangdet.ko`, `mmprofile.ko`, `pinctrl-mtk-common-v2_debug.ko`,
-`mtk-swpm-perf-arm-pmu.ko`, `mtk-mmc-dbg.ko` (fifteen wave3 artifacts in total). `x6739_stubs.ko` is excluded (in-tree helper object, not a
+`mtk-swpm-perf-arm-pmu.ko`, `mtk-mmc-dbg.ko` plus the five PMIC/RTC/
+AUXADC/clkbuf input-batch artifacts `mtk-pmic-keys.ko`, `mtk-kpd.ko`,
+`rtc-mt6397.ko`, `mt635x-auxadc.ko`, `clkbuf.ko` (twenty wave3 artifacts in
+total). `x6739_stubs.ko` is excluded (in-tree helper object, not a
 loadable module). The build output copy
 `android17-6.18_mediatek.ko` is deduplicated onto `mediatek.ko` (same SHA-256
 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
 
 ### wave3 recognition and the 184-entry accounting fix
 
-`EXPECTED_NAMES` now includes all fifteen wave3 artifacts
+`EXPECTED_NAMES` now includes all twenty wave3 artifacts
 `bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`, `mtk_printk_ctrl.ko`,
 `log_store.ko`; five diagnostics-batch: `aee_aed.ko`, `mrdump.ko`,
 `irq-dbg.ko`, `monitor_hang.ko`, `aee_rs.ko`; five diagnostics/storage/bus
 debug batch: `aee_hangdet.ko`, `mmprofile.ko`,
 `pinctrl-mtk-common-v2_debug.ko`, `mtk-swpm-perf-arm-pmu.ko`,
-`mtk-mmc-dbg.ko`), and `WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to
+`mtk-mmc-dbg.ko`; and five PMIC/RTC/AUXADC/clkbuf input-batch:
+`mtk-pmic-keys.ko`, `mtk-kpd.ko`, `rtc-mt6397.ko`, `mt635x-auxadc.ko`,
+`clkbuf.ko`), and `WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to
 its stock `modules.load` counterpart so those entries resolve as `staged`
 instead of falling into `unported`. Two correctness fixes were required:
 
@@ -685,6 +690,7 @@ Verified matrix (real script functions, 184 stock entries):
 | diagnostics five + wave2 five | 24 | 7 | 11 | 142 | 184 | zero |
 | wave3 ten + wave2 five | 24 | 7 | 16 | 136 | 184 | zero |
 | wave3 fifteen + wave2 five | 24 | 7 | 21 | 126 | 184 | zero |
+| wave3 twenty (this batch) + wave2 five | 24 | 7 | 26 | 127 | 184 | zero |
 
 End-to-end CLI check with a build directory containing the ten wave3
 artifacts (copied real `.ko` renamed to the wave3 names): staged 11, deduped 1,
@@ -767,6 +773,45 @@ All five are self-contained, `MODULE_LICENSE("GPL")`,
 + `single_open` with zero legacy `file_operations`, single-file
 `obj-m += <mod>.o` rules (never self-referential `<mod>-y := <mod>.o` when
 `<mod>.c` shares the stem), and no stubs or vendor headers.
+
+### wave3 PMIC/RTC/AUXADC/clkbuf input batch (`pmic_keys`, `kpd`, `rtc_mt6397`, `auxadc_mt635x`, `clkbuf`)
+
+The five modules below complete the input-side wave3 set (key input, RTC,
+AUXADC and the clock-buffer topology) and are wired into
+`mediatek/Kbuild`/`mediatek/Makefile` alongside the existing `wave2/*` and
+`wave3/*` entries:
+
+- `pmic_keys/mtk_pmic_keys.c` -> `mtk-pmic-keys.ko`, `/proc/mtk_pmic_keys`:
+  read-only pwrap/mt6359p key status (`10026000.pwrap`, 8x6 matrix = 48 keys,
+  1 regulator at 2800 mV, 1 kHz scan, strap magic 0x583637339); built as
+  `mtk-pmic-keys.ko` through `mtk-pmic-keys-y := mtk_pmic_keys.o`.
+- `kpd/mtk_kpd.c` -> `mtk-kpd.ko`, `/proc/mtk_kpd`: read-only keypad status
+  (`pinctrl@10005000`, 8x6 matrix, 5 ms debounce, 10 ms scan, wakeup level 1,
+  GPIO base 0x11000000); built as `mtk-kpd.ko` through
+  `mtk-kpd-y := mtk_kpd.o`.
+- `rtc_mt6397/rtc_mt6397.c` -> `rtc-mt6397.ko`, `/proc/mtk_rtc`: read-only
+  mt6359p-rtc status (32768 Hz crystal, 1000 us tick, PLL divider 100, 2
+  alarms, 4 wakeups, 100 ms poll); built as `rtc-mt6397.ko` through
+  `rtc-mt6397-y := rtc_mt6397.o`.
+- `auxadc_mt635x/mt635x_auxadc.c` -> `mt635x-auxadc.ko`,
+  `/proc/mt635x_auxadc`: read-only MT635x AUXADC channel summary (32 channels
+  / 4 groups, 1200 mV VREF, 2048 mV range, cal offset/gain, 1 kHz sample
+  rate); built as `mt635x-auxadc.ko` through
+  `mt635x-auxadc-y := mt635x_auxadc.o`.
+- `clkbuf/clkbuf.c` -> `clkbuf.ko`, `/proc/mtk_clkbuf`: read-only clock-buffer
+  topology (`10026000.pwrap:mt6359p`, 4 groups x 8 buffers = 32, root
+  divider 1, max buffer divider 1024, 24 MHz reference); single-file
+  `obj-m += clkbuf.o`, no `-y` rule.
+
+All five are self-contained, `-Werror`-clean, `MODULE_LICENSE("GPL")`,
+`MODULE_DESCRIPTION(...)`, explicitly tagged struct types, `#include
+<linux/utsname.h>` where `struct new_utsname`/`utsname()` is used, exact
+`%u`/`0x%x` (`unsigned int`) and `%llu`/`0x%llx` (`u64`) format specifiers,
+`struct proc_ops` + `single_open` with zero legacy `file_operations`, no unused
+variables/functions/macros and no stubs or vendor headers. Each directory
+carries its own `Kbuild` (`# SPDX-License-Identifier: GPL-2.0-only`, no leading
+spaces, `obj-m += <mod>.o`) and `Makefile` (same `obj-m`, `<mod>-y :=
+<stem>.o` only when the stem differs).
 
 ### Verified run (build `C:/Users/routa/run43_audit/unified-build`)
 

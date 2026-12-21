@@ -59,6 +59,12 @@ EXPECTED_NAMES = {
     "pinctrl-mtk-common-v2_debug.ko",
     "mtk-swpm-perf-arm-pmu.ko",
     "mtk-mmc-dbg.ko",
+    # wave3 PMIC/RTC/AUXADC/clkbuf input batch (self-contained, GPL-2.0-only).
+    "mtk-pmic-keys.ko",
+    "mtk-kpd.ko",
+    "rtc-mt6397.ko",
+    "mt635x-auxadc.ko",
+    "clkbuf.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -83,6 +89,13 @@ WAVE3_STOCK_TARGETS = {
     "pinctrl-mtk-common-v2_debug.ko": "pinctrl-mtk-common-v2_debug.ko",
     "mtk-swpm-perf-arm-pmu.ko": "mtk-swpm-perf-arm-pmu.ko",
     "mtk-mmc-dbg.ko": "mtk-mmc-dbg.ko",
+    # wave3 PMIC/RTC/AUXADC/clkbuf input batch: each staged .ko resolves
+    # its stock entry.
+    "mtk-pmic-keys.ko": "mtk-pmic-keys.ko",
+    "mtk-kpd.ko": "mtk-kpd.ko",
+    "rtc-mt6397.ko": "rtc-mt6397.ko",
+    "mt635x-auxadc.ko": "mt635x-auxadc.ko",
+    "clkbuf.ko": "clkbuf.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather

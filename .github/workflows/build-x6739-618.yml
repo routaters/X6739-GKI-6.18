@@ -36,6 +36,7 @@ on:
       - feat/wave3-all-early-modules
       - feat/wave3-diagnostics-batch
       - feat/wave3-remaining-diag-dbg
+      - feat/wave3-pmic-input-batch
 
 jobs:
   lint:

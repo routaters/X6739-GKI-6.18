@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# mtk-kpd.ko is the stock modules.load name for this helper; the source stem
+# mtk_kpd differs, so the -y rule is used.
+obj-m += mtk-kpd.o
+mtk-kpd-y := mtk_kpd.o
