@@ -1,4 +1,3 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # MT6893 (X6739) printk / UART verbosity control helper (wave3).
 obj-m += mtk_printk_ctrl.o
-mtk_printk_ctrl-y := mtk_printk_ctrl.o
