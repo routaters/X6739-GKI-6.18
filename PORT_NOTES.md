@@ -876,3 +876,52 @@ Defaults: `--staging-dir` = `C:/Users/routa/image4k_audit/staging_618_4k/lib/mod
 Exit codes: 0 success, 1 validation failure, 2 input error.
 
 `README.md` documents both scripts in the repository layout.
+
+## `mediatek/wave3/` PMIC regulator / SLBC / MMSRAM batch (`mt6360_reg`, `mt6315_reg`, `mtk_slbc`, `slbc_mt6893`, `mmsram`)
+
+The five modules below complete the `wave3` helper set with the MT6360 and MT6315 PMIC regulator summaries plus the SLBC and MMSRAM system summaries. They are self-contained: each directory holds its own `Kbuild` and `Makefile`, each source is GPL-2.0-only, builds with `-Werror`, and is wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile` (`obj-m += <name>.o`) alongside the earlier `wave3/` entries.
+
+All five expose a read-only `/proc` entry through `struct proc_ops` + `single_open` (zero legacy `struct file_operations`), and use `<linux/utsname.h>` for `struct new_utsname` / `init_uts_ns.name`. All `printf` format specifiers match their argument types (`%u` / `0x%x` for `unsigned int`, `0x%llx` / `0x%llx` for `u64`). Every struct type carries an explicit tag, no unused variables or functions remain, and no vendor headers are used: the topology values are static, documented constants, so the modules never open an I2C/SPMI/regmap/device node and therefore have no undefined symbols.
+
+| Module directory | Output module | Proc node | Notes |
+| :--- | :--- | :--- | :--- |
+| `wave3/mt6360_reg/` | `mt6360-regulator.ko` (`mt6360-regulator-y := mt6360_regulator.o`) | `/proc/mt6360_regulator` | Read-only MT6360 PMIC regulator topology: I2C-5 `11f00000.i2c` at `5-0034` (address `0x34`), `mt6360_pmic` (id 0, parent 0, vsel 400 mV, pwr) and `mt6360_ldo` (id 1, parent 0, vsel max 15, esc), plus strap/ctrl/status/rldo register offsets, VSYS/VBAT values and 8 registered blocks |
+| `wave3/mt6315_reg/` | `mt6315-regulator.ko` (`mt6315-regulator-y := mt6315_regulator.o`) | `/proc/mt6315_regulator` | Read-only MT6315 PMIC summary over `10027000.spmi`: devices `mt6315@3` (id 0, enabled, vsel max), `mt6315@6` (id 1, disabled) and `mt6315@7` (id 2, parent 1, disabled), SPMI base/bus, register offsets and strap magic |
+| `wave3/mtk_slbc/` | `mtk_slbc.ko` (`obj-m += mtk_slbc.o`) | `/proc/mtk_slbc` | Read-only system-level SLBC buffer cache summary: 64-byte cache lines, 8 buckets, 256 entries per bucket, 2048 total entries, bucket/total byte sizes, L1/L2/L2 bucket split, node/slave ids and the two static regions; helper counters start at zero |
+| `wave3/slbc_mt6893/` | `slbc_mt6893.ko` (`obj-m += slbc_mt6893.o`) | `/proc/slbc_mt6893` | Read-only MT6893 platform `slbc` summary referencing `platform/slbc`: 4 buckets x 128 entries, 4 regions of 0x1000, node/slave ids and the four named regions |
+| `wave3/mmsram/` | `mmsram.ko` (`obj-m += mmsram.o`) | `/proc/mmsram` | Read-only MT6893 MMSRAM summary referencing `1f005000.mmsram`: base 0x1f005000, 0x1000000 total, 16 regions of 0x100000, 64-byte cache lines and region/base/size table |
+
+All five are recognized by `scripts/stage_modules_618.py` (`EXPECTED_NAMES` and `WAVE3_STOCK_TARGETS` now carry all twenty-five `wave3` module names) and by the `build-x6739-618.yml` branch list.
+
+## Deterministic 184-entry `modules.load` Breakdown (6.18.32-4k, zero overlap)
+
+- Source: `C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load`, **184** non-comment lines, **184** unique names (no duplicate entries).
+- `scripts/stage_modules_618.py` buckets: 24 fragment `=y` built-in, 6 absorbed OOT aliases -> 3 OOT `.ko`, 7 GKI core covered, **147** remaining vendor entries.
+- Bucket definitions are explicit sets, disjoint by construction; each entry lands in exactly one bucket (first match wins in `GAP_BUCKET_ORDER`), so the buckets are disjoint and sum to 147.
+
+| Bucket | Count |
+|---|---|
+| clock | 36 |
+| charging_battery_usb | 25 |
+| storage_bus_iommu | 22 |
+| transsion_connectivity | 17 |
+| display_drm_cmdk_led | 21 |
+| pmic_regulator_auxadc_rtc | 14 |
+| diagnostics_aee_logging | 10 |
+| other | 12 |
+| **Total in the bucket maps** | **157** (162 map entries minus 5 aliased/absorbed names) |
+| resolved by base `STAGED_TARGETS` / `ABSORBED_ALIASES` | 7 (`emi.ko`, `emi-mpu.ko`, `mtk-emi.ko`, `mtk_dramc.ko`, `clk-common.ko`, `clk-mt6893.ko`, `infracfg.ko`, `mediatek.ko` minus the 4 alias names absorbed into 3 canonical modules) |
+| **Grand total** | **184** (zero overlap, zero collision) |
+
+With all twenty-five `wave3` modules staged (the five early-platform helpers, the five diagnostics-batch, the five diagnostics/storage/bus debug batch, and the five PMIC regulator / SLBC / MMSRAM batch), the reconciliation becomes:
+
+| Bucket | Count |
+|---|---|
+| satisfied by fragment `=y` | 24 |
+| satisfied by GKI core | 7 |
+| satisfied by staged / absorbed OOT | 26 (6 base + 20 wave3 artifacts: 5 early-platform + 5 diagnostics + 5 debug batch + 5 this batch) |
+| unported (still lacking a `6.18.32-4k` source) | 127 |
+| **sum** | **184** (zero overlap, zero collision) |
+
+The 20 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 15 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
+

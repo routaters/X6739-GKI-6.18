@@ -37,6 +37,7 @@ on:
       - feat/wave3-diagnostics-batch
       - feat/wave3-remaining-diag-dbg
       - feat/wave3-pmic-input-batch
+      - feat/wave3-pmic-slbc-and-readme-fix
 
 jobs:
   lint:

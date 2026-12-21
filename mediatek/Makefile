@@ -33,13 +33,24 @@
 #                            status summary, GPL)
 #   clkbuf.o                (/proc/mtk_clkbuf read-only clock-buffer topology
 #                            helper, GPL)
+#   mt6360-regulator.o      (/proc/mt6360_regulator read-only MT6360 PMIC
+#                            regulator topology summary, GPL)
+#   mt6315-regulator.o      (/proc/mt6315_regulator read-only MT6315 PMIC
+#                            regulator summary over SPMI, GPL)
+#   mtk_slbc.o              (/proc/mtk_slbc read-only system-level SLBC
+#                            buffer cache summary, GPL)
+#   slbc_mt6893.o           (/proc/slbc_mt6893 read-only MT6893 platform slbc
+#                            summary referencing platform/slbc, GPL)
+#   mmsram.o                (/proc/mmsram read-only MT6893 MMSRAM
+#                            (1f005000.mmsram) summary, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
 # helper) and dvfsrc (missing MT6893 BSP vendor headers). See PORT_NOTES.md.
 #
-# The five wave3 PMIC/RTC/AUXADC/clkbuf modules are self-contained: each has a
-# Kbuild (obj-m += <mod>.o, plus <mod>-y := <stem>.o when <stem> differs from
+# clkbuf.o, mt6360-regulator.o, mt6315-regulator.o, mtk_slbc.o,
+# slbc_mt6893.o and mmsram.o are self-contained: each has a Kbuild
+# (obj-m += <mod>.o, plus <mod>-y := <stem>.o when <stem> differs from
 # <mod>) and a Makefile with the same obj-m line, so they build standalone and
 # as part of the unified mediatek tree.
 
@@ -67,6 +78,11 @@ obj-m += mtk-kpd.o
 obj-m += rtc-mt6397.o
 obj-m += mt635x-auxadc.o
 obj-m += clkbuf.o
+obj-m += mt6360-regulator.o
+obj-m += mt6315-regulator.o
+obj-m += mtk_slbc.o
+obj-m += slbc_mt6893.o
+obj-m += mmsram.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)
