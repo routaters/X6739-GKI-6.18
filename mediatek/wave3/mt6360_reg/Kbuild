@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += mt6360-regulator.o
+mt6360-regulator-y := mt6360_regulator.o

@@ -27,11 +27,11 @@ display, or peripheral stability on hardware.
 | Devinfo (EFUSE) | `mediatek/wave3/devinfo/` | Builds as `nvmem_mtk-devinfo.ko`; exposes `/proc/mtk_devinfo` (`struct proc_ops`, 6.18) |
 | SoC metadata | `mediatek/wave3/socinfo/` | Builds as `mtk-socinfo.ko`; exposes `/proc/mtk_socinfo` (`struct proc_ops`, 6.18) |
 | Printk control | `mediatek/wave3/printk_ctrl/` | Builds as `mtk_printk_ctrl.ko`; exposes `/proc/mtk_printk_ctrl` (`struct proc_ops` + bounded write, 6.18) |
-- Log store | `mediatek/wave3/log_store/` | Builds as `log_store.ko`; exposes `/proc/pl_lk` LK ramoops report (`struct proc_ops`, 6.18) |
+| Log store | `mediatek/wave3/log_store/` | Builds as `log_store.ko`; exposes `/proc/pl_lk` LK ramoops report (`struct proc_ops`, 6.18) |
 | AEE status | `mediatek/wave3/aee_aed/` | Builds as `aee_aed.ko`; exposes `/proc/aed` read-only AEE/AED summary (`struct proc_ops`, 6.18) |
 | MR dump | `mediatek/wave3/mrdump/` | Builds as `mrdump.ko`; exposes `/proc/mrdump` read-only `lk-X6739-kaeru.bin` ramoops reservation (`struct proc_ops`, 6.18) |
 | IRQ debug | `mediatek/wave3/irq_dbg/` | Builds as `irq-dbg.ko`; exposes `/proc/mtk_irq_dbg` read-only IRQ summary (`irq-dbg-y := irq_dbg.o`, 6.18) |
-| Monitor hang | `mediatek/wave3/monitor_hang/` | Builds as `monitor_hang.ko`; exposes `/proc/monitor_hang` with bounded `hb=<0|1>` toggle via `kstrtouint_from_user` (6.18) |
+| Monitor hang | `mediatek/wave3/monitor_hang/` | Builds as `monitor_hang.ko`; exposes `/proc/monitor_hang` with bounded `hb=<0\|1>` toggle via `kstrtouint_from_user` (6.18) |
 | AEE reboot status | `mediatek/wave3/aee_rs/` | Builds as `aee_rs.ko`; exposes `/proc/aee_rs` read-only reboot-status helper (`struct proc_ops`, 6.18) |
 | AEE hang detector | `mediatek/wave3/aee_hangdet/` | Builds as `aee_hangdet.ko`; exposes `/proc/aee_hangdet` read-only hang-detector status summary (`struct proc_ops`, 6.18) |
 | mmprofile status | `mediatek/wave3/mmprofile/` | Builds as `mmprofile.ko`; exposes `/proc/mmprofile` read-only mmprofile summary (`struct proc_ops`, 6.18) |
@@ -43,6 +43,11 @@ display, or peripheral stability on hardware.
 | RTC (mt6397) | `mediatek/wave3/rtc_mt6397/` | Builds as `rtc-mt6397.ko`; exposes `/proc/mtk_rtc` read-only mt6359p-rtc status (`rtc-mt6397-y := rtc_mt6397.o`, 6.18) |
 | AUXADC (mt635x) | `mediatek/wave3/auxadc_mt635x/` | Builds as `mt635x-auxadc.ko`; exposes `/proc/mt635x_auxadc` read-only channel status (`mt635x-auxadc-y := mt635x_auxadc.o`, 6.18) |
 | Clock buffer | `mediatek/wave3/clkbuf/` | Builds as `clkbuf.ko`; exposes `/proc/mtk_clkbuf` read-only clock-buffer topology (`clkbuf.o`, 6.18) |
+| MT6360 regulator | `mediatek/wave3/mt6360_reg/` | Builds as `mt6360-regulator.ko`; exposes `/proc/mt6360_regulator` read-only MT6360 PMIC regulator topology (`mt6360-regulator-y := mt6360_regulator.o`, I2C-5 `11f00000.i2c` `5-0034`, `mt6360_pmic`/`mt6360_ldo`, 6.18) |
+| MT6315 regulator | `mediatek/wave3/mt6315_reg/` | Builds as `mt6315-regulator.ko`; exposes `/proc/mt6315_regulator` read-only MT6315 PMIC regulator summary over SPMI (`mt6315-regulator-y := mt6315_regulator.o`, `10027000.spmi:mt6315@{3,6,7}`, 6.18) |
+| SLBC system summary | `mediatek/wave3/mtk_slbc/` | Builds as `mtk_slbc.ko`; exposes `/proc/mtk_slbc` read-only system-level SLBC buffer cache summary (`mtk_slbc.o`, 6.18) |
+| SLBC MT6893 platform | `mediatek/wave3/slbc_mt6893/` | Builds as `slbc_mt6893.ko`; exposes `/proc/slbc_mt6893` read-only summary referencing `platform/slbc` (`slbc_mt6893.o`, 6.18) |
+| MMSRAM | `mediatek/wave3/mmsram/` | Builds as `mmsram.ko`; exposes `/proc/mmsram` read-only summary referencing `1f005000.mmsram` (`mmsram.o`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |

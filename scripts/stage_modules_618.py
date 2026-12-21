@@ -65,6 +65,13 @@ EXPECTED_NAMES = {
     "rtc-mt6397.ko",
     "mt635x-auxadc.ko",
     "clkbuf.ko",
+    # wave3 PMIC regulator / SLBC / MMSRAM batch (self-contained,
+    # GPL-2.0-only).
+    "mt6360-regulator.ko",
+    "mt6315-regulator.ko",
+    "mtk_slbc.ko",
+    "slbc_mt6893.ko",
+    "mmsram.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -96,6 +103,13 @@ WAVE3_STOCK_TARGETS = {
     "rtc-mt6397.ko": "rtc-mt6397.ko",
     "mt635x-auxadc.ko": "mt635x-auxadc.ko",
     "clkbuf.ko": "clkbuf.ko",
+    # wave3 PMIC regulator / SLBC / MMSRAM batch: each staged .ko resolves
+    # its stock entry.
+    "mt6360-regulator.ko": "mt6360-regulator.ko",
+    "mt6315-regulator.ko": "mt6315-regulator.ko",
+    "mtk_slbc.ko": "mtk_slbc.ko",
+    "slbc_mt6893.ko": "slbc_mt6893.ko",
+    "mmsram.ko": "mmsram.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather
