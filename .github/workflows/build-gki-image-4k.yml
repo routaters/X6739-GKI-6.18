@@ -28,7 +28,7 @@ jobs:
       - name: Fetch x6739_gki_618.fragment over HTTPS
         shell: bash
         env:
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p /tmp/x6739-cfg /tmp/x6739-out
           python3 - <<'PY'
