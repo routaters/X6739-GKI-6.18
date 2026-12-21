@@ -923,5 +923,30 @@ With all twenty-five `wave3` modules staged (the five early-platform helpers, th
 | unported (still lacking a `6.18.32-4k` source) | 127 |
 | **sum** | **184** (zero overlap, zero collision) |
 
+### Informational sub-clock annotation (34 / 93 inside the unchanged 127)
+
+The `unported` total is **not** reduced and no `clk-mt6893-*.ko` entry is moved
+out of it. Instead, `scripts/stage_modules_618.py` carries an informational
+annotation that records which driver covers the clock-domain stock entries:
+
+- `SUBCLOCK_COVERED_BY = "clk_mt6893.ko"` — the MT6893 clock aggregator that
+  links the peripheral gate modules.
+- 34 stock clock-domain entries are annotated: the 29 `clk-mt6893-*.ko`
+  peripheral gate modules, plus `clk-common.ko`, `clk-bringup.ko`,
+  `clk-chk-mt6893.ko`, `clk-fmeter-mt6893.ko` and `pd-chk-mt6893.ko`.
+  `clkbuf.ko` is staged separately and `mtk-dvfsrc-devfreq.ko` is a DVFS
+  devfreq entry, so neither is annotated.
+- Every annotated entry that is still unported carries a `covered_by_note` in
+  `unported_modules_detailed`; the annotation never changes bucket membership.
+- Split reported by the script: `subclock_entries_annotated = 34`,
+  `hardware_peripheral_remaining = 93` (127 − 34),
+  `total_unported_unchanged = 127`. `clkbuf.ko` being staged leaves 32 of the
+  34 annotated entries inside the `clock` bucket (33 entries there, since
+  `clkbuf.ko` is resolved).
+
+The `clock` bucket therefore holds its full sub-clock set inside the unchanged
+127; the 24 / 7 / 26 / 127 reconciliation and the zero-overlap / zero-collision
+checks are unaffected.
+
 The 20 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 15 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
 

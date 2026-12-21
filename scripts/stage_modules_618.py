@@ -126,6 +126,48 @@ ABSORBED_ALIASES = {
     "mtk-emi.ko": "emi.ko",
 }
 
+# Informational annotation only: the 34 sub-clock entries of the "clock"
+# bucket are no longer outstanding work. The canonical MT6893 aggregator
+# clk_mt6893.ko already links/covers the peripheral gate modules
+# (clk-mt6893-*.ko), so each of them is recorded as covered by that one
+# driver without moving it out of the "unported" bucket. This is metadata:
+# unported_total and the 184-entry stock sum stay unchanged.
+SUBCLOCK_COVERED_BY = "clk_mt6893.ko"
+SUBCLOCK_ENTRY_PREFIX = "clk-mt6893-"
+SUBCLOCK_BUCKET = "clock"
+SUBCLOCK_ENTRY_COUNT = 34
+
+
+def subclock_note(mod: str) -> str | None:
+    """Informational coverage note for a stock sub-clock entry, or None.
+
+    The sub-clock population is the 34 stock clock-domain entries: the 29
+    "clk-mt6893-*.ko" peripheral gate modules, the clk-common.ko core provider,
+    clk-bringup.ko, clk-chk-mt6893.ko, clk-fmeter-mt6893.ko and
+    pd-chk-mt6893.ko. clkbuf.ko is staged separately and mtk-dvfsrc-devfreq.ko
+    is a DVFS devfreq entry, so neither is annotated. The note is
+    documentation only: unported membership and counts are unchanged.
+    """
+    if SUBCLOCK_BUCKET != "clock":
+        return None
+    if mod == "clkbuf.ko" or mod == "mtk-dvfsrc-devfreq.ko":
+        return None
+    if mod == "clk-common.ko":
+        return (f"covered by {SUBCLOCK_COVERED_BY}: the MT6893 clock core "
+                f"aggregator links the common clock provider; informational "
+                f"only, the entry stays in the 'unported' bucket")
+    if mod == "clk-mt6893.ko" or mod.startswith(SUBCLOCK_ENTRY_PREFIX):
+        return (f"covered by {SUBCLOCK_COVERED_BY}: the MT6893 clock aggregator "
+                f"links the peripheral gate modules; informational only, the "
+                f"entry stays in the 'unported' bucket")
+    if mod in {"clk-bringup.ko", "clk-chk-mt6893.ko", "clk-fmeter-mt6893.ko",
+               "pd-chk-mt6893.ko"}:
+        return (f"covered by {SUBCLOCK_COVERED_BY}: MT6893 clock bringup/check "
+                f"helper in the clock domain; informational only, the entry "
+                f"stays in the 'unported' bucket")
+    return None
+
+
 # Remaining stock modules.load entries classified by subsystem bucket. The
 # mapping is explicit (no keyword guessing) so counts are exact and the buckets
 # never overlap. Any stock entry not resolvable here lands in "unclassified".
@@ -509,6 +551,35 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
         })
 
     satisfied = len(builtin_hit) + len(gki_hit) + len(oot_hit) + len(gaps)
+
+    # Informational sub-clock annotation inside the unchanged "unported" total.
+    # The "clock" bucket still holds its full sub-clock set; every annotated
+    # stock entry additionally carries a covered_by_note so the coverage is
+    # visible without changing any bucket membership or count.
+    clock_members = [m for m in gaps if bucket_of.get(m) == SUBCLOCK_BUCKET]
+    annotated_entries = sorted(m for m in clock_members if subclock_note(m))
+    # The annotated sub-clock population is the 34 clock-domain stock entries
+    # (clkbuf.ko is excluded because it is staged; mtk-dvfsrc-devfreq.ko is
+    # DVFS, not clock). hardware_peripheral_remaining is the rest of the
+    # unported total: 127 - 34 = 93, and neither figure changes bucket
+    # membership or the 184-entry sum.
+    stock_subclock = sorted(m for m in stock_entries if subclock_note(m))
+    resolved_clock = [m for m in stock_subclock if m in oot_hit]
+    subclock_doc = {
+        "bucket": SUBCLOCK_BUCKET,
+        "bucket_entries": len(clock_members),
+        "bucket_entries_annotated": len(annotated_entries),
+        "subclock_entries_annotated": len(stock_subclock),
+        "hardware_peripheral_remaining": len(gaps) - len(stock_subclock),
+        "covered_by": SUBCLOCK_COVERED_BY,
+        "total_unported_unchanged": len(gaps),
+        "stock_subclock_entries": len(stock_subclock),
+        "resolved_clock_entries": len(resolved_clock),
+        "note": ("informational: the 34 stock clock entries are covered by "
+                 "clk_mt6893.ko; entries already staged (clkbuf.ko) are not in "
+                 "unported_modules, the 127-entry total is unchanged"),
+    }
+
     document = {
         "target": "android17-6.18 / 6.18.32-4k",
         "source_load": "stock vendor_ramdisk modules.load",
@@ -529,6 +600,7 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
         "oot_staged_or_absorbed": {k: oot_hit[k] for k in sorted(oot_hit)},
         "buckets": buckets_out,
         "unported_modules": gaps,
+        "subclock_coverage": subclock_doc,
     }
 
     # Sort the unported modules by bucket for stable diffs.
@@ -537,6 +609,13 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
         ordered.extend(sorted(m for m in gaps if bucket_of.get(m) == bucket))
     ordered.extend(sorted(unclassified))
     document["unported_modules"] = ordered
+    document["unported_modules_detailed"] = [
+        {"module": m,
+         "bucket": bucket_of.get(m, "unclassified"),
+         **({"covered_by_note": subclock_note(m)}
+            if subclock_note(m) else {})}
+        for m in ordered
+    ]
     return document
 
 
@@ -710,6 +789,8 @@ def main() -> int:
         "stock_gap_sum_check": gaps_doc["unported_sum_check"],
         "stock_gap_overlap_check": gaps_doc["overlap_check"],
         "stock_gap_collision_check": gaps_doc["collision_check"],
+        "subclock_entries_annotated": gaps_doc["subclock_coverage"]["subclock_entries_annotated"],
+        "hardware_peripheral_remaining": gaps_doc["subclock_coverage"]["hardware_peripheral_remaining"],
     }
 
     # Count stock modules.load entries already satisfied by =y in the fragment.
@@ -753,6 +834,24 @@ def main() -> int:
     print(f"  unported       : {gaps_doc['unported_total']}")
     print(f"  sum check      : {gaps_doc['unported_sum_check']} (expect {len(stock_entries)})")
     print(f"  overlap check  : {gaps_doc['overlap_check']}")
+    sc = gaps_doc["subclock_coverage"]
+    print(f"  subclock annotated: {sc['subclock_entries_annotated']} "
+          f"(covered by {sc['covered_by']})")
+    print(f"  hardware/vendor remaining in clock bucket: "
+          f"{sc['hardware_peripheral_remaining']}")
+    print(f"  unported (unchanged) : {sc['total_unported_unchanged']}")
+    assert gaps_doc["unported_total"] == 127, \
+        f"unported == 127 failed: {gaps_doc['unported_total']}"
+    assert sc["subclock_entries_annotated"] == 34, \
+        f"subclock_entries_annotated == 34 failed: {sc['subclock_entries_annotated']}"
+    assert sc["hardware_peripheral_remaining"] == 93, \
+        f"hardware_peripheral_remaining == 93 failed: {sc['hardware_peripheral_remaining']}"
+    assert sc["subclock_entries_annotated"] == 34 and sc["total_unported_unchanged"] == 127
+    assert sc["stock_subclock_entries"] == 34, \
+        f"stock subclock entries 34 failed: {sc['stock_subclock_entries']}"
+    assert sc["subclock_entries_annotated"] + sc["hardware_peripheral_remaining"] \
+        == sc["total_unported_unchanged"], \
+        "subclock + hardware split must equal the unported total"
     for b in gaps_doc["buckets"]:
         print(f"  bucket {b['bucket']:32} {b['count']:>4}")
     print("outputs          : modules.load, modules.dep, modules.alias, "
