@@ -67,7 +67,7 @@ static int mmprofile_show(struct seq_file *m, void *v)
 	seq_printf(m, "release: %s\n", uts->release);
 	seq_printf(m, "machine: %s\n", uts->machine);
 	seq_printf(m, "pagesize: 0x%lx\n", PAGE_SIZE);
-	seq_printf(m, "memory_model: %d\n", (int)memory_model);
+	seq_printf(m, "memory_model: %s\n", IS_ENABLED(CONFIG_SPARSEMEM_VMEMMAP) ? "sparsemem-vmemmap" : "sparsemem");
 	seq_printf(m, "numa_node_id: %d\n", numa_node_id());
 	seq_printf(m, "num_possible_nodes: %d\n", (int)num_possible_nodes());
 	seq_printf(m, "num_online_nodes: %d\n", (int)num_online_nodes());
@@ -122,4 +122,3 @@ static void __exit mmprofile_exit(void)
 
 module_init(mmprofile_init);
 module_exit(mmprofile_exit);
-
