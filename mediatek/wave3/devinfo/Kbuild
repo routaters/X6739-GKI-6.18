@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0
+# MT6893 (X6739) read-only EFUSE devinfo /proc helper (wave3).
+obj-m += nvmem_mtk-devinfo.o
+nvmem_mtk-devinfo-y := nvmem_mtk_devinfo.o

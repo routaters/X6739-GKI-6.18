@@ -11,6 +11,10 @@
 #   dramc.o        (DRAM module)
 #   infracfg.o     (Infracfg helper, GPL)
 #   bootprof.o     (/proc/bootprof early boot profiling helper, GPL)
+#   nvmem_mtk-devinfo.o (/proc/mtk_devinfo EFUSE devinfo helper, GPL)
+#   mtk-socinfo.o      (/proc/mtk_socinfo SoC metadata helper, GPL)
+#   mtk_printk_ctrl.o  (/proc/mtk_printk_ctrl verbosity control, GPL)
+#   log_store.o        (/proc/pl_lk LK ramoops reservation reporter, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -21,6 +25,10 @@ obj-m += emi.o
 obj-m += dramc.o
 obj-m += infracfg.o
 obj-m += bootprof.o
+obj-m += nvmem_mtk-devinfo.o
+obj-m += mtk-socinfo.o
+obj-m += mtk_printk_ctrl.o
+obj-m += log_store.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)

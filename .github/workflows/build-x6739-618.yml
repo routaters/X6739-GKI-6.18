@@ -33,6 +33,7 @@ on:
       - feat/stage-vendor-modules-618
       - feat/complete-offline-618-packaging
       - feat/wave3-early-platform-batch
+      - feat/wave3-all-early-modules
 
 jobs:
   lint:

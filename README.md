@@ -24,6 +24,10 @@ display, or peripheral stability on hardware.
 | Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | Excluded from build (21 unreferenced; 5 `mmprofile_*` behind disabled `CONFIG_MMPROFILE`) |
 | Clocks (`mt6893`) | `mediatek/wave2/clk/` | Builds & exports 59 symbols (`4k`, `clk_mt6893.ko`) |
 | Boot profiling | `mediatek/wave3/bootprof/` | Builds as `bootprof.ko`; exposes `/proc/bootprof` (`struct proc_ops`, 6.18) |
+| Devinfo (EFUSE) | `mediatek/wave3/devinfo/` | Builds as `nvmem_mtk-devinfo.ko`; exposes `/proc/mtk_devinfo` (`struct proc_ops`, 6.18) |
+| SoC metadata | `mediatek/wave3/socinfo/` | Builds as `mtk-socinfo.ko`; exposes `/proc/mtk_socinfo` (`struct proc_ops`, 6.18) |
+| Printk control | `mediatek/wave3/printk_ctrl/` | Builds as `mtk_printk_ctrl.ko`; exposes `/proc/mtk_printk_ctrl` (`struct proc_ops` + bounded write, 6.18) |
+| Log store | `mediatek/wave3/log_store/` | Builds as `log_store.ko`; exposes `/proc/pl_lk` LK ramoops report (`struct proc_ops`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |
@@ -33,7 +37,7 @@ display, or peripheral stability on hardware.
 
 - `compat/` — Minimal compatibility headers bridging `5.10`/`6.6` vendor expectations to `6.18`.
 - `dts/` — Device-tree inputs and flattened reference outputs.
-- `mediatek/` — Ported MediaTek modules, `Kbuild`, and `wave2/` subsystem trees.
+- `mediatek/` — Ported MediaTek modules, `Kbuild`, and `wave2/`/`wave3/` subsystem trees.
 - `port_618/` — Port configuration and `6.18`-specific staging files.
 - `scripts/` — Helper scripts for lint, DTB decompilation, and build checks,
   including `stage_modules_618.py` (validates ELF `.modinfo` `vermagic=` and
