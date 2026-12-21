@@ -35,6 +35,7 @@ on:
       - feat/wave3-early-platform-batch
       - feat/wave3-all-early-modules
       - feat/wave3-diagnostics-batch
+      - feat/wave3-remaining-diag-dbg
 
 jobs:
   lint:
