@@ -36,8 +36,14 @@ display, or peripheral stability on hardware.
 - `port_618/` — Port configuration and `6.18`-specific staging files.
 - `scripts/` — Helper scripts for lint, DTB decompilation, and build checks,
   including `stage_modules_618.py` (validates ELF `.modinfo` `vermagic=` and
-  stages compiled `6.18.32-4k` `.ko` files with `modules.load`, `modules.dep`,
-  and `staging_manifest.json` into an external directory).
+  stages compiled `6.18.32-4k` `.ko` files with `modules.load`,
+  `modules.dep`, `modules.alias`, `modules.softdep`,
+  `staging_manifest.json` and `unported_vendor_gaps.json` into an external
+  directory, deduplicating prefixed build copies onto their canonical names)
+  and `pack_offline_618_check.py` (builds a deterministic SVR4 `newc` cpio
+  overlay of the staged modules and validates `Image-6.18-4k` against the
+  stock `boot.img` / `vendor_boot.img` memory bounds, writing an offline pack
+  report).
 - `archive/` — Historical snapshots kept for reference only (not built by CI).
 - `.github/workflows/` — Automated `lint`, `decompile-dtb`, `build-module`, `verify-kconfig`, and `build-image-4k` checks.
 - `PORT_NOTES.md` — Detailed migration notes across kernel revisions.

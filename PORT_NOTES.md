@@ -433,15 +433,40 @@ Full zero-overlap membership (sorted within each bucket):
 
 Grand total: 24 built-in + 6 absorbed aliases (3 distinct OOT `.ko`) + 7 GKI core + 147 remaining = **184** stock entries.
 
-`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko.## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
+`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko, infracfg.ko, mediatek.ko.
+
+## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
 
 `scripts/stage_modules_618.py` stages compiled `6.18.32-4k` `.ko` artifacts into
 an external directory. It parses each ELF `.modinfo` section directly in Python
 (no `modinfo`/`strings` dependency) and requires `vermagic=` to start with
 `6.18.32-4k`; any mismatch aborts with exit 1 and writes **no** output.
 
+The script also:
+
+- **Deduplicates prefixed build-action copies** such as
+  `android17-6.18_mediatek.ko` against the canonical `mediatek.ko` by
+  comparing SHA-256 and the canonical basename, so exactly the 5 unique
+  modules (`clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
+  `mediatek.ko`) are staged and `x6739_stubs.ko` stays excluded.
+- **Emits deterministic `modules.alias` and `modules.softdep`** alongside
+  `modules.load`, `modules.dep` and `staging_manifest.json`, parsed from
+  every `alias=` / `softdep=` entry in each staged module's ELF `.modinfo`
+  section.
+- **Emits `unported_vendor_gaps.json`** classifying every remaining stock
+  `modules.load` entry not satisfied by `port_618/x6739_gki_618.fragment`
+  (`=y`), the 5 staged `6.18.32-4k` `.ko` modules (plus the absorbed
+  aliases `clk-common.ko`, `emi-mpu.ko`, `mtk-emi.ko`), or the GKI core
+  (`zram.ko`, `zsmalloc.ko`, `system_heap.ko`, `kfifo_buf.ko`,
+  `cfg80211.ko`, `mac80211.ko`, `cqhci.ko`) into deterministic subsystem
+  buckets with exact counts that sum to 184 with zero overlap.
+
 ```
-python3 scripts/stage_modules_618.py   --build-dir C:/Users/routa/run43_audit/unified-build   --stock-load C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load   --fragment port_618/x6739_gki_618.fragment   --out-dir C:/Users/routa/image4k_audit/staging_618_4k/lib/modules
+python3 scripts/stage_modules_618.py \
+  --build-dir C:/Users/routa/run43_audit/unified-build \
+  --stock-load C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load \
+  --fragment port_618/x6739_gki_618.fragment \
+  --out-dir C:/Users/routa/image4k_audit/staging_618_4k/lib/modules
 ```
 
 Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
@@ -450,23 +475,61 @@ Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
 
 Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
 `mediatek.ko`. `x6739_stubs.ko` is excluded (in-tree helper object, not a
-loadable module). The aggregator `mediatek.ko` and the build output
-`output/android17-6.18_mediatek.ko` are identical builds (same SHA-256).
+loadable module). The build output copy `android17-6.18_mediatek.ko` is
+deduplicated onto `mediatek.ko` (same SHA-256
+`263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
 
 ### Verified run (build `C:/Users/routa/run43_audit/unified-build`)
 
-- Staged 6 (all `vermagic=6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`, `license=GPL`, empty `depends`):
-  `android17-6.18_mediatek.ko` (110,352 B), `clk_mt6893.ko` (928,280 B),
-  `dramc.ko` (253,624 B), `emi.ko` (278,584 B), `infracfg.ko` (114,352 B),
-  `mediatek.ko` (110,352 B).
-- Excluded: `x6739_stubs.ko`. Reported `unexpected`: `android17-6.18_mediatek.ko`
-  (build output copy, SHA-256 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
+- Staged 5 (all `vermagic=6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`, `license=GPL`, empty `depends`):
+  `clk_mt6893.ko` (928,280 B), `dramc.ko` (253,624 B), `emi.ko` (278,584 B),
+  `infracfg.ko` (114,352 B), `mediatek.ko` (110,352 B).
+- Deduplicated: `android17-6.18_mediatek.ko` -> `mediatek.ko` (SHA-256 match).
+- Excluded: `x6739_stubs.ko`. Reported `unexpected`: none.
 - Stock accounting: 184 entries, 24 satisfied by `=y` in
-  `port_618/x6739_gki_618.fragment`, 160 staged/absorbed.
-- Generated outputs (`modules.load`, `modules.dep`, `staging_manifest.json`) are
-  LF, UTF-8 without BOM, trailing newline, sorted; every staged `.ko` SHA-256
-  and size re-verified against the build-dir source.
-- Failure path: a tampered `emi.ko` with `vermagic=5.10.190-...` yields
-  exit 1, `VALIDATION FAILED`, and an absent output directory.
+  `port_618/x6739_gki_618.fragment`, 7 GKI core, 6 staged/absorbed,
+  **147 unported vendor gaps**. Buckets:
+  clock 34, charging_battery_usb 26, storage_bus_iommu 19,
+  transsion_connectivity 17, display_drm_cmdk_led 21,
+  pmic_regulator_auxadc_rtc 11, diagnostics_aee_logging 10, other 9
+  (sum = 147, zero overlap, zero collision).
+- Generated outputs (`modules.load`, `modules.dep`, `modules.alias`,
+  `modules.softdep`, `staging_manifest.json`, `unported_vendor_gaps.json`)
+  are LF, UTF-8 without BOM, trailing newline, sorted; every staged `.ko`
+  SHA-256 and size re-verified against the build-dir source.
+- Failure path: a tampered `clk_mt6893.ko` with
+  `vermagic=5.10.32-4k-...` yields exit 1, `VALIDATION FAILED`, and
+  writes no staging output.
 
-`README.md` documents the script in the repository layout.
+## `scripts/pack_offline_618_check.py` — offline pack validation (verified)
+
+`scripts/pack_offline_618_check.py` validates the packaged offline artifacts
+strictly offline and never touches the stock dump under
+`C:/Users/routa/Downloads/x6739_unpack/`:
+
+- Builds a deterministic SVR4 `newc` cpio overlay archive containing
+  `lib/modules/{*.ko,modules.load,modules.dep,modules.alias,modules.softdep}`
+  from `C:/Users/routa/image4k_audit/staging_618_4k/lib/modules` into
+  `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio`.
+- Validates `C:/Users/routa/image4k_audit/run3/Image-6.18-4k` (`ARMd`,
+  `4 KB` page flag, uncompressed size, `image_size`) against the stock
+  `boot.img` (`ANDROID!` v4) and `vendor_boot.img` (`VNDRBOOT` v3) memory
+  bounds: `kernel_addr = 0x40080000`, `dtb_addr = tags_addr = 0x47c80000`,
+  `ramdisk_addr = 0x51100000`, `cmdline = bootopt=64S3,32N2,64N2`,
+  verifying zero address overlap.
+- Writes `C:/Users/routa/image4k_audit/offline_pack_report.json`.
+
+```
+python3 scripts/pack_offline_618_check.py
+```
+
+Defaults: `--staging-dir` = `C:/Users/routa/image4k_audit/staging_618_4k/lib/modules`,
+`--image` = `C:/Users/routa/image4k_audit/run3/Image-6.18-4k`,
+`--boot-img` = `C:/Users/routa/Downloads/x6739_unpack/boot.img`,
+`--vendor-boot-img` = `C:/Users/routa/Downloads/x6739_unpack/vendor_boot.img`,
+`--overlay` = `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio`,
+`--report` = `C:/Users/routa/image4k_audit/offline_pack_report.json`.
+
+Exit codes: 0 success, 1 validation failure, 2 input error.
+
+`README.md` documents both scripts in the repository layout.

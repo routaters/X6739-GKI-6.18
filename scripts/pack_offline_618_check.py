@@ -205,8 +205,9 @@ def validate_image(image: Path, boot_bounds, vendor_bounds, report):
 def build_cpio_overlay(src_dir: Path, out_path: Path, report):
     """Build a deterministic SVR4 newc cpio archive of the module overlay.
 
-    Files are sorted by name for determinism; each file uses inode 0, the
-    same mtime 0, and the same uid/gid 0.
+    Each record is: 6-byte "070701" magic, 13 x 8-hex-digit fields (104 bytes),
+    the NUL-terminated filename, then the file data padded so the next record
+    header starts on a 4-byte boundary measured from the archive start.
     """
     files = []
     for name in sorted(os.listdir(src_dir)):
@@ -216,12 +217,7 @@ def build_cpio_overlay(src_dir: Path, out_path: Path, report):
                 "modules.softdep")):
             files.append(name)
 
-    MAGIC_NEWC = b"070701"
-    MAGIC_TRAILER = b"070701"
-
     def newc_header(name, filesize, ino, mode):
-        # SVR4 newc record: 6-byte magic + 13 x 8-hex-digit fields, then the
-        # NUL-terminated filename. Fields are big-endian hex ASCII.
         fields = [
             ino,            # ino
             mode,           # mode
@@ -237,27 +233,29 @@ def build_cpio_overlay(src_dir: Path, out_path: Path, report):
             len(name) + 1,  # namesize
             0,              # check
         ]
-        hdr = b"070701"
+        hdr = "070701"
         for val in fields:
-            hdr += ("%08x" % val).encode("ascii")
-        hdr += name.encode("utf-8") + b"\x00"
-        return hdr
+            hdr += "%08x" % val
+        hdr += name + chr(0)
+        return hdr.encode("ascii")
 
-    parts = []
-    body = b""
+    out = bytearray()
     for i, name in enumerate(files):
-        parts.append(newc_header(name, (src_dir / name).stat().st_size, i, 0o644))
         blob = (src_dir / name).read_bytes()
-        body += blob + b"\x00" * ((-len(blob)) % 4)
-    parts.append(newc_header("TRAILER!!!", 0, 0, 0o777))
-    archive = b"".join(parts) + body
+        # Pad before the header so the header starts 4-byte aligned.
+        out += bytes((-len(out)) % 4)
+        out += newc_header(name, len(blob), i, 0o644)
+        out += blob
+        # Pad after the data so the next header starts 4-byte aligned.
+        out += bytes((-len(blob)) % 4)
+    out += newc_header("TRAILER!!!", 0, 0, 0o777)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(archive)
+    out_path.write_bytes(bytes(out))
     report["overlay"] = {
         "path": str(out_path),
         "sha256": sha256(out_path),
-        "size": len(archive),
+        "size": len(out),
         "files": files,
     }
     return out_path

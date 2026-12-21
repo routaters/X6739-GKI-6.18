@@ -83,8 +83,7 @@ STOCK_GAP_BUCKETS = {
         "prop_ta_class.ko", "rt_pd_manager.ko", "tcpc_class.ko",
         "tcpc_mt6360.ko", "tcpci_late_sync.ko", "tran_battery_aging.ko",
         "tran_chg.ko", "usb_switch.ko", "mtk-pmic-keys.ko", "mtk-kpd.ko",
-        "mtk-icc-core.ko", "mtk_notify.ko", "mtk-dvfsrc.ko",
-        "mtk-dvfsrc-regulator.ko",
+        "mtk_notify.ko",
     },
     "storage_bus_iommu": {
         "device-apc-common.ko", "device-apc-mt6893.ko", "iommu_debug.ko",
@@ -98,11 +97,11 @@ STOCK_GAP_BUCKETS = {
     },
     "transsion_connectivity": {
         "isee.ko", "mcDrvModule.ko", "mtk-socinfo.ko", "mtk_cpuhp.ko",
-        "rt-regmap.ko", "sec-rng.ko", "sec.ko", "tkv.ko",
+        "sec-rng.ko", "sec.ko", "tkv.ko",
         "tkv_recovery.ko", "tran_auto_test.ko", "tran_common_class.ko",
         "tran_fp.ko", "tran_otg.ko", "tran_rhi.ko", "tran_water_detect.ko",
-        "tran_hvcp20.ko", "tran_tc30.ko", "tran_hvcp20.ko",
         "mtk_tran_hvdcp20.ko", "mtk_tran_tc30.ko",
+        "rt-regmap.ko",
     },
     "display_drm_cmdk_led": {
         "cmdq-platform-mt6893.ko", "cmdq_helper_inf.ko", "leds-aw22xxx.ko",
@@ -112,16 +111,15 @@ STOCK_GAP_BUCKETS = {
         "nt37703_fhdp_dsi_vdo_tm_panda_120hz_x6710.ko",
         "panel-truly-ft8756-vdo.ko", "panel-truly-td4330-vdo.ko",
         "pwm-mtk-disp.ko", "sd_tray.ko", "teeperf.ko", "msm_notify.ko",
-        "mtk_disp_notify.ko", "nvmem_mtk-devinfo.ko", "pmic_lbat_service.ko",
+        "mtk_disp_notify.ko", "nvmem_mtk-devinfo.ko",
+        "pmic_lbat_service.ko",
     },
     "pmic_regulator_auxadc_rtc": {
         "mt6315-regulator.ko", "mt635x-auxadc.ko", "mt6360-adc.ko",
         "mt6360-core.ko", "mt6360-regulator.ko", "mt6360_pmu_chg.ko",
         "mt63xx-debug.ko", "mt6577_auxadc.ko", "mt6397.ko", "rtc-mt6397.ko",
         "regmap-spmi.ko", "spmi-mtk-pmif.ko", "mtk-spmi-pmic.ko",
-        "mt6359p-regulator.ko", "mt6315-regulator.ko", "mt6360-regulator.ko",
-        "mt6360_pmu_chg.ko", "mt63xx-debug.ko", "mt6577_auxadc.ko",
-        "pmic_lbat_service.ko", "rt-regmap.ko",
+        "mt6359p-regulator.ko",
     },
     "diagnostics_aee_logging": {
         "aee_aed.ko", "aee_hangdet.ko", "aee_rs.ko", "bootprof.ko",
@@ -388,15 +386,20 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir):
         if not placed:
             unclassified.append(mod)
 
-    # Detect any bucket map collision (same module in two buckets) as a
-    # programming error rather than silently overwriting.
+    # The bucket tables are disjoint by construction; verify it, and also
+    # check the resolved stock entries for duplicates across buckets.
     collisions = []
     seen = {}
     for bucket in GAP_BUCKET_ORDER:
         for mod in STOCK_GAP_BUCKETS.get(bucket, set()):
-            if mod in seen and seen[mod] != bucket:
+            if mod in seen:
                 collisions.append((mod, seen[mod], bucket))
             seen[mod] = bucket
+    unresolved = [m for m in stock_entries if m not in builtin_hit and m not in gki_hit and m not in oot_hit]
+    resolved_mods = [bucket_of.get(m) for m in unresolved]
+    dupes = sorted({m for m in unresolved if unresolved.count(m) > 1})
+    if dupes:
+        collisions.extend((m, "duplicate_stock_entry", "unported") for m in dupes)
 
     gaps = sorted(bucket_of)
     buckets_out = []
@@ -494,6 +497,7 @@ def main() -> int:
             "license": license_,
             "aliases": aliases,
             "softdep": softdeps,
+            "prefixed_build_output": is_prefixed_copy(ko.name),
         })
 
     if failures:
@@ -505,6 +509,10 @@ def main() -> int:
 
     staged, deduped = deduplicate(staged, kos)
     staged.sort(key=lambda e: e["name"])
+    for e in staged:
+        e["canonical_name"] = e["name"]
+        e["source_module"] = os.path.basename(e["source"])
+        e["absorbed_from"] = None
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
