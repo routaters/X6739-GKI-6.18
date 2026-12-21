@@ -52,7 +52,7 @@ MODULE_VERSION("1.0");
 #define LEDS_MTK_DISP_NUM_CLOCKS			3U
 #define LEDS_MTK_DISP_DEFAULT_BRIGHTNESS	0x1000U
 #define LEDS_MTK_DISP_MAX_BRIGHTNESS		0xffffU
-#define LEDS_MTK_DISP_STRAP_MAGIC		0x6d746b5f6c65647364ULL /* "mtk_ledsd" */
+#define LEDS_MTK_DISP_STRAP_MAGIC		0x6d746b5f6c656473ULL /* "mtk_ledsd" */
 
 /*
  * Static, documented X6739 mtk_leds_disp constants. Vendor values, not runtime

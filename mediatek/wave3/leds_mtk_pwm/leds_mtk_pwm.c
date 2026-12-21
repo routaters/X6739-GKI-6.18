@@ -49,7 +49,7 @@ MODULE_VERSION("1.0");
 #define LEDS_MTK_PWM_DUTY_MAX			0xffU
 #define LEDS_MTK_PWM_DEFAULT_PERIOD		0x2710U
 #define LEDS_MTK_PWM_DEFAULT_DUTY		0x10U
-#define LEDS_MTK_PWM_STRAP_MAGIC		0x6d746b5f6c6564706dULL /* "mtk_ledspm" */
+#define LEDS_MTK_PWM_STRAP_MAGIC		0x6d746b5f6c656470ULL /* "mtk_ledspm" */
 
 /*
  * Static, documented X6739 PWM channel constants. Vendor values, not runtime
