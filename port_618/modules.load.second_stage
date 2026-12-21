@@ -1,0 +1,23 @@
+# Second-stage vendor_dlkm list. Wave3/status artifacts are placeholders, not production drivers.
+aee_aed.ko
+aee_hangdet.ko
+aee_rs.ko
+aw87xxx_main.ko
+bootprof.ko
+clkbuf.ko
+irq-dbg.ko
+leds_aw22xxx.ko
+leds_mtk.ko
+leds_mtk_disp.ko
+leds_mtk_pwm.ko
+log_store.ko
+mediatek.ko
+mmprofile.ko
+monitor_hang.ko
+mrdump.ko
+mtk-kpd.ko
+mtk-mmc-dbg.ko
+mtk-socinfo.ko
+mtk-swpm-perf-arm-pmu.ko
+mtk_printk_ctrl.ko
+pinctrl-mtk-common-v2_debug.ko
