@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - feat/build-full-image-4k
+      - main
+    paths:
+      - port_618/x6739_gki_618.fragment
+      - .github/workflows/build-gki-image-4k.yml
+  pull_request:
+    branches: [main]
     paths:
       - port_618/x6739_gki_618.fragment
       - .github/workflows/build-gki-image-4k.yml
@@ -51,7 +57,7 @@ jobs:
             /tmp/x6739-cfg/x6739_gki_618.fragment
           make -C "$SRC" O="$OUT" olddefconfig
 
-          grep -E '^CONFIG_(ARM64_4K_PAGES|PINCTRL_MT6893|MEDIATEK_WATCHDOG|MTK_SCPSYS|SCSI_UFS_MEDIATEK|SERIAL_8250_MT6577|MTK_UART_APDMA)=' "$OUT/.config"
+          grep -E '^CONFIG_(ARM64_4K_PAGES|PINCTRL_MT6893|MEDIATEK_WATCHDOG|MTK_SCPSYS|SCSI_UFS_MEDIATEK|SERIAL_8250_MT6577|MTK_UART_APDMA|MFD_MT6360|REGULATOR_MT6315|REGULATOR_MT6359|PHY_MTK_UFS)=' "$OUT/.config"
 
           make -C "$SRC" O="$OUT" -j"$(nproc)" Image
           ls -lh "$OUT/arch/arm64/boot/Image"

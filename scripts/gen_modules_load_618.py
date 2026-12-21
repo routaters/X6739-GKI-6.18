@@ -17,6 +17,8 @@ BUILTIN_MAP = {
     "mtk-pmic-wrap.ko": "CONFIG_MTK_PMIC_WRAP",
     "spmi-mtk-pmif.ko": "CONFIG_SPMI_MTK_PMIF",
     "mt6397.ko": "CONFIG_MFD_MT6397",
+    "mt6360-core.ko": "CONFIG_MFD_MT6360",
+    "mt6315-regulator.ko": "CONFIG_REGULATOR_MT6315",
     "mt6359p-regulator.ko": "CONFIG_REGULATOR_MT6359",
     "i2c-mt65xx.ko": "CONFIG_I2C_MT65XX",
     "spi-mt65xx.ko": "CONFIG_SPI_MT65XX",

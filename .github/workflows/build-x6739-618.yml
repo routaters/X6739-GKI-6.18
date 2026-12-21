@@ -206,7 +206,7 @@ jobs:
                                   'NOT FOUND')
               aligned = vermagic.startswith('6.18.32-4k')
               print(f'  vermagic={vermagic}; matches 6.18.32-4k={aligned}')
-              if vermagic != 'NOT FOUND' and not aligned:
+              if not aligned:
                   print(f'ERROR: unexpected vermagic: {path}')
                   failed = True
           if failed:

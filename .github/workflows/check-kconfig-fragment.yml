@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - feat/kconfig-fragment-check
+      - main
+    paths:
+      - port_618/x6739_gki_618.fragment
+      - .github/workflows/check-kconfig-fragment.yml
+  pull_request:
+    branches: [main]
     paths:
       - port_618/x6739_gki_618.fragment
       - .github/workflows/check-kconfig-fragment.yml
