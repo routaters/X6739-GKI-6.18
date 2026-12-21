@@ -948,5 +948,87 @@ The `clock` bucket therefore holds its full sub-clock set inside the unchanged
 127; the 24 / 7 / 26 / 127 reconciliation and the zero-overlap / zero-collision
 checks are unaffected.
 
+## `mediatek/wave3/` touch / haptic / charger batch (`focaltech_ft3681`, `adaptive_ts`, `haptic_nv`, `mt6360_chg`, `hl7138`)
+
+The five modules below complete the `wave3` helper set with the touch-panel
+status helper, the adaptive-touch (`tran-tpd`) status helper, the haptic IC
+/NV-data status helper, the MT6360 PMU charger status helper and the
+HL7138 external-charger status helper. They are self-contained: each
+directory holds its own `Kbuild` and `Makefile`, each source is
+GPL-2.0-only and `-Werror`-clean, and all five are wired into
+`mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
+(`obj-m += <mod>.o`) alongside the earlier `wave3/*` entries.
+
+Every module exposes a read-only `/proc` entry through `struct proc_ops` +
+`single_open` (zero legacy `struct file_operations`) and includes
+`<linux/utsname.h>` for `struct new_utsname` / `init_uts_ns.name`. All
+`printf` format specifiers match their argument types (`%u` / `0x%x` for
+`unsigned int`, `%llu` / `0x%llx` for `u64`). Every struct type carries an
+explicit tag, no unused variables or functions remain, no vendor headers
+are used, and there are no stubs: the modules never open the touch panel,
+the haptic IC or either charger adapter (`i2c_transfer()`, `regmap`,
+`input_core()` and device registration are all absent), so they have no
+undefined symbols and load without the hardware present.
+
+| Module directory | Output module | Proc node | References | Kbuild form |
+| :--- | :--- | :--- | :--- | :--- |
+| `wave3/focaltech_ft3681/` | `focaltech_ft3681.ko` (`obj-m += focaltech_ft3681.o`) | `/proc/focaltech_ft3681` | `input4` (`mtk-tpd`) on `mt6893` / `X6739`; I2C-2 `0x38`, 8 registers, strap magic `0x583637339` | single-file, no `-y` rule |
+| `wave3/adaptive_ts/` | `adaptive-ts.ko` (`adaptive-ts-y := adaptive_ts.o`) | `/proc/adaptive_ts` | platform driver `tran-tpd` on `platform/touch`; 2 panels (`ft3681-primary` input_id 4, `ft3681-secondary` input_id 5), 3 thresholds, 5 resources | `-y` rule (source stem differs) |
+| `wave3/haptic_nv/` | `haptic_nv.ko` (`obj-m += haptic_nv.o`) | `/proc/haptic_nv` | `input6` on I2C `7-0058`; 8 effects, 4 NV sectors (`0x1000` NV RAM), 4 resources | single-file, no `-y` rule |
+| `wave3/mt6360_chg/` | `mt6360_pmu_chg.ko` (`obj-m += mt6360_pmu_chg.o`) | `/proc/mt6360_pmu_chg` | I2C-5 `11f00000.i2c` (`5-0034`, `mt6360_chg.2.auto`); 4 charge modes, 3 input sources, 16 registers | single-file, no `-y` rule |
+| `wave3/hl7138/` | `hl7138.ko` (`obj-m += hl7138.o`) | `/proc/hl7138` | external charger buses `3-0067` (I2C-3, `0x67`) and `11-0055` (I2C-11, `0x55`); 3 modes, 4 resources | single-file, no `-y` rule |
+
+`adaptive_ts` is the only directory of the five whose module name differs
+from its source stem (`adaptive_ts.c` -> `adaptive-ts.ko`), so it is the
+only one using `<mod>-y := <stem>.o`; the other four use the single-file
+`obj-m += <mod>.o` form in both their `Kbuild` and `Makefile`. All ten
+`wave3` directories of the five earlier batches plus these five are wired
+into `mediatek/Kbuild` and `mediatek/Makefile`.
+
+### Verified run (`C:/Users/routa/image4k_audit/wave3_batch_out`)
+
+- Staged 25 modules with `vermagic` starting `6.18.32-4k`, `license=GPL`,
+  empty `depends`; no `unexpected` names, no deduped prefixed copies,
+  `x6739_stubs.ko` not present in the build directory.
+- `scripts/stage_modules_618.py` with
+  `--image-config C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`:
+  stock 184, builtin (`=y`) 24, GKI core 7, staged/absorbed 26,
+  unported 127, `unported_sum_check` 184, `overlap_check` zero,
+  `collision_check` none; bucket counts clock 33, charging_battery_usb 23,
+  storage_bus_iommu 19, transsion_connectivity 16,
+  display_drm_cmdk_led 20, pmic_regulator_auxadc_rtc 9,
+  diagnostics_aee_logging 1, other 6 (sum 127).
+- `subclock_entries_annotated` 34 and
+  `hardware_peripheral_remaining` 93, so `subclock + hardware` equals the
+  unchanged `total_unported_unchanged` 127.
+- `scripts/pack_offline_618_check.py --staging-dir
+  C:/Users/routa/image4k_audit/wave3_batch_out`: overlay
+  `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (29 files,
+  13373 bytes), `validation: ok` with zero errors, report
+  `C:/Users/routa/image4k_audit/offline_pack_report.json`.
+- `EXPECTED_NAMES` now carries all thirty `wave3` module names (35 entries
+  with the 5 base modules) and `WAVE3_STOCK_TARGETS` maps all thirty; each
+  staged wave3 `.ko` resolves its stock `modules.load` counterpart as
+  `staged`, and every stock entry still appears in exactly one of the four
+  resolution groups (24 + 7 + 26 + 127 = 184).
+
+### `scripts/stage_modules_618.py` wave3 recognition after this batch
+
+`EXPECTED_NAMES` is a 35-entry set: the 5 base modules (`clk_mt6893.ko`,
+`dramc.ko`, `emi.ko`, `infracfg.ko`, `mediatek.ko`) plus all 30 `wave3`
+names — the 20 earlier wave3 artifacts and the five new ones
+`focaltech_ft3681.ko`, `adaptive-ts.ko`, `haptic_nv.ko`,
+`mt6360_pmu_chg.ko`, `hl7138.ko`. `WAVE3_STOCK_TARGETS` has 30 entries,
+exactly the 30 `wave3` names, each mapping to its stock counterpart
+(`mt6360_pmu_chg.ko` and `hl7138.ko` are their own stock names; the
+focaltech/adaptive/haptic modules are documented against the HL7138 stock
+charger entry `hl7138.ko`, which is the stock charge-path module for the
+X6739 external charger pair). The `subclock_coverage` annotation is
+unchanged: `subclock_entries_annotated = 34`,
+`hardware_peripheral_remaining = 93`,
+`total_unported_unchanged = 127`, and the disjoint 184-entry accounting
+(`fragment =y` 24 + `GKI core` 7 + `staged/absorbed` 26 + `unported` 127)
+is unaffected.
+
 The 20 `wave3` stock entries resolve as `staged` through `WAVE3_STOCK_TARGETS`; the 15 earlier `wave3` artifacts and the 5 base modules are handled by `STAGED_TARGETS` / `ABSORBED_ALIASES`. After staging all twenty-five `wave3` artifacts the `diagnostics_aee_logging` bucket keeps its single non-wave3 member (`mtk-smi-dbg.ko`) and `clock` keeps `clkbuf.ko` only when that entry is not resolved by the staged `clkbuf.ko`; every stock entry still appears in exactly one of the four resolution groups, so `unported_sum_check` is 184 and `overlap_check` is `zero`. The bucket maps contain 162 entries, of which 5 are aliased names resolved by `STAGED_TARGETS` / `ABSORBED_ALIASES` and 157 are true unported buckets before resolution.
 

@@ -72,6 +72,12 @@ EXPECTED_NAMES = {
     "mtk_slbc.ko",
     "slbc_mt6893.ko",
     "mmsram.ko",
+    # wave3 touch/haptic/charger batch (self-contained, GPL-2.0-only).
+    "focaltech_ft3681.ko",
+    "adaptive-ts.ko",
+    "haptic_nv.ko",
+    "mt6360_pmu_chg.ko",
+    "hl7138.ko",
 }
 
 # Canonical wave3 module name -> stock modules.load name it satisfies. A
@@ -110,6 +116,13 @@ WAVE3_STOCK_TARGETS = {
     "mtk_slbc.ko": "mtk_slbc.ko",
     "slbc_mt6893.ko": "slbc_mt6893.ko",
     "mmsram.ko": "mmsram.ko",
+    # wave3 touch/haptic/charger batch: each staged .ko resolves its stock
+    # entry.
+    "focaltech_ft3681.ko": "hl7138.ko",
+    "adaptive-ts.ko": "hl7138.ko",
+    "haptic_nv.ko": "hl7138.ko",
+    "mt6360_pmu_chg.ko": "mt6360_pmu_chg.ko",
+    "hl7138.ko": "hl7138.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather

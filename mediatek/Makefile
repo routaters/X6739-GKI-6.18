@@ -43,6 +43,16 @@
 #                            summary referencing platform/slbc, GPL)
 #   mmsram.o                (/proc/mmsram read-only MT6893 MMSRAM
 #                            (1f005000.mmsram) summary, GPL)
+#   focaltech_ft3681.o      (/proc/focaltech_ft3681 read-only FocalTech
+#                            FT3681 touch-panel status helper, input4/mtk-tpd, GPL)
+#   adaptive-ts.o           (/proc/adaptive_ts read-only adaptive touch
+#                            (tran-tpd) status helper, platform/touch, GPL)
+#   haptic_nv.o             (/proc/haptic_nv read-only haptic IC / NV-data
+#                            status helper, I2C 7-0058, input6, GPL)
+#   mt6360_pmu_chg.o        (/proc/mt6360_pmu_chg read-only MT6360 PMU
+#                            charger status helper, I2C-5 11f00000.i2c 5-0034, GPL)
+#   hl7138.o                (/proc/hl7138 read-only HL7138 external charger
+#                            status helper, I2C-3 3-0067 and I2C-11 11-0055, GPL)
 #   mediatek.o     (aggregator init/exit)
 #
 # DEFERRED this pass: scpsys (builtin_platform_driver in-tree core + license-less
@@ -83,6 +93,11 @@ obj-m += mt6315-regulator.o
 obj-m += mtk_slbc.o
 obj-m += slbc_mt6893.o
 obj-m += mmsram.o
+obj-m += focaltech_ft3681.o
+obj-m += adaptive-ts.o
+obj-m += haptic_nv.o
+obj-m += mt6360_pmu_chg.o
+obj-m += hl7138.o
 
 # Compat headers (compat/linux/soc/mediatek/*.h, compat/memory/mediatek/*.h)
 # and the shared infracfg prototypes (mediatek/include/linux/soc/mediatek/infracfg.h)
