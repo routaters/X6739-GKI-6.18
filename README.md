@@ -113,6 +113,12 @@ All five are self-contained, `-Werror`-clean, `MODULE_LICENSE("GPL")`, `MODULE_D
 - `subclock_entries_annotated` 34 and `hardware_peripheral_remaining` 89, so `subclock + hardware` equals the unchanged `total_unported_unchanged` 123.
 - `scripts/pack_offline_618_check.py --staging-dir C:/Users/routa/image4k_audit/wave3_disp_led_audio_batch_out`: overlay `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio` (34 files, 15929 bytes), `validation: ok` with zero errors, report `C:/Users/routa/image4k_audit/offline_pack_report.json`.
 
+## CMDQ and GPU DTB status
+
+`CONFIG_MTK_CMDQ=y` and `CONFIG_MTK_CMDQ_MBOX=y` have been active since PR #43; the earlier notes describing them as not yet enabled are stale. This establishes the generic CMDQ and mailbox configuration only, not compatibility with every ColorOS vendor CMDQ extension.
+
+The X6739 flattened DTB records GCE/CMDQ mailbox nodes at `mailbox@10228000` and `mailbox@10318000`. The GPU nodes are `mali@13000000` (`compatible = "arm,mali-valhall"`) and `gpufreq@1020e000`. `CONFIG_DRM_PANFROST` is available in `config-6.18-4k` for future open-source GPU-driver evaluation; Panfrost is not a drop-in replacement for the ColorOS 16 `mali_kbase` driver.
+
 ## Repository Layout
 
 - `compat/` — Minimal compatibility headers bridging `5.10`/`6.6` vendor expectations to `6.18`.
