@@ -27,7 +27,7 @@
 #include <linux/of.h>
 #include <linux/platform_device.h>
 
-MODULE_LICENSE("GPL-2.0-only");
+MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("MT6893 (X6739) read-only EFUSE devinfo /proc helper");
 MODULE_VERSION("1.0");
 

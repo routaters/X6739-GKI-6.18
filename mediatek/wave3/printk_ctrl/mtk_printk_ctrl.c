@@ -26,7 +26,7 @@
 #include <linux/uaccess.h>
 #include <linux/string.h>
 
-MODULE_LICENSE("GPL-2.0-only");
+MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("MT6893 (X6739) runtime printk verbosity control");
 MODULE_VERSION("1.0");
 

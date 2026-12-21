@@ -27,7 +27,7 @@
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
 
-MODULE_LICENSE("GPL-2.0-only");
+MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("LK-X6739-kaeru.bin ramoops reservation /proc report");
 MODULE_VERSION("1.0");
 
