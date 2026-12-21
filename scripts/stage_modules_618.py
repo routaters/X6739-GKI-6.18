@@ -39,6 +39,24 @@ EXPECTED_NAMES = {
     "emi.ko",
     "infracfg.ko",
     "mediatek.ko",
+    # wave3 early-platform helpers (self-contained, GPL-2.0-only, no
+    # dependencies on the wave2 modules).
+    "bootprof.ko",
+    "nvmem_mtk-devinfo.ko",
+    "mtk-socinfo.ko",
+    "mtk_printk_ctrl.ko",
+    "log_store.ko",
+}
+
+# Canonical wave3 module name -> stock modules.load name it satisfies. A
+# staged wave3 .ko must also resolve its stock counterpart so the 184-entry
+# buckets stay disjoint and no wave3 entry lands in "unported".
+WAVE3_STOCK_TARGETS = {
+    "bootprof.ko": "bootprof.ko",
+    "nvmem_mtk-devinfo.ko": "nvmem_mtk-devinfo.ko",
+    "mtk-socinfo.ko": "mtk-socinfo.ko",
+    "mtk_printk_ctrl.ko": "mtk_printk_ctrl.ko",
+    "log_store.ko": "log_store.ko",
 }
 
 # Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather
@@ -372,12 +390,25 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
         cfg = BUILTIN_MAP.get(mod)
         if cfg and cfg in active:
             builtin_hit[mod] = cfg
-        elif mod in GKI_CORE_PROVIDED:
+            continue
+        if mod in GKI_CORE_PROVIDED:
             gki_hit[mod] = "gki_core"
-        elif STAGED_TARGETS.get(mod) in staged_names:
+            continue
+
+        # An absorbed alias only counts as satisfied when its canonical
+        # module is actually staged; otherwise it is still unported and must
+        # land in a bucket (resolving it unconditionally double-counts the
+        # stock entry and breaks the 184-entry sum check).
+        canonical = STAGED_TARGETS.get(mod)
+        if canonical is None and mod in ABSORBED_ALIASES:
+            canonical = ABSORBED_ALIASES[mod]
+        if canonical is not None and canonical in staged_names:
+            oot_hit[mod] = "staged" if canonical in STAGED_TARGETS else "absorbed_alias"
+            continue
+        if mod in WAVE3_STOCK_TARGETS and \
+                WAVE3_STOCK_TARGETS[mod] in staged_names:
             oot_hit[mod] = "staged"
-        elif mod in ABSORBED_ALIASES:
-            oot_hit[mod] = "absorbed_alias"
+            continue
 
     # Bucket assignment for every unresolved stock entry.
     bucket_of = {}
@@ -392,6 +423,9 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
                 placed = True
                 break
         if not placed:
+            # Not listed in any bucket map: still unported, but it must be
+            # counted exactly once or the 184-entry sum check breaks.
+            bucket_of[mod] = "unported"
             unclassified.append(mod)
 
     # The bucket tables are disjoint by construction; verify it, and also

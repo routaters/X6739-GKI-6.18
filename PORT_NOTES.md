@@ -379,7 +379,41 @@ request create/update/remove bookkeeping.
   `wave2/dvfsrc/` (still deferred from the active unified build, per the
   header-deferral note above).
 
-## `mediatek/wave3/bootprof/` — early boot platform helper (new)
+## `mediatek/wave3/` early-platform helpers (bootprof, devinfo, socinfo, printk_ctrl, log_store)
+
+All five are self-contained `GPL-2.0-only` out-of-tree modules for `android17-6.18`
+(`6.18.32-4k`, `CONFIG_ARM64_4K_PAGES=y`, aarch64), each with its own `Kbuild`
+and `Makefile`, built with `-Werror`. They share one contract:
+
+- procfs via `struct proc_ops` (`.proc_open`/`.proc_read`/`.proc_lseek`/
+  `.proc_write`/`.proc_release`) and `single_open`; no legacy
+  `struct file_operations` anywhere.
+- Every struct type is explicitly tagged (`struct proc_dir_entry`,
+  `struct platform_device`, `struct resource`, `struct proc_ops`, ...); no
+  untagged `struct`/`union` declarations.
+- Zero unused variables/parameters (`(void)v;` / `(void)file;` where the
+  callback signature requires it), `static` on every file-local symbol,
+  `MODULE_LICENSE`/`MODULE_DESCRIPTION`/`MODULE_VERSION` present.
+- No stubs, no synthetic markers, UTF-8 without BOM, LF line endings.
+
+| Module | Artifact | proc entry | Notes |
+| :--- | :--- | :--- | :--- |
+| `wave3/bootprof/` | `bootprof.ko` | `/proc/bootprof` | R/W phase marker + platform string; rejects `*ppos != 0` and unknown keys |
+| `wave3/devinfo/` | `nvmem_mtk-devinfo.ko` | `/proc/mtk_devinfo` | R/O; EFUSE geometry 0x1c000000/0x400 from a static resource; DT node `/dts/dtb_flat_0_64.dtb` read via `of_find_node_by_path()`; device registration failure degrades to DT-only instead of failing the load |
+| `wave3/socinfo/` | `mtk-socinfo.ko` | `/proc/mtk_socinfo` | R/O static metadata: `mt6893` / `X6739`, plus `init_uts_ns` release/version/machine |
+| `wave3/printk_ctrl/` | `mtk_printk_ctrl.ko` | `/proc/mtk_printk_ctrl` | R/W `level=<0-15>` / `lines=<0-64>`; bounded copy, `kstrtouint`, mutex-guarded, `-EINVAL` on out-of-range or bad key |
+| `wave3/log_store/` | `log_store.ko` | `/proc/pl_lk` | R/O LK `lk-X6739-kaeru.bin` ramoops reservation: 0x48090000, 0xe0000, pmsg 0x40000, console 0x40000 |
+
+All five are wired into `mediatek/Kbuild` (`wave3/<dir>/`) and `mediatek/Makefile`
+(`obj-m += <name>.o`) alongside `wave3/bootprof/`, and are recognized by
+`scripts/stage_modules_618.py` (see the staging section below).
+
+Devinfo probing note: the MMIO base is registered as a platform device
+resource (`mtk-devinfo`, 1 resource) and only ever *reported*, never written.
+If `platform_device_register_simple()` fails (no matching host/DRM context),
+`devinfo_pdev` is NULL and `/proc/mtk_devinfo` reports `mmio: absent` while
+init still returns 0 — so probing without hardware registers cannot crash or
+fail module load.
 
 `mediatek/wave3/bootprof/bootprof.c` is a minimal, self-contained
 `GPL-2.0-only` out-of-tree module that exposes `/proc/bootprof` (read/write)
@@ -480,7 +514,27 @@ Full zero-overlap membership (sorted within each bucket):
 
 Grand total: 24 built-in + 6 absorbed aliases (3 distinct OOT `.ko`) + 7 GKI core + 147 remaining = **184** stock entries.
 
-`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko, emi.ko, infracfg.ko, mediatek.ko.
+With all five wave3 modules staged (`bootprof.ko`, `nvmem_mtk-devinfo.ko`,
+`mtk-socinfo.ko`, `mtk_printk_ctrl.ko`, `log_store.ko`), those same five stock
+entries resolve to the staged modules, so the reconciliation becomes:
+
+| Bucket | Count |
+|---|---|
+| satisfied by fragment `=y` | 24 |
+| satisfied by GKI core | 7 |
+| satisfied by staged / absorbed OOT | 11 (6 base + 5 wave3) |
+| unported (still lacking a `6.18.32-4k` source) | 142 |
+| **sum** | **184** (zero overlap, zero collision) |
+
+The five wave3 stock entries sit in the `diagnostics_aee_logging` (2),
+`display_drm_cmdk_led` (1: `nvmem_mtk-devinfo.ko`), `transsion_connectivity`
+(1: `mtk-socinfo.ko`) and `other` (1: `mtk_printk_ctrl.ko`) bucket maps; after
+staging they are removed from `unported_modules` and reported under
+`oot_staged_or_absorbed` with reason `staged`.
+
+`modules.load.618-4k` (OOT output) contains exactly: clk_mt6893.ko, dramc.ko,
+emi.ko, infracfg.ko, mediatek.ko, plus the five wave3 artifacts when they are
+present in the build directory.
 
 ## `scripts/stage_modules_618.py` — 6.18.32-4k Module Staging (verified)
 
@@ -502,8 +556,9 @@ The script also:
   section.
 - **Emits `unported_vendor_gaps.json`** classifying every remaining stock
   `modules.load` entry not satisfied by `port_618/x6739_gki_618.fragment`
-  (`=y`), the 5 staged `6.18.32-4k` `.ko` modules (plus the absorbed
-  aliases `clk-common.ko`, `emi-mpu.ko`, `mtk-emi.ko`), or the GKI core
+  (`=y`), the staged `6.18.32-4k` `.ko` modules (the five wave2 modules plus
+  the five wave3 helpers, plus the absorbed aliases `clk-common.ko`,
+  `emi-mpu.ko`, `mtk-emi.ko`), or the GKI core
   (`zram.ko`, `zsmalloc.ko`, `system_heap.ko`, `kfifo_buf.ko`,
   `cfg80211.ko`, `mac80211.ko`, `cqhci.ko`) into deterministic subsystem
   buckets with exact counts that sum to 184 with zero overlap.
@@ -521,10 +576,41 @@ Defaults: `--stock-load` = the stock `vendor_ramdisk` `modules.load`,
 `C:/Users/routa/image4k_audit/staging_618_4k/lib/modules`.
 
 Validated set: `clk_mt6893.ko`, `dramc.ko`, `emi.ko`, `infracfg.ko`,
-`mediatek.ko`. `x6739_stubs.ko` is excluded (in-tree helper object, not a
-loadable module). The build output copy `android17-6.18_mediatek.ko` is
-deduplicated onto `mediatek.ko` (same SHA-256
+`mediatek.ko`, plus `bootprof.ko`, `nvmem_mtk-devinfo.ko`, `mtk-socinfo.ko`,
+`mtk_printk_ctrl.ko`, `log_store.ko`. `x6739_stubs.ko` is excluded (in-tree
+helper object, not a loadable module). The build output copy
+`android17-6.18_mediatek.ko` is deduplicated onto `mediatek.ko` (same SHA-256
 `263495d4f8202a1faf6846e13f00b96f748e59bd4111f398d594c65bf19f8a21`).
+
+### wave3 recognition and the 184-entry accounting fix
+
+`EXPECTED_NAMES` now includes all five wave3 artifacts, and
+`WAVE3_STOCK_TARGETS` maps each staged wave3 `.ko` to its stock
+`modules.load` counterpart so those entries resolve as `staged` instead of
+falling into `unported`. Two correctness fixes were required:
+
+1. `ABSORBED_ALIASES` entries used to be reported as satisfied unconditionally.
+   When the canonical module (e.g. `emi.ko`, `mtk_dramc.ko`) is **not** staged,
+   those stock entries are still unported; resolving them anyway made
+   `unported_sum_check` 183/184 and `overlap_check` report `OVERLAP`. Aliases
+   now only count when their canonical target is staged.
+2. Any unresolved stock entry missing from every bucket map now lands in an
+   explicit `unported` bucket instead of being dropped, so the sum cannot
+   silently short-change 184.
+
+Verified matrix (real script functions, 184 stock entries):
+
+| Staged set | builtin | GKI | staged/absorbed | unported | sum | overlap |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| none | 24 | 7 | 0 | 153 | 184 | zero |
+| wave2 five only | 24 | 7 | 6 | 147 | 184 | zero |
+| wave3 five only | 24 | 7 | 5 | 148 | 184 | zero |
+| wave3 five + wave2 five | 24 | 7 | 11 | 142 | 184 | zero |
+
+End-to-end CLI check with a build directory containing the five wave3
+artifacts (copied real `.ko` renamed to the wave3 names): staged 10,
+deduped 1, stock 184, `24 + 7 + 11 + 142 = 184`, `overlap check: zero`,
+bucket counts 34/25/20/16/20/11/8/8.
 
 ### Verified run (build `C:/Users/routa/run43_audit/unified-build`)
 
