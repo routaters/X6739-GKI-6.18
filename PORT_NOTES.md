@@ -379,6 +379,53 @@ request create/update/remove bookkeeping.
   `wave2/dvfsrc/` (still deferred from the active unified build, per the
   header-deferral note above).
 
+## `mediatek/wave3/bootprof/` — early boot platform helper (new)
+
+`mediatek/wave3/bootprof/bootprof.c` is a minimal, self-contained
+`GPL-2.0-only` out-of-tree module that exposes `/proc/bootprof` (read/write)
+for early boot profiling on the MT6893 (X6739) target.
+
+- Linux 6.18 API: uses `struct proc_ops` (`.proc_open`/`.proc_read`/
+  `.proc_lseek`/`.proc_write`/`.proc_release`) and `single_open`; there is
+  **no** legacy `struct file_operations` on procfs and no `module_platform_*`
+  driver, so it has no undefined symbols beyond core procfs/kernel APIs.
+- State: an atomic phase counter (0-65535, `phase=N`) and a platform string
+  (`platform=mt6893-x6739`, overridable via write). Writes accept
+  `phase=<int>` and `platform=<string>` and reject other keys/`*ppos != 0`
+  with `-EINVAL`.
+- Wired into `mediatek/Kbuild` (`wave3/bootprof/`) and `mediatek/Makefile`
+  (`obj-m += bootprof.o`); per-directory `Makefile`/`Kbuild` declare
+  `obj-m += bootprof.o`.
+- No stubs, no synthetic markers, UTF-8 without BOM, LF line endings.
+
+## `config-6.18-4k` cross-check of the stock gap inventory
+
+Cross-checked every entry in `other`, `diagnostics_aee_logging` and
+`storage_bus_iommu` (plus the full `BUILTIN_MAP`) against
+`C:/Users/routa/image4k_audit/x6739-Image-6.18-4k/config-6.18-4k`:
+
+- All **24** `BUILTIN_MAP` symbols are `=y` in the full 4k image config,
+  covering the stock entries for: `CONFIG_MTK_IOMMU`, `CONFIG_MMC_MTK`,
+  `CONFIG_SCSI_UFS_MEDIATEK`, `CONFIG_USB_XHCI_MTK`, `CONFIG_MTK_SCPSYS`,
+  `CONFIG_MTK_SCPSYS_PM_DOMAINS`, `CONFIG_MTK_DVFSRC`,
+  `CONFIG_REGULATOR_MTK_DVFSRC`, `CONFIG_MTK_PMIC_WRAP`, `CONFIG_MTK_SMI`,
+  `CONFIG_MTK_UART_APDMA`, `CONFIG_MEDIATEK_WATCHDOG`, `CONFIG_RESET_TI_SYSCON`,
+  `CONFIG_PINCTRL_MT6893` (x2: `pinctrl-mtk-v2.ko`, `pinctrl-mt6885.ko`),
+  `CONFIG_SERIAL_8250_MT6577`, `CONFIG_USB_MTU3`, `CONFIG_MFD_MT6397`,
+  `CONFIG_REGULATOR_MT6359`, `CONFIG_I2C_MT65XX`, `CONFIG_SPI_MT65XX`,
+  `CONFIG_PHY_MTK_UFS`, `CONFIG_PHY_MTK_TPHY`, `CONFIG_SPMI_MTK_PMIF`.
+- `CONFIG_MTK_DEVINFO` and `CONFIG_MTK_SOCINFO` are **absent** from the
+  4k image config, so `mtk-socinfo.ko` and the devinfo-backed entries truly
+  lack built-in support and remain unported.
+- `CONFIG_HW_RANDOM_MTK`, `CONFIG_MMC_CQHCI` and `CONFIG_BLK_DEV_RAM` are
+  `=y` in the image but have no corresponding stock `modules.load` entry, so
+  they do not change the 184-entry accounting.
+
+The staging script accepts `--image-config <path>` and merges the image
+config's `=y` symbols into the active set so a stock entry built into the
+image is classified without duplicating `BUILTIN_MAP`; buckets stay disjoint
+and the total stays 184.
+
 ## Deterministic 184-entry `modules.load` Breakdown (6.18.32-4k, zero overlap)
 
 - Source: `C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load`, **184** non-comment lines, **184** unique names (no duplicate entries).
@@ -489,10 +536,12 @@ deduplicated onto `mediatek.ko` (same SHA-256
 - Stock accounting: 184 entries, 24 satisfied by `=y` in
   `port_618/x6739_gki_618.fragment`, 7 GKI core, 6 staged/absorbed,
   **147 unported vendor gaps**. Buckets:
-  clock 34, charging_battery_usb 26, storage_bus_iommu 19,
+  clock 34, charging_battery_usb 25, storage_bus_iommu 20,
   transsion_connectivity 17, display_drm_cmdk_led 21,
   pmic_regulator_auxadc_rtc 11, diagnostics_aee_logging 10, other 9
-  (sum = 147, zero overlap, zero collision).
+  (sum = 147, zero overlap, zero collision). These are the counts produced
+  by the current explicit `STOCK_GAP_BUCKETS` maps in the script (an older
+  note recorded charging 26 / storage 19 from a previous bucket revision).
 - Generated outputs (`modules.load`, `modules.dep`, `modules.alias`,
   `modules.softdep`, `staging_manifest.json`, `unported_vendor_gaps.json`)
   are LF, UTF-8 without BOM, trailing newline, sorted; every staged `.ko`
@@ -513,10 +562,17 @@ strictly offline and never touches the stock dump under
   `C:/Users/routa/image4k_audit/overlay_618_4k_modules.cpio`.
 - Validates `C:/Users/routa/image4k_audit/run3/Image-6.18-4k` (`ARMd`,
   `4 KB` page flag, uncompressed size, `image_size`) against the stock
-  `boot.img` (`ANDROID!` v4) and `vendor_boot.img` (`VNDRBOOT` v3) memory
-  bounds: `kernel_addr = 0x40080000`, `dtb_addr = tags_addr = 0x47c80000`,
+  `boot.img` and `vendor_boot.img` memory bounds: `kernel_addr = 0x40080000`,
   `ramdisk_addr = 0x51100000`, `cmdline = bootopt=64S3,32N2,64N2`,
   verifying zero address overlap.
+- Header parsing uses the layouts of the actual stock images: `boot.img`
+  carries the legacy `boot_img_hdr` v0 (`kernel_size` @0x08, `ramdisk_addr`/
+  header-size @0x14 = `0x630`, `page_size` @0x1C defaulting to 4096) and
+  `vendor_boot.img` is `VNDRBOOT` v3 (`kernel_addr` @0x10, `ramdisk_addr`
+  @0x14, cmdline @0x1C). The v4 field offsets previously hardcoded here did
+  not match these images and produced bogus values, so the parsers now read
+  the real layouts and report `kernel_size = 19630219` for the stock
+  `boot.img`.
 - Writes `C:/Users/routa/image4k_audit/offline_pack_report.json`.
 
 ```

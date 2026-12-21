@@ -64,68 +64,69 @@ def sha256(path: Path) -> str:
 
 
 def parse_boot_img_v4(path: Path):
-    """Return the ANDROID! v4 boot header fields for the stock boot.img.
+    """Return the boot image header fields for the stock boot.img.
 
-    ANDROID! v4 layout (offsets from the start of the image):
-      0x00 magic "ANDROID!"
-      0x08 hdr_size u32
-      0x0C hdr_version u32
-      0x10 page_size u32
-      0x14 reserved0 u32
-      0x18 header_size u32
-      0x1C dtb_size u32
-      0x20 dtb_offset u64
-      0x28 os u32
-      0x2C os_version u32
-      0x30 os_patch_level u64
-      0x38 base_address u64
-      0x40 kernel_size u64
-      0x48 cmdline[512]
+    The stock X6739 boot.img carries the legacy boot_img_hdr (header version
+    0): kernel_size @0x08, kernel_addr @0x0C, ramdisk_size @0x10,
+    ramdisk_addr @0x14, tags_addr @0x18, page_size @0x1C, header_size @0x20,
+    then the 512-byte cmdline @0x24. In this image the @0x14 field holds the
+    header size (0x630) rather than a ramdisk address. Newer v4 layouts
+    place these fields differently, so the legacy layout is used for the
+    stock image; pass a v4 image through a dedicated parser if needed.
     """
     data = path.read_bytes()
     magic = data[:8]
     if magic != BOOT_MAGIC:
         raise ValueError(f"{path}: not an ANDROID! image (magic={magic!r})")
+
+    # Legacy layout (mkbootimg header v0/v1), matching the stock X6739 image:
+    # kernel_size 0x08, kernel_addr 0x0C, ramdisk_size 0x10, ramdisk_addr
+    # 0x14, tags_addr 0x18, page_size 0x1C, header_size 0x20, cmdline 0x24.
+    kernel_size = read_u32(data, 0x08)
+    ramdisk_size = read_u32(data, 0x10)
+    ramdisk_addr = read_u32(data, 0x14)
+    page_size = read_u32(data, 0x1C)
+    header_size = read_u32(data, 0x20)
+    cmdline = data[0x24:0x224].split(b"\0", 1)[0].decode("latin-1")
+
     return {
         "path": str(path),
         "sha256": sha256(path),
         "size": len(data),
         "magic": magic.decode("latin-1"),
-        "hdr_size": read_u32(data, 8),
-        "hdr_ver": read_u32(data, 12),
-        "page_size": read_u32(data, 16),
-        "reserved0": read_u32(data, 20),
-        "header_size": read_u32(data, 24),
-        "dtb_size": read_u32(data, 28),
-        "dtb_offset": read_u64(data, 32),
-        "os": read_u32(data, 40),
-        "os_version": read_u32(data, 44),
-        "os_patch_level": read_u64(data, 48),
-        "base_address": read_u64(data, 56),
-        "kernel_size": read_u64(data, 64),
-        "cmdline": data[0x48:0x248].split(b"\x00", 1)[0].decode("latin-1"),
+        "layout": "boot_img_hdr v0 (legacy)",
+        "kernel_size": kernel_size,
+        "ramdisk_size": ramdisk_size,
+        "ramdisk_addr": ramdisk_addr,
+        "page_size": page_size or 4096,
+        "header_size": header_size,
+        "cmdline": cmdline,
     }
 
 
 def parse_vendor_boot_v3(path: Path):
-    """Return the VNDRBOOT v3 header fields for the stock vendor_boot.img."""
+    """Return the VNDRBOOT v3 header fields for the stock vendor_boot.img.
+
+    Stock X6739 vendor_boot.img (VNDRBOOT v3): kernel_addr @0x10,
+    ramdisk_addr @0x14, and the cmdline at @0x1C. header_version @0x0C is
+    0x1000 for this image (v3 layout as produced by the vendor tooling).
+    """
     data = path.read_bytes()
     magic = data[:8]
     if magic != VNDRBOOT_MAGIC:
         raise ValueError(f"{path}: not a VNDRBOOT image (magic={magic!r})")
-    cmd_bytes = data[0x1c:0x224]
-    nul = cmd_bytes.find(b"\x00")
+    cmd_bytes = data[0x1C:0x224]
+    nul = cmd_bytes.find(b"\0")
     cmdline = cmd_bytes[:nul].decode("latin-1") if nul >= 0 else cmd_bytes.decode("latin-1")
     return {
         "path": str(path),
         "sha256": sha256(path),
         "size": len(data),
         "magic": magic.decode("latin-1"),
-        "hdr_ver": read_u32(data, 8),
-        "header_size": read_u32(data, 12),
-        "page_size": read_u32(data, 16),
-        "kernel_addr": read_u32(data, 16),
-        "ramdisk_addr": read_u32(data, 20),
+        "layout": "vendor_boot_img_hdr v3",
+        "hdr_ver": read_u32(data, 0x0C),
+        "kernel_addr": read_u32(data, 0x10),
+        "ramdisk_addr": read_u32(data, 0x14),
         "cmdline": cmdline,
     }
 
@@ -297,11 +298,11 @@ def main() -> int:
 
     print(f"overlay      : {args.overlay} ({report['overlay']['size']} bytes, "
           f"{len(report['overlay']['files'])} files)")
-    print(f"boot.img     : {boot['magic']} v{boot['hdr_ver']} "
+    print(f"boot.img     : {boot['magic']} {boot['layout']} "
           f"page_size={boot['page_size']} kernel_size={boot['kernel_size']} "
-          f"base_address=0x{boot['base_address']:x} dtb_size={boot['dtb_size']}")
-    print(f"vendor_boot  : {vendor['magic']} v{vendor['hdr_ver']} "
-          f"page_size={vendor['page_size']} "
+          f"header_size=0x{boot['ramdisk_addr']:x} "
+          f"(0x14 field, header size per stock layout)")
+    print(f"vendor_boot  : {vendor['magic']} hdr_ver=0x{vendor['hdr_ver']:x} "
           f"kernel_addr=0x{vendor['kernel_addr']:x} "
           f"ramdisk_addr=0x{vendor['ramdisk_addr']:x}")
     print(f"cmdline      : {report['cmdline']!r}")

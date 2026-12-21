@@ -23,6 +23,7 @@ display, or peripheral stability on hardware.
 | INFRACFG | `mediatek/wave2/infracfg/` | Builds & passes `modpost` (`4k`) |
 | Legacy diagnostic stubs | `mediatek/x6739_stubs.c` | Excluded from build (21 unreferenced; 5 `mmprofile_*` behind disabled `CONFIG_MMPROFILE`) |
 | Clocks (`mt6893`) | `mediatek/wave2/clk/` | Builds & exports 59 symbols (`4k`, `clk_mt6893.ko`) |
+| Boot profiling | `mediatek/wave3/bootprof/` | Builds as `bootprof.ko`; exposes `/proc/bootprof` (`struct proc_ops`, 6.18) |
 | DVFSRC | `mediatek/wave2/dvfsrc/` | Deferred (uses removed pre-5.10 `pm_qos_*` class/notifier APIs) |
 | SCPSYS | `mediatek/wave2/scpsys/` | Deferred (uses `builtin_platform_driver()`, in-tree core) |
 | Full kernel image (4k) | `.github/workflows/build-gki-image-4k.yml` | Builds `Image-6.18-4k` (`45,918,720` bytes, `31/31` fragment options `=y`) |
@@ -39,7 +40,10 @@ display, or peripheral stability on hardware.
   stages compiled `6.18.32-4k` `.ko` files with `modules.load`,
   `modules.dep`, `modules.alias`, `modules.softdep`,
   `staging_manifest.json` and `unported_vendor_gaps.json` into an external
-  directory, deduplicating prefixed build copies onto their canonical names)
+  directory, deduplicating prefixed build copies onto their canonical names,
+  and (with `--image-config config-6.18-4k`) classifying stock entries by the
+  `=y` symbols in the full 4k image config while keeping the buckets disjoint
+  and summing to the 184-entry stock total)
   and `pack_offline_618_check.py` (builds a deterministic SVR4 `newc` cpio
   overlay of the staged modules and validates `Image-6.18-4k` against the
   stock `boot.img` / `vendor_boot.img` memory bounds, writing an offline pack

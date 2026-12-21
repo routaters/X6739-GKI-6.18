@@ -170,6 +170,13 @@ BUILTIN_MAP = {
     "mtk_iommu.ko": "CONFIG_MTK_IOMMU",
 }
 
+# stock modules.load entry -> Kconfig symbol confirmed enabled (=y) in the
+# FULL 4k image config (config-6.18-4k). Kept disjoint from BUILTIN_MAP so a
+# module is never double-counted; entries here must be verified against the
+# image config before being added.
+IMAGE_CONFIG_MAP = {
+}
+
 GAP_BUCKET_ORDER = [
     "clock",
     "charging_battery_usb",
@@ -337,7 +344,8 @@ def parse_alias_softdep(entries):
     return sorted(aliases), sorted(softdeps), deps, license_, vermagic
 
 
-def build_gap_inventory(stock_entries, staged, deduped, active, out_dir):
+def build_gap_inventory(stock_entries, staged, deduped, active, out_dir,
+                        image_config=None):
     """Classify every stock modules.load entry not satisfied by =y/staged/GKI.
 
     Returns the unported_vendor_gaps.json document. Counts are exact and the
@@ -417,6 +425,7 @@ def build_gap_inventory(stock_entries, staged, deduped, active, out_dir):
     document = {
         "target": "android17-6.18 / 6.18.32-4k",
         "source_load": "stock vendor_ramdisk modules.load",
+        "image_config": str(image_config) if image_config else None,
         "stock_entries_total": len(stock_entries),
         "satisfied_by_fragment_builtin": len(builtin_hit),
         "satisfied_by_gki_core": len(gki_hit),
@@ -451,6 +460,10 @@ def main() -> int:
     ap.add_argument("--stock-load", type=Path,
                     default=Path("C:/Users/routa/Downloads/x6739_unpack/vendor_ramdisk/lib/modules/modules.load"))
     ap.add_argument("--fragment", type=Path, default=Path("port_618/x6739_gki_618.fragment"))
+    ap.add_argument("--image-config", type=Path, default=None,
+                    help="optional full 4k image config (e.g. config-6.18-4k); "
+                         "its =y symbols are merged into the active set so "
+                         "stock entries built into the image are classified")
     ap.add_argument("--out-dir", type=Path,
                     default=Path("C:/Users/routa/image4k_audit/staging_618_4k/lib/modules"))
     args = ap.parse_args()
@@ -463,6 +476,14 @@ def main() -> int:
         return 2
 
     active = load_active_configs(args.fragment)
+    if args.image_config is not None:
+        if not args.image_config.is_file():
+            print(f"error: --image-config not found: {args.image_config}",
+                  file=sys.stderr)
+            return 2
+        active |= load_active_configs(args.image_config)
+        print(f"image config      : {args.image_config} "
+              f"({len(active)} active symbols merged)")
     kos = find_kos(args.build_dir)
     if not kos:
         print(f"error: no .ko files under {args.build_dir}", file=sys.stderr)
@@ -524,7 +545,13 @@ def main() -> int:
     copied_sha = {}
     for e in staged:
         src = next(p for p in kos if p.name == e["name"])
-        shutil.copyfile(src, args.out_dir / e["name"])
+        dst = args.out_dir / e["name"]
+        if src.resolve() == dst.resolve():
+            # --build-dir == --out-dir: the .ko is already in place.
+            copied.append(e["name"])
+            copied_sha[e["name"]] = e["sha256"]
+            continue
+        shutil.copyfile(src, dst)
         copied.append(e["name"])
         copied_sha[e["name"]] = e["sha256"]
 
@@ -570,7 +597,8 @@ def main() -> int:
             for line in args.stock_load.read_text(encoding="utf-8", errors="replace").splitlines()
             if line.strip() and not line.strip().startswith("#")
         ]
-    gaps_doc = build_gap_inventory(stock_entries, staged, deduped, active, args.out_dir)
+    gaps_doc = build_gap_inventory(stock_entries, staged, deduped, active,
+                                args.out_dir, args.image_config)
 
     manifest = {
         "target": "android17-6.18 / 6.18.32-4k",
@@ -579,6 +607,7 @@ def main() -> int:
         "out_dir": str(args.out_dir),
         "stock_load": str(args.stock_load),
         "fragment": str(args.fragment),
+        "image_config": str(args.image_config) if args.image_config else None,
         "staged": len(staged),
         "excluded": sorted(EXCLUDE_NAMES & {p.name for p in kos}),
         "unexpected": sorted(e["name"] for e in staged if e["name"] not in EXPECTED_NAMES),

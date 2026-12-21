@@ -32,6 +32,7 @@ on:
       - chore/consolidate-dvfsrc-audit-and-headers
       - feat/stage-vendor-modules-618
       - feat/complete-offline-618-packaging
+      - feat/wave3-early-platform-batch
 
 jobs:
   lint:
