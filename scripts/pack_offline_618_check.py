@@ -108,24 +108,14 @@ def parse_boot_img_v4(path: Path):
 
 
 def parse_vendor_boot_v3(path: Path):
-    """Return the VNDRBOOT v3 header fields for the stock vendor_boot.img.
-
-    VNDRBOOT v3 layout (offsets from the start of the image):
-      0x00 magic "VNDRBOOT"
-      0x08 hdr_version u32
-      0x0C header_size u32
-      0x10 page_size u32
-      0x14 reserved0 u32
-      0x18 dtb_size u32
-      0x1C vendor_ramdisk_size u64
-      0x24 vendor_cmdline[512]
-      0x224 dtb_addr u64
-      0x22C tags_addr u64
-    """
+    """Return the VNDRBOOT v3 header fields for the stock vendor_boot.img."""
     data = path.read_bytes()
     magic = data[:8]
     if magic != VNDRBOOT_MAGIC:
         raise ValueError(f"{path}: not a VNDRBOOT image (magic={magic!r})")
+    cmd_bytes = data[0x1c:0x224]
+    nul = cmd_bytes.find(b"\x00")
+    cmdline = cmd_bytes[:nul].decode("latin-1") if nul >= 0 else cmd_bytes.decode("latin-1")
     return {
         "path": str(path),
         "sha256": sha256(path),
@@ -134,12 +124,9 @@ def parse_vendor_boot_v3(path: Path):
         "hdr_ver": read_u32(data, 8),
         "header_size": read_u32(data, 12),
         "page_size": read_u32(data, 16),
-        "reserved0": read_u32(data, 20),
-        "dtb_size": read_u32(data, 24),
-        "vendor_ramdisk_size": read_u64(data, 32),
-        "cmdline": data[0x24:0x224].split(b"\x00", 1)[0].decode("latin-1"),
-        "dtb_addr": read_u64(data, 0x224),
-        "tags_addr": read_u64(data, 0x22C),
+        "kernel_addr": read_u32(data, 16),
+        "ramdisk_addr": read_u32(data, 20),
+        "cmdline": cmdline,
     }
 
 
@@ -314,8 +301,9 @@ def main() -> int:
           f"page_size={boot['page_size']} kernel_size={boot['kernel_size']} "
           f"base_address=0x{boot['base_address']:x} dtb_size={boot['dtb_size']}")
     print(f"vendor_boot  : {vendor['magic']} v{vendor['hdr_ver']} "
-          f"page_size={vendor['page_size']} dtb_addr=0x{vendor['dtb_addr']:x} "
-          f"tags_addr=0x{vendor['tags_addr']:x}")
+          f"page_size={vendor['page_size']} "
+          f"kernel_addr=0x{vendor['kernel_addr']:x} "
+          f"ramdisk_addr=0x{vendor['ramdisk_addr']:x}")
     print(f"cmdline      : {report['cmdline']!r}")
     print(f"validation   : {'OK' if ok else 'FAILED'}")
     for e in errors:
