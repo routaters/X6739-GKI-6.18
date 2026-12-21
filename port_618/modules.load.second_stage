@@ -15,6 +15,7 @@ mediatek.ko
 mmprofile.ko
 monitor_hang.ko
 mrdump.ko
+mtk_disp_notify.ko
 mtk-kpd.ko
 mtk-mmc-dbg.ko
 mtk-socinfo.ko
