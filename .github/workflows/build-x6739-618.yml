@@ -31,6 +31,7 @@ on:
       - dvfsrc/bind-real-dramc-steps-freq
       - chore/consolidate-dvfsrc-audit-and-headers
       - feat/stage-vendor-modules-618
+      - feat/complete-offline-618-packaging
 
 jobs:
   lint:

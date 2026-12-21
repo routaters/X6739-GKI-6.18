@@ -3,11 +3,15 @@
 """Stage compiled 6.18.32-4k kernel modules into an external directory.
 
 Validates every discovered .ko by parsing its ELF .modinfo section directly
-(vermagic must start with 6.18.32-4k), copies it into --out-dir, and writes a
-deterministic modules.load, modules.dep and staging_manifest.json.
+(vermagic must start with 6.18.32-4k), deduplicates prefixed build-action
+copies against their canonical basename, copies the survivors into --out-dir,
+and writes deterministic modules.load, modules.dep, modules.alias,
+modules.softdep, staging_manifest.json and unported_vendor_gaps.json.
 
 Used by the X6739 android17-6.18 / 6.18.32-4k ports so the staged vendor
 modules never mix with the stock 5.10 modules.load in the vendor_ramdisk.
+
+Exit codes: 0 success, 1 validation failure, 2 input error.
 """
 
 import argparse
@@ -37,7 +41,145 @@ EXPECTED_NAMES = {
     "mediatek.ko",
 }
 
-MODINFO_RE = re.compile(rb"^[A-Za-z_][A-Za-z0-9_]*=[^\x00\n]*", re.MULTILINE)
+# Prefixes that mark a build-action output copy (e.g. "android17-6.18_") rather
+# than the canonical module name produced by the kernel build.
+PREFEX_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*_(?=[A-Za-z0-9].*\.ko$)")
+
+# module name -> canonical name it aliases to (absorbed aliases). Used both to
+# dedupe staged copies and to record absorption in the gap inventory.
+ABSORBED_ALIASES = {
+    "clk-common.ko": "clk_mt6893.ko",
+    "clk-mt6893.ko": "clk_mt6893.ko",
+    "mtk_dramc.ko": "dramc.ko",
+    "emi-mpu.ko": "emi.ko",
+    "mtk-emi.ko": "emi.ko",
+}
+
+# Remaining stock modules.load entries classified by subsystem bucket. The
+# mapping is explicit (no keyword guessing) so counts are exact and the buckets
+# never overlap. Any stock entry not resolvable here lands in "unclassified".
+STOCK_GAP_BUCKETS = {
+    "clock": {
+        "clk-common.ko", "clk-mt6893.ko", "clk-mt6893-pg.ko",
+        "clk-mt6893-apu0.ko", "clk-mt6893-apu1.ko", "clk-mt6893-apu2.ko",
+        "clk-mt6893-apuc.ko", "clk-mt6893-apum0.ko", "clk-mt6893-apum1.ko",
+        "clk-mt6893-apuv.ko", "clk-mt6893-audsys.ko", "clk-mt6893-cam_m.ko",
+        "clk-mt6893-cam_ra.ko", "clk-mt6893-cam_rb.ko", "clk-mt6893-cam_rc.ko",
+        "clk-mt6893-imgsys1.ko", "clk-mt6893-imgsys2.ko",
+        "clk-mt6893-impc.ko", "clk-mt6893-impe.ko", "clk-mt6893-impn.ko",
+        "clk-mt6893-imps.ko", "clk-mt6893-ipe.ko", "clk-mt6893-mdp.ko",
+        "clk-mt6893-mfgcfg.ko", "clk-mt6893-mm.ko", "clk-mt6893-scp_adsp.ko",
+        "clk-mt6893-vde1.ko", "clk-mt6893-vde2.ko", "clk-mt6893-ven1.ko",
+        "clk-mt6893-ven2.ko", "clk-bringup.ko", "clk-fmeter-mt6893.ko",
+        "clk-chk-mt6893.ko", "pd-chk-mt6893.ko", "clkbuf.ko",
+        "clk-mt6893.ko", "mtk-dvfsrc-devfreq.ko",
+    },
+    "charging_battery_usb": {
+        "adapter_class.ko", "charger_class.ko", "extcon-mtk-usb.ko",
+        "hl7138.ko", "mt6359p_battery.ko", "mtk_charger_algorithm_class.ko",
+        "mtk_charger_framework.ko", "mtk_chg_type_det.ko",
+        "mtk_pd_adapter.ko", "mtk_pd_charging.ko", "mtk_pep.ko",
+        "mtk_pep20.ko", "mtk_pep40.ko", "mtk_pep50.ko", "pd_dbg_info.ko",
+        "prop_ta_class.ko", "rt_pd_manager.ko", "tcpc_class.ko",
+        "tcpc_mt6360.ko", "tcpci_late_sync.ko", "tran_battery_aging.ko",
+        "tran_chg.ko", "usb_switch.ko", "mtk-pmic-keys.ko", "mtk-kpd.ko",
+        "mtk_notify.ko",
+    },
+    "storage_bus_iommu": {
+        "device-apc-common.ko", "device-apc-mt6893.ko", "iommu_debug.ko",
+        "iommu_secure.ko", "iommu_test.ko", "mmqos-common.ko",
+        "mmqos-mt6893.ko", "mmqos_wrapper.ko", "mtk-mmc-autok.ko",
+        "mtk-mmc-dbg.ko", "mtk-mmdvfs-debug.ko", "mtk-mmdvfs.ko",
+        "mtk_slbc.ko", "rpmb-mtk.ko", "rpmb.ko", "slbc_mt6893.ko",
+        "ufs-mediatek-dbg.ko", "mtk-mmc.ko", "mtk_iommu.ko",
+        "mtk_mm_heap.ko", "mtk_sync.ko", "mtk_smi.ko", "mtk_smi-dbg.ko",
+        "mtk-icc-core.ko",
+    },
+    "transsion_connectivity": {
+        "isee.ko", "mcDrvModule.ko", "mtk-socinfo.ko", "mtk_cpuhp.ko",
+        "sec-rng.ko", "sec.ko", "tkv.ko",
+        "tkv_recovery.ko", "tran_auto_test.ko", "tran_common_class.ko",
+        "tran_fp.ko", "tran_otg.ko", "tran_rhi.ko", "tran_water_detect.ko",
+        "mtk_tran_hvdcp20.ko", "mtk_tran_tc30.ko",
+        "rt-regmap.ko",
+    },
+    "display_drm_cmdk_led": {
+        "cmdq-platform-mt6893.ko", "cmdq_helper_inf.ko", "leds-aw22xxx.ko",
+        "leds-mtk-disp.ko", "leds-mtk-pwm.ko", "leds-mtk.ko",
+        "mediatek-drm.ko", "mmsram.ko", "mtk-cmdq-drv-ext.ko",
+        "mtk-mml-legacy.ko", "mtk_panel_ext.ko", "mux_switch.ko",
+        "nt37703_fhdp_dsi_vdo_tm_panda_120hz_x6710.ko",
+        "panel-truly-ft8756-vdo.ko", "panel-truly-td4330-vdo.ko",
+        "pwm-mtk-disp.ko", "sd_tray.ko", "teeperf.ko", "msm_notify.ko",
+        "mtk_disp_notify.ko", "nvmem_mtk-devinfo.ko",
+        "pmic_lbat_service.ko",
+    },
+    "pmic_regulator_auxadc_rtc": {
+        "mt6315-regulator.ko", "mt635x-auxadc.ko", "mt6360-adc.ko",
+        "mt6360-core.ko", "mt6360-regulator.ko", "mt6360_pmu_chg.ko",
+        "mt63xx-debug.ko", "mt6577_auxadc.ko", "mt6397.ko", "rtc-mt6397.ko",
+        "regmap-spmi.ko", "spmi-mtk-pmif.ko", "mtk-spmi-pmic.ko",
+        "mt6359p-regulator.ko",
+    },
+    "diagnostics_aee_logging": {
+        "aee_aed.ko", "aee_hangdet.ko", "aee_rs.ko", "bootprof.ko",
+        "irq-dbg.ko", "log_store.ko", "mmprofile.ko", "monitor_hang.ko",
+        "mrdump.ko", "mtk-smi-dbg.ko",
+    },
+    "other": {
+        "blocktag.ko", "et5904.ko", "mtk-scpsys-bringup.ko",
+        "mtk-swpm-perf-arm-pmu.ko", "mtk_printk_ctrl.ko", "pca_rfc_ta.ko",
+        "pinctrl-mtk-common-v2_debug.ko", "rfc_ta.ko",
+        "transsion_thermal_ntc.ko", "mtk_uart_apdma.ko", "reset-ti-syscon.ko",
+        "pinctrl-mtk-v2.ko", "mtk_wdt.ko",
+    },
+}
+
+# GKI core modules provided by the 6.18 image / GKI built-in set. Every
+# stock entry in this set is satisfied without any staged vendor .ko.
+GKI_CORE_PROVIDED = {
+    "zram.ko", "zsmalloc.ko", "system_heap.ko", "kfifo_buf.ko",
+    "cfg80211.ko", "mac80211.ko", "cqhci.ko",
+}
+
+# stock modules.load entry -> fragment =y option (or empty if not built-in)
+BUILTIN_MAP = {
+    "pinctrl-mtk-v2.ko": "CONFIG_PINCTRL_MT6893",
+    "pinctrl-mt6885.ko": "CONFIG_PINCTRL_MT6893",
+    "mtk_wdt.ko": "CONFIG_MEDIATEK_WATCHDOG",
+    "reset-ti-syscon.ko": "CONFIG_RESET_TI_SYSCON",
+    "mtk-scpsys.ko": "CONFIG_MTK_SCPSYS",
+    "mtk-scpsys-mt6893.ko": "CONFIG_MTK_SCPSYS_PM_DOMAINS",
+    "mtk-dvfsrc.ko": "CONFIG_MTK_DVFSRC",
+    "mtk-dvfsrc-regulator.ko": "CONFIG_REGULATOR_MTK_DVFSRC",
+    "mtk-pmic-wrap.ko": "CONFIG_MTK_PMIC_WRAP",
+    "spmi-mtk-pmif.ko": "CONFIG_SPMI_MTK_PMIF",
+    "mt6397.ko": "CONFIG_MFD_MT6397",
+    "mt6359p-regulator.ko": "CONFIG_REGULATOR_MT6359",
+    "i2c-mt65xx.ko": "CONFIG_I2C_MT65XX",
+    "spi-mt65xx.ko": "CONFIG_SPI_MT65XX",
+    "phy-mtk-ufs.ko": "CONFIG_PHY_MTK_UFS",
+    "ufs-mediatek-mod.ko": "CONFIG_SCSI_UFS_MEDIATEK",
+    "mtk-mmc.ko": "CONFIG_MMC_MTK",
+    "8250_mtk.ko": "CONFIG_SERIAL_8250_MT6577",
+    "mtk-uart-apdma.ko": "CONFIG_MTK_UART_APDMA",
+    "phy-mtk-tphy.ko": "CONFIG_PHY_MTK_TPHY",
+    "mtu3.ko": "CONFIG_USB_MTU3",
+    "xhci-mtk-hcd.ko": "CONFIG_USB_XHCI_MTK",
+    "mtk-smi.ko": "CONFIG_MTK_SMI",
+    "mtk_iommu.ko": "CONFIG_MTK_IOMMU",
+}
+
+GAP_BUCKET_ORDER = [
+    "clock",
+    "charging_battery_usb",
+    "storage_bus_iommu",
+    "transsion_connectivity",
+    "display_drm_cmdk_led",
+    "pmic_regulator_auxadc_rtc",
+    "diagnostics_aee_logging",
+    "other",
+]
 
 
 def read_modinfo(ko_path: Path) -> dict:
@@ -92,6 +234,7 @@ def read_modinfo(ko_path: Path) -> dict:
         return shstr[offset:end].decode("utf-8", "replace")
 
     modinfo = {}
+    modinfo_entries = []
     for i in range(e_shnum):
         name_off, offset, size = section(i)
         if name_at(name_off) != ".modinfo":
@@ -101,11 +244,15 @@ def read_modinfo(ko_path: Path) -> dict:
             if not raw or b"=" not in raw:
                 continue
             key, _, value = raw.partition(b"=")
-            modinfo[key.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
+            k = key.decode("utf-8", "replace")
+            v = value.decode("utf-8", "replace")
+            modinfo_entries.append((k, v))
+            modinfo[k] = v
         break
     else:
         raise ValueError(f"{ko_path}: no .modinfo section found")
 
+    modinfo["_entries"] = modinfo_entries
     return modinfo
 
 
@@ -128,6 +275,173 @@ def sha256(path: Path) -> str:
 
 def find_kos(build_dir: Path):
     return sorted(p for p in build_dir.rglob("*.ko") if p.is_file())
+
+
+def is_prefixed_copy(name: str) -> bool:
+    """True when name carries a build-action prefix before the canonical base."""
+    return bool(PREFEX_RE.match(name))
+
+
+def canonical_base(name: str) -> str:
+    """Canonical module basename for a (possibly prefixed) .ko name."""
+    base = PREFEX_RE.sub("", name, count=1)
+    return base if base.endswith(".ko") else name
+
+
+def deduplicate(staged, build_kos):
+    """Collapse prefixed copies onto their canonical .ko.
+
+    Returns (survivors, deduped) where deduped lists the absorbed copies with
+    their canonical target and SHA-256 match evidence.
+    """
+    canonical = {e["name"]: e for e in staged}
+    survivors = []
+    deduped = []
+    for e in staged:
+        name = e["name"]
+        base = canonical_base(name)
+        if base != name and base in canonical:
+            dup = canonical[base]
+            if dup["sha256"] == e["sha256"]:
+                deduped.append({
+                    "absorbed_name": name,
+                    "canonical_name": base,
+                    "sha256_match": True,
+                    "size": e["size"],
+                })
+                continue
+        survivors.append(e)
+    survivors.sort(key=lambda e: e["name"])
+    deduped.sort(key=lambda d: d["absorbed_name"])
+    return survivors, deduped
+
+
+def parse_alias_softdep(entries):
+    """Split .modinfo entries into alias/softdep lists plus other attributes."""
+    aliases = set()
+    softdeps = set()
+    deps = ""
+    license_ = ""
+    vermagic = ""
+    for k, v in entries:
+        if k == "alias":
+            aliases.add(v)
+        elif k == "softdep":
+            softdeps.add(v)
+        elif k == "depends":
+            deps = v
+        elif k == "license":
+            license_ = v
+        elif k == "vermagic":
+            vermagic = v
+    return sorted(aliases), sorted(softdeps), deps, license_, vermagic
+
+
+def build_gap_inventory(stock_entries, staged, deduped, active, out_dir):
+    """Classify every stock modules.load entry not satisfied by =y/staged/GKI.
+
+    Returns the unported_vendor_gaps.json document. Counts are exact and the
+    buckets are disjoint by construction (each stock name appears in at most
+    one bucket map).
+    """
+    staged_names = {e["name"] for e in staged}
+    absorbed_names = {d["absorbed_name"] for d in deduped}
+    absorbed_canonical = {d["canonical_name"] for d in deduped}
+    covered_oot = staged_names | absorbed_names | absorbed_canonical
+    # Stock stock-entry names that resolve onto one of the 5 staged .ko.
+    STAGED_TARGETS = {
+        "clk-common.ko": "clk_mt6893.ko", "clk-mt6893.ko": "clk_mt6893.ko",
+        "mtk_dramc.ko": "dramc.ko", "emi.ko": "emi.ko", "emi-mpu.ko": "emi.ko",
+        "mtk-emi.ko": "emi.ko", "infracfg.ko": "infracfg.ko",
+        "mediatek.ko": "mediatek.ko",
+    }
+
+    # Maps of stock name -> resolution reason.
+    builtin_hit = {}
+    gki_hit = {}
+    oot_hit = {}
+    for mod in stock_entries:
+        cfg = BUILTIN_MAP.get(mod)
+        if cfg and cfg in active:
+            builtin_hit[mod] = cfg
+        elif mod in GKI_CORE_PROVIDED:
+            gki_hit[mod] = "gki_core"
+        elif STAGED_TARGETS.get(mod) in staged_names:
+            oot_hit[mod] = "staged"
+        elif mod in ABSORBED_ALIASES:
+            oot_hit[mod] = "absorbed_alias"
+
+    # Bucket assignment for every unresolved stock entry.
+    bucket_of = {}
+    unclassified = []
+    for mod in stock_entries:
+        if mod in builtin_hit or mod in gki_hit or mod in oot_hit:
+            continue
+        placed = False
+        for bucket in GAP_BUCKET_ORDER:
+            if mod in STOCK_GAP_BUCKETS.get(bucket, set()):
+                bucket_of[mod] = bucket
+                placed = True
+                break
+        if not placed:
+            unclassified.append(mod)
+
+    # The bucket tables are disjoint by construction; verify it, and also
+    # check the resolved stock entries for duplicates across buckets.
+    collisions = []
+    seen = {}
+    for bucket in GAP_BUCKET_ORDER:
+        for mod in STOCK_GAP_BUCKETS.get(bucket, set()):
+            if mod in seen:
+                collisions.append((mod, seen[mod], bucket))
+            seen[mod] = bucket
+    unresolved = [m for m in stock_entries if m not in builtin_hit and m not in gki_hit and m not in oot_hit]
+    resolved_mods = [bucket_of.get(m) for m in unresolved]
+    dupes = sorted({m for m in unresolved if unresolved.count(m) > 1})
+    if dupes:
+        collisions.extend((m, "duplicate_stock_entry", "unported") for m in dupes)
+
+    gaps = sorted(bucket_of)
+    buckets_out = []
+    for bucket in GAP_BUCKET_ORDER:
+        members = sorted(m for m, b in bucket_of.items() if b == bucket)
+        buckets_out.append({"bucket": bucket, "count": len(members), "modules": members})
+    if unclassified:
+        buckets_out.append({
+            "bucket": "unclassified",
+            "count": len(unclassified),
+            "modules": sorted(unclassified),
+        })
+
+    satisfied = len(builtin_hit) + len(gki_hit) + len(oot_hit) + len(gaps)
+    document = {
+        "target": "android17-6.18 / 6.18.32-4k",
+        "source_load": "stock vendor_ramdisk modules.load",
+        "stock_entries_total": len(stock_entries),
+        "satisfied_by_fragment_builtin": len(builtin_hit),
+        "satisfied_by_gki_core": len(gki_hit),
+        "satisfied_by_staged_or_absorbed": len(oot_hit),
+        "unported_total": len(gaps),
+        "unported_sum_check": satisfied,
+        "overlap_check": "zero" if satisfied == len(stock_entries) else "OVERLAP",
+        "collision_check": "none" if not collisions else collisions,
+        "staged_modules": sorted(staged_names),
+        "absorbed_aliases": sorted(absorbed_names),
+        "absorbed_canonical": sorted(absorbed_canonical),
+        "builtin_resolution": {k: builtin_hit[k] for k in sorted(builtin_hit)},
+        "gki_core_provided": sorted(gki_hit),
+        "oot_staged_or_absorbed": {k: oot_hit[k] for k in sorted(oot_hit)},
+        "buckets": buckets_out,
+        "unported_modules": gaps,
+    }
+
+    # Sort the unported modules by bucket for stable diffs.
+    ordered = []
+    for bucket in GAP_BUCKET_ORDER:
+        ordered.extend(sorted(m for m in gaps if bucket_of.get(m) == bucket))
+    ordered.extend(sorted(unclassified))
+    document["unported_modules"] = ordered
+    return document
 
 
 def main() -> int:
@@ -172,14 +486,18 @@ def main() -> int:
                 f"does not start with {TARGET_VERMAGIC_PREFIX!r}"
             )
             continue
+        aliases, softdeps, deps, license_, _ = parse_alias_softdep(modinfo["_entries"])
         staged.append({
             "name": ko.name,
             "source": str(ko.relative_to(args.build_dir)),
             "sha256": sha256(ko),
             "size": ko.stat().st_size,
             "vermagic": vermagic,
-            "depends": modinfo.get("depends", ""),
-            "license": modinfo.get("license", ""),
+            "depends": deps,
+            "license": license_,
+            "aliases": aliases,
+            "softdep": softdeps,
+            "prefixed_build_output": is_prefixed_copy(ko.name),
         })
 
     if failures:
@@ -189,25 +507,70 @@ def main() -> int:
         print("no staging output written", file=sys.stderr)
         return 1
 
+    staged, deduped = deduplicate(staged, kos)
     staged.sort(key=lambda e: e["name"])
+    for e in staged:
+        e["canonical_name"] = e["name"]
+        e["source_module"] = os.path.basename(e["source"])
+        e["absorbed_from"] = None
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     # Copy every verified .ko into --out-dir (contents are already validated).
+    # Prefixed duplicates that share a SHA-256 with the canonical copy are not
+    # copied: staging exactly the canonical basename prevents duplicate module
+    # names in the overlay.
     copied = []
+    copied_sha = {}
     for e in staged:
-        src = next(p for p in kos if p.name == e["name"] and p.relative_to(args.build_dir).as_posix().replace("\\", "/") == e["source"].replace("\\", "/"))
+        src = next(p for p in kos if p.name == e["name"])
         shutil.copyfile(src, args.out_dir / e["name"])
         copied.append(e["name"])
+        copied_sha[e["name"]] = e["sha256"]
 
-    # Deterministic modules.load: sorted names, LF terminated, trailing newline.
+    # Drop any stale prefixed copies left in the out dir from an earlier run
+    # so the overlay never contains duplicate module names.
+    for p in sorted(args.out_dir.glob("*.ko")):
+        if p.name not in copied_sha:
+            print(f"remove stale staging file: {p.name}")
+            p.unlink()
+
+    # Deterministic modules.load: sorted canonical names only, LF terminated.
     (args.out_dir / "modules.load").write_text(
         "".join(f"{e['name']}\n" for e in staged), encoding="utf-8", newline="\n")
 
-    # Deterministic modules.dep: no dependencies recorded (all staged modules are
-    # self-contained / GKI-core provided), sorted by module name.
+    # Deterministic modules.dep: all staged modules are self-contained /
+    # GKI-core provided, so only the module basename is recorded, sorted.
     (args.out_dir / "modules.dep").write_text(
         "".join(f"{e['name']}/\n" for e in staged), encoding="utf-8", newline="\n")
+
+    # Deterministic modules.alias: one line per alias= entry, sorted.
+    alias_lines = []
+    for e in staged:
+        for a in e["aliases"]:
+            alias_lines.append(f"{a} {e['name']}")
+    (args.out_dir / "modules.alias").write_text(
+        "".join(f"{line}\n" for line in sorted(alias_lines)),
+        encoding="utf-8", newline="\n")
+
+    # Deterministic modules.softdep: one line per softdep= entry, sorted.
+    softdep_lines = []
+    for e in staged:
+        for s in e["softdep"]:
+            softdep_lines.append(f"{e['name']} {s}")
+    (args.out_dir / "modules.softdep").write_text(
+        "".join(f"{line}\n" for line in sorted(softdep_lines)),
+        encoding="utf-8", newline="\n")
+
+    # Stock gap inventory.
+    stock_entries = []
+    if args.stock_load.is_file():
+        stock_entries = [
+            line.strip()
+            for line in args.stock_load.read_text(encoding="utf-8", errors="replace").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+    gaps_doc = build_gap_inventory(stock_entries, staged, deduped, active, args.out_dir)
 
     manifest = {
         "target": "android17-6.18 / 6.18.32-4k",
@@ -219,66 +582,65 @@ def main() -> int:
         "staged": len(staged),
         "excluded": sorted(EXCLUDE_NAMES & {p.name for p in kos}),
         "unexpected": sorted(e["name"] for e in staged if e["name"] not in EXPECTED_NAMES),
+        "deduped_prefixed_copies": deduped,
         "modules": staged,
+        "modules_alias_entries": len(alias_lines),
+        "modules_softdep_entries": len(softdep_lines),
+        "stock_entries": len(stock_entries),
+        "stock_entries_builtin_satisfied": len(gaps_doc["builtin_resolution"]),
+        "stock_entries_gki_core": len(gaps_doc["gki_core_provided"]),
+        "stock_entries_staged_or_absorbed": len(gaps_doc["oot_staged_or_absorbed"]),
+        "stock_entries_unported": gaps_doc["unported_total"],
+        "stock_gap_sum_check": gaps_doc["unported_sum_check"],
+        "stock_gap_overlap_check": gaps_doc["overlap_check"],
+        "stock_gap_collision_check": gaps_doc["collision_check"],
     }
 
     # Count stock modules.load entries already satisfied by =y in the fragment.
-    stock_entries = []
-    if args.stock_load.is_file():
-        stock_entries = [
-            line.strip()
-            for line in args.stock_load.read_text(encoding="utf-8", errors="replace").splitlines()
-            if line.strip() and not line.strip().startswith("#")
-        ]
-    BUILTIN_MAP = {
-        "pinctrl-mtk-v2.ko": "CONFIG_PINCTRL_MT6893",
-        "pinctrl-mt6885.ko": "CONFIG_PINCTRL_MT6893",
-        "mtk_wdt.ko": "CONFIG_MEDIATEK_WATCHDOG",
-        "reset-ti-syscon.ko": "CONFIG_RESET_TI_SYSCON",
-        "mtk-scpsys.ko": "CONFIG_MTK_SCPSYS",
-        "mtk-scpsys-mt6893.ko": "CONFIG_MTK_SCPSYS_PM_DOMAINS",
-        "mtk-dvfsrc.ko": "CONFIG_MTK_DVFSRC",
-        "mtk-dvfsrc-regulator.ko": "CONFIG_REGULATOR_MTK_DVFSRC",
-        "mtk-pmic-wrap.ko": "CONFIG_MTK_PMIC_WRAP",
-        "spmi-mtk-pmif.ko": "CONFIG_SPMI_MTK_PMIF",
-        "mt6397.ko": "CONFIG_MFD_MT6397",
-        "mt6359p-regulator.ko": "CONFIG_REGULATOR_MT6359",
-        "i2c-mt65xx.ko": "CONFIG_I2C_MT65XX",
-        "spi-mt65xx.ko": "CONFIG_SPI_MT65XX",
-        "phy-mtk-ufs.ko": "CONFIG_PHY_MTK_UFS",
-        "ufs-mediatek-mod.ko": "CONFIG_SCSI_UFS_MEDIATEK",
-        "mtk-mmc.ko": "CONFIG_MMC_MTK",
-        "8250_mtk.ko": "CONFIG_SERIAL_8250_MT6577",
-        "mtk-uart-apdma.ko": "CONFIG_MTK_UART_APDMA",
-        "phy-mtk-tphy.ko": "CONFIG_PHY_MTK_TPHY",
-        "mtu3.ko": "CONFIG_USB_MTU3",
-        "xhci-mtk-hcd.ko": "CONFIG_USB_XHCI_MTK",
-        "mtk-smi.ko": "CONFIG_MTK_SMI",
-        "mtk_iommu.ko": "CONFIG_MTK_IOMMU",
-    }
     builtin_satisfied = sorted(
         mod for mod, cfg in BUILTIN_MAP.items() if cfg in active
     )
     manifest["builtin_covered"] = builtin_satisfied
     manifest["builtin_covered_count"] = len(builtin_satisfied)
-    manifest["stock_entries"] = len(stock_entries)
-    manifest["stock_entries_builtin_satisfied"] = len(builtin_satisfied)
-    manifest["stock_entries_staged_or_absorbed"] = len(stock_entries) - len(builtin_satisfied)
 
     (args.out_dir / "staging_manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=False) + "\n", encoding="utf-8", newline="\n")
+    (args.out_dir / "unported_vendor_gaps.json").write_text(
+        json.dumps(gaps_doc, indent=2, sort_keys=False) + "\n", encoding="utf-8", newline="\n")
+
+    for name in ("modules.load", "modules.dep", "modules.alias",
+                 "modules.softdep", "staging_manifest.json",
+                 "unported_vendor_gaps.json"):
+        p = args.out_dir / name
+        if not p.is_file():
+            print(f"error: expected output missing: {p}", file=sys.stderr)
+            return 1
 
     print(f"build dir        : {args.build_dir}")
     print(f"out dir          : {args.out_dir}")
     print(f"verified staged  : {len(staged)}")
     for e in staged:
         print(f"  {e['name']:24} {e['size']:>9} bytes  vermagic={e['vermagic'][:20]}...")
+    if deduped:
+        print(f"deduped copies   : {len(deduped)}")
+        for d in deduped:
+            print(f"  {d['absorbed_name']:32} -> {d['canonical_name']} (sha256 match)")
     print(f"excluded         : {', '.join(manifest['excluded']) or 'none'}")
     print(f"copied           : {len(copied)} -> {args.out_dir}")
     print(f"unexpected       : {', '.join(manifest['unexpected']) or 'none'}")
-    print(f"stock entries    : {len(stock_entries)} ({len(builtin_satisfied)} satisfied by =y, "
-          f"{manifest['stock_entries_staged_or_absorbed']} staged/absorbed)")
-    print(f"outputs          : modules.load, modules.dep, staging_manifest.json")
+    print(f"alias entries    : {len(alias_lines)}")
+    print(f"softdep entries  : {len(softdep_lines)}")
+    print(f"stock entries    : {len(stock_entries)}")
+    print(f"  builtin (=y)   : {gaps_doc['satisfied_by_fragment_builtin']}")
+    print(f"  gki core       : {gaps_doc['satisfied_by_gki_core']}")
+    print(f"  staged/absorb  : {gaps_doc['satisfied_by_staged_or_absorbed']}")
+    print(f"  unported       : {gaps_doc['unported_total']}")
+    print(f"  sum check      : {gaps_doc['unported_sum_check']} (expect {len(stock_entries)})")
+    print(f"  overlap check  : {gaps_doc['overlap_check']}")
+    for b in gaps_doc["buckets"]:
+        print(f"  bucket {b['bucket']:32} {b['count']:>4}")
+    print("outputs          : modules.load, modules.dep, modules.alias, "
+          "modules.softdep, staging_manifest.json, unported_vendor_gaps.json")
     return 0
 
 
