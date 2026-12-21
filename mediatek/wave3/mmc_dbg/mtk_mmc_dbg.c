@@ -92,9 +92,9 @@ static int mtk_mmc_dbg_show(struct seq_file *m, void *v)
 		const struct mtk_mmc_dbg_controller *c = &mtk_mmc_controllers[i];
 		struct device_node *node = of_find_node_by_path(c->name);
 
-		seq_printf(m, "controller[%u]: %s reg=0x%lx caps=0x%08x "
+		seq_printf(m, "controller[%u]: %s reg=0x%x caps=0x%08x "
 			   "max_freq_khz=%u dt_node_present=%s\n",
-			   i, c->name, c->reg, c->caps, c->max_frequency_khz,
+			   i, c->name, (unsigned int)c->reg, c->caps, c->max_frequency_khz,
 			   node ? "yes" : "no");
 	}
 	seq_printf(m, "probed: 0\n");
