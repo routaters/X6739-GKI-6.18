@@ -15,7 +15,7 @@ struct thermal_entry {
 
 static DEFINE_MUTEX(thermal_lock);
 static LIST_HEAD(thermal_providers);
-static DEFINE_STATIC_SRCU(thermal_srcu);
+static struct srcu_struct thermal_srcu;
 
 int mtk_thermal_provider_register(const struct mtk_thermal_provider *provider)
 {
@@ -102,20 +102,21 @@ EXPORT_SYMBOL_GPL(mtk_thermal_get_power_limit);
 
 static int __init thermal_interface_init(void)
 {
-	return 0;
+	return init_srcu_struct(&thermal_srcu);
 }
 
 static void __exit thermal_interface_exit(void)
 {
 	struct thermal_entry *entry, *next;
 
+	synchronize_srcu(&thermal_srcu);
 	mutex_lock(&thermal_lock);
 	list_for_each_entry_safe(entry, next, &thermal_providers, node) {
 		list_del(&entry->node);
 		kfree(entry);
 	}
 	mutex_unlock(&thermal_lock);
-	synchronize_srcu(&thermal_srcu);
+	cleanup_srcu_struct(&thermal_srcu);
 }
 module_init(thermal_interface_init);
 module_exit(thermal_interface_exit);
