@@ -7,6 +7,7 @@ bootprof.ko
 ccci_util_lib.ko
 charger_class.ko
 clkbuf.ko
+cmdq_sec_drv.ko
 conninfra.ko
 et5904.ko
 gz_trusty_mod.ko
@@ -16,6 +17,7 @@ leds_mtk.ko
 leds_mtk_disp.ko
 leds_mtk_pwm.ko
 log_store.ko
+mdp_drv_mt6893.ko
 mediatek.ko
 mmprofile.ko
 monitor_hang.ko
