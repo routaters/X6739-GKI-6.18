@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0
+obj-m += mtk-dvfsrc.o
+mtk-dvfsrc-y := helio-dvfsrc-ip-v2.o helio-dvfsrc-mt6893.o helio-dvfsrc-opp-mt6893.o helio-dvfsrc-opp.o helio-dvfsrc-qos.o helio-dvfsrc-smc-control.o

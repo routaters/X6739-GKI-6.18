@@ -21,6 +21,7 @@
 #include <linux/mutex.h>
 #include <linux/spinlock.h>
 #include <linux/of.h>
+#include <linux/mod_devicetable.h>
 
 #include <spm/mtk_spm.h>
 
