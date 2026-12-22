@@ -1,6 +1,7 @@
 aee_aed.ko
 aee_hangdet.ko
 aee_rs.ko
+adapter_class.ko
 aw87xxx_main.ko
 bootprof.ko
 ccci_util_lib.ko
@@ -23,8 +24,10 @@ mtk-swpm-perf-arm-pmu.ko
 mtk_charger_algorithm_class.ko
 mtk_charger_framework.ko
 mtk_disp_notify.ko
+mtk_gpu_hal.ko
 mtk_printk_ctrl.ko
 mtk_tinysys_ipi.ko
 pinctrl-mtk-common-v2_debug.ko
+tcpc_class.ko
 tran_common_class.ko
 transsion_tranlog.ko
