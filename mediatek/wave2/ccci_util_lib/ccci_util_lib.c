@@ -4,6 +4,7 @@
 #include <linux/notifier.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
+#include <linux/slab.h>
 #include <linux/spinlock.h>
 #include <linux/string.h>
 #include <linux/uaccess.h>
@@ -76,9 +77,14 @@ EXPORT_SYMBOL_GPL(ccci_util_log_msg);
 
 static int ccci_util_log_show(struct seq_file *m, void *v)
 {
-	struct ccci_log_entry snapshot[CCCI_LOG_LINES];
+	struct ccci_log_entry *snapshot;
 	unsigned long flags;
 	unsigned int i, count;
+	const size_t buf_size = sizeof(*snapshot) * CCCI_LOG_LINES;
+
+	snapshot = kzalloc(buf_size, GFP_KERNEL);
+	if (!snapshot)
+		return -ENOMEM;
 
 	spin_lock_irqsave(&log_lock, flags);
 	count = min(log_head, (unsigned int)CCCI_LOG_LINES);
@@ -87,6 +93,7 @@ static int ccci_util_log_show(struct seq_file *m, void *v)
 	spin_unlock_irqrestore(&log_lock, flags);
 	for (i = 0; i < count; i++)
 		seq_printf(m, "md%d: %s\n", snapshot[i].md_id, snapshot[i].text);
+	kfree(snapshot);
 	return 0;
 }
 
