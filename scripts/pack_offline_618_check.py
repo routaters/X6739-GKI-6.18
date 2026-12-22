@@ -66,70 +66,77 @@ def sha256(path: Path) -> str:
 
 
 def parse_boot_img_v4(path: Path):
-    """Return the boot image header fields for the stock boot.img.
-
-    The stock X6739 boot.img carries the legacy boot_img_hdr (header version
-    0): kernel_size @0x08, kernel_addr @0x0C, ramdisk_size @0x10,
-    ramdisk_addr @0x14, tags_addr @0x18, page_size @0x1C, header_size @0x20,
-    then the 512-byte cmdline @0x24. In this image the @0x14 field holds the
-    header size (0x630) rather than a ramdisk address. Newer v4 layouts
-    place these fields differently, so the legacy layout is used for the
-    stock image; pass a v4 image through a dedicated parser if needed.
-    """
+    """Parse Android boot image headers v0 through v4."""
     data = path.read_bytes()
     magic = data[:8]
     if magic != BOOT_MAGIC:
         raise ValueError(f"{path}: not an ANDROID! image (magic={magic!r})")
+    if len(data) < 44:
+        raise ValueError(f"{path}: truncated boot image header")
 
-    # Legacy layout (mkbootimg header v0/v1), matching the stock X6739 image:
-    # kernel_size 0x08, kernel_addr 0x0C, ramdisk_size 0x10, ramdisk_addr
-    # 0x14, tags_addr 0x18, page_size 0x1C, header_size 0x20, cmdline 0x24.
+    # Header v3/v4 stores header_version at 0x28 and header_size at 0x14.
+    # Unlike v0, v3/v4 has no address fields in boot.img.
+    header_version = read_u32(data, 0x28)
+    if header_version >= 3:
+        kernel_size = read_u32(data, 0x08)
+        ramdisk_size = read_u32(data, 0x0C)
+        header_size = read_u32(data, 0x14)
+        cmdline = data[0x2C:0x62C].split(b"\0", 1)[0].decode("latin-1")
+        result = {
+            "path": str(path), "sha256": sha256(path), "size": len(data),
+            "magic": magic.decode("latin-1"),
+            "layout": f"boot_img_hdr v{header_version}",
+            "header_version": header_version, "kernel_size": kernel_size,
+            "ramdisk_size": ramdisk_size, "ramdisk_addr": None,
+            "page_size": 4096, "header_size": header_size,
+            "cmdline": cmdline,
+        }
+        if header_version >= 4 and len(data) >= 0x638:
+            result["signature_size"] = read_u32(data, 0x630)
+        return result
+
+    # Legacy v0/v1/v2 layout.
     kernel_size = read_u32(data, 0x08)
     ramdisk_size = read_u32(data, 0x10)
     ramdisk_addr = read_u32(data, 0x14)
     page_size = read_u32(data, 0x1C)
-    header_size = read_u32(data, 0x20)
-    cmdline = data[0x24:0x224].split(b"\0", 1)[0].decode("latin-1")
-
+    header_size = read_u32(data, 0x28) if header_version >= 1 else read_u32(data, 0x20)
+    cmdline = data[0x24:0x224].split(b"\\0", 1)[0].decode("latin-1")
     return {
-        "path": str(path),
-        "sha256": sha256(path),
-        "size": len(data),
-        "magic": magic.decode("latin-1"),
-        "layout": "boot_img_hdr v0 (legacy)",
-        "kernel_size": kernel_size,
-        "ramdisk_size": ramdisk_size,
-        "ramdisk_addr": ramdisk_addr,
-        "page_size": page_size or 4096,
-        "header_size": header_size,
-        "cmdline": cmdline,
+        "path": str(path), "sha256": sha256(path), "size": len(data),
+        "magic": magic.decode("latin-1"), "layout": f"boot_img_hdr v{header_version} (legacy)",
+        "header_version": header_version, "kernel_size": kernel_size,
+        "ramdisk_size": ramdisk_size, "ramdisk_addr": ramdisk_addr,
+        "page_size": page_size or 4096, "header_size": header_size, "cmdline": cmdline,
     }
 
 
 def parse_vendor_boot_v3(path: Path):
-    """Return the VNDRBOOT v3 header fields for the stock vendor_boot.img.
+    """Return the VNDRBOOT v3/v4 fields using the Android header offsets.
 
-    Stock X6739 vendor_boot.img (VNDRBOOT v3): kernel_addr @0x10,
-    ramdisk_addr @0x14, and the cmdline at @0x1C. header_version @0x0C is
-    0x1000 for this image (v3 layout as produced by the vendor tooling).
+    header_version is at 0x08, page_size at 0x0C, addresses at 0x10/0x14,
+    and the 2048-byte cmdline begins at 0x28.
     """
     data = path.read_bytes()
     magic = data[:8]
     if magic != VNDRBOOT_MAGIC:
         raise ValueError(f"{path}: not a VNDRBOOT image (magic={magic!r})")
-    cmd_bytes = data[0x1C:0x224]
+    if len(data) < 2112:
+        raise ValueError(f"{path}: truncated vendor_boot image header")
+    header_version = read_u32(data, 0x08)
+    page_size = read_u32(data, 0x0C)
+    if header_version not in (3, 4):
+        raise ValueError(f"{path}: unsupported vendor_boot header version {header_version}")
+    cmd_bytes = data[0x28:0x28 + 2048]
     nul = cmd_bytes.find(b"\0")
     cmdline = cmd_bytes[:nul].decode("latin-1") if nul >= 0 else cmd_bytes.decode("latin-1")
     return {
-        "path": str(path),
-        "sha256": sha256(path),
-        "size": len(data),
+        "path": str(path), "sha256": sha256(path), "size": len(data),
         "magic": magic.decode("latin-1"),
-        "layout": "vendor_boot_img_hdr v3",
-        "hdr_ver": read_u32(data, 0x0C),
+        "layout": f"vendor_boot_img_hdr v{header_version}",
+        "hdr_ver": header_version, "page_size": page_size,
         "kernel_addr": read_u32(data, 0x10),
-        "ramdisk_addr": read_u32(data, 0x14),
-        "cmdline": cmdline,
+        "ramdisk_addr": read_u32(data, 0x14), "cmdline": cmdline,
     }
 
 
@@ -237,7 +244,10 @@ def validate_staged_modules(src_dir: Path, allow_placeholders: bool = False):
     """Validate staged modules as real ELF64 little-endian AArch64 objects."""
     errors = []
     details = []
-    for path in sorted(src_dir.glob("*.ko")):
+    paths = sorted(src_dir.rglob("*.ko"), key=lambda path: path.relative_to(src_dir).as_posix())
+    if len({path.name for path in paths}) != len(paths):
+        errors.append("duplicate .ko basenames cannot be represented in flat CPIO overlay")
+    for path in paths:
         data = path.read_bytes()
         problems = []
         if len(data) <= 1024:
@@ -266,17 +276,15 @@ def build_cpio_overlay(src_dir: Path, out_path: Path, report, allow_placeholders
     report["staged_modules"] = module_details
     if module_errors:
         raise ValueError("invalid staged module(s): " + " | ".join(module_errors))
-    files = []
+    files = [(path.name, path) for path in sorted(
+        src_dir.rglob("*.ko"), key=lambda path: path.relative_to(src_dir).as_posix())]
+    files.extend((name, src_dir / name) for name in sorted(os.listdir(src_dir))
+                 if (src_dir / name).is_file() and name in (
+                     "modules.load", "modules.dep", "modules.alias", "modules.softdep"))
+    files.sort(key=lambda item: item[0])
     for name in sorted(os.listdir(src_dir)):
         if name == "modules.load" and bytes([13]) in (src_dir / name).read_bytes():
             raise ValueError(f"{src_dir / name}: CRLF/carriage return is not allowed")
-    for name in sorted(os.listdir(src_dir)):
-        p = src_dir / name
-        if p.is_file() and (name.endswith(".ko") or name in (
-                "modules.load", "modules.dep", "modules.alias",
-                "modules.softdep")):
-            files.append(name)
-
     def newc_header(name, filesize, ino, mode):
         fields = [
             ino,            # ino
@@ -300,8 +308,8 @@ def build_cpio_overlay(src_dir: Path, out_path: Path, report, allow_placeholders
         return hdr.encode("ascii")
 
     out = bytearray()
-    for i, name in enumerate(files):
-        blob = (src_dir / name).read_bytes()
+    for i, (name, source_path) in enumerate(files):
+        blob = source_path.read_bytes()
         # Pad before the header so the header starts 4-byte aligned.
         out += bytes((-len(out)) % 4)
         out += newc_header(name, len(blob), i, 0o644)
@@ -316,7 +324,7 @@ def build_cpio_overlay(src_dir: Path, out_path: Path, report, allow_placeholders
         "path": str(out_path),
         "sha256": sha256(out_path),
         "size": len(out),
-        "files": files,
+        "files": [name for name, _ in files],
     }
     return out_path
 
@@ -384,8 +392,7 @@ def main() -> int:
           f"{len(report['overlay']['files'])} files)")
     print(f"boot.img     : {boot['magic']} {boot['layout']} "
           f"page_size={boot['page_size']} kernel_size={boot['kernel_size']} "
-          f"header_size=0x{boot['ramdisk_addr']:x} "
-          f"(0x14 field, header size per stock layout)")
+          f"header_size=0x{boot['header_size']:x}")
     print(f"vendor_boot  : {vendor['magic']} hdr_ver=0x{vendor['hdr_ver']:x} "
           f"kernel_addr=0x{vendor['kernel_addr']:x} "
           f"ramdisk_addr=0x{vendor['ramdisk_addr']:x}")
