@@ -100,6 +100,11 @@ int mtk_thermal_get_power_limit(const char *name, unsigned int *milliwatts)
 }
 EXPORT_SYMBOL_GPL(mtk_thermal_get_power_limit);
 
+static int __init thermal_interface_init(void)
+{
+	return 0;
+}
+
 static void __exit thermal_interface_exit(void)
 {
 	struct thermal_entry *entry, *next;
@@ -112,6 +117,7 @@ static void __exit thermal_interface_exit(void)
 	mutex_unlock(&thermal_lock);
 	synchronize_srcu(&thermal_srcu);
 }
+module_init(thermal_interface_init);
 module_exit(thermal_interface_exit);
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Thermal provider query and registration interface");

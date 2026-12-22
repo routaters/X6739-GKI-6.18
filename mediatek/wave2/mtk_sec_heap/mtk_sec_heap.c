@@ -78,6 +78,11 @@ int mtk_sec_heap_provider_query(const char *name, unsigned int *capabilities)
 }
 EXPORT_SYMBOL_GPL(mtk_sec_heap_provider_query);
 
+static int __init mtk_sec_heap_init(void)
+{
+	return 0;
+}
+
 static void __exit mtk_sec_heap_exit(void)
 {
 	struct sec_heap_entry *entry, *next;
@@ -89,6 +94,7 @@ static void __exit mtk_sec_heap_exit(void)
 	}
 	mutex_unlock(&sec_heap_lock);
 }
+module_init(mtk_sec_heap_init);
 module_exit(mtk_sec_heap_exit);
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Secure heap provider registry; no DMA allocation");
