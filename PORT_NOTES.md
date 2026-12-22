@@ -1,5 +1,10 @@
 # MT6893 Out-of-Tree Driver Port — android17-6.18 (aarch64)
 
+## PRs #51–#54 framework, bus and utility progress
+
+PRs #51–#54 add eight real framework/bus/utility modules to the 6.18.32-4k out-of-tree port: `charger_class`, `ccci_util_lib`, `mtk_charger_algorithm_class`, `mtk_charger_framework`, `mtk_disp_notify`, `mtk_tinysys_ipi`, `tran_common_class`, and `transsion_tranlog`. Their module sources/build wiring and second-stage load entries are tracked in this branch; the new CCCI utility provides modem enable/state helpers, a proc-readable log ring, and notifier registration. Remaining highest-priority blockers include `mali_kbase_mt6893` and `mtk_cmdq_drv_ext`, followed by larger vendor subsystems in the audit; each must be sourced and built against 6.18.32-4k before being marked covered. Build status for the eight-module set should be confirmed by the PR build CI.
+
+
 ## PR #44 reconciliation update (PRs #40–#43)
 
 PR #40 added the 6.18 module staging/reconciliation tooling and wave3 base

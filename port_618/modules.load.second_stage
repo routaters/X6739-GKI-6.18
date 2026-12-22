@@ -3,6 +3,7 @@ aee_hangdet.ko
 aee_rs.ko
 aw87xxx_main.ko
 bootprof.ko
+ccci_util_lib.ko
 charger_class.ko
 clkbuf.ko
 irq-dbg.ko
