@@ -1,5 +1,30 @@
 # MT6893 Out-of-Tree Driver Port — android17-6.18 (aarch64)
 
+## Verified PR #59–#63 baseline
+
+The PR #63 `unified-build.zip` contains 60 `.ko` artifacts. All 60 are valid ELF64-ARM64 little-endian objects; zero are corrupt. Their combined size is 6,141,227 bytes. Every module has the same `vermagic`: `6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`.
+
+`Module.symvers` records 150 exported symbols across 21 modules. Compared with the preceding baseline, this is an increase of 22 symbols from seven new registry/helper modules:
+
+| Module | Exports |
+|---|---:|
+| `thermal_interface` | 4 |
+| `cmdq_sec_drv` | 3 |
+| `conninfra` | 3 |
+| `gz_trusty_mod` | 3 |
+| `mdp_drv_mt6893` | 3 |
+| `mtk_sec_heap` | 3 |
+| `sspm` | 3 |
+| **Added total** | **22** |
+
+`et5904` is now a real I2C driver using regmap. The current baseline has six real I2C drivers in total.
+
+PRs #59–#60 added the offline validator `scripts/pack_offline_618_check.py`. It recursively scans `.ko` files, parses `boot.img` v4 and `vendor_boot.img` v3 headers (including the vendor-boot `cmdline` at offset `0x1c`), and verifies zero overlap with the DTB and ramoops regions (`0x48090000`, size `0xe0000`).
+
+All eight priority modules ranked 26–50 are now available as `6.18.32-4k` modules: `et5904`, `thermal_interface`, `mtk_sec_heap`, `sspm`, `conninfra`, `gz_trusty_mod`, `cmdq_sec_drv`, and `mdp_drv_mt6893`.
+
+The largest proprietary blockers remain `mali_kbase_mt6893`, `mtk_cmdq_drv_ext`, `ccci_md_all`, and `mcDrvModule`.
+
 ## Verified PR #51–#57 baseline
 
 The `unified-build.zip` artifact for PR #57 contains 52 `.ko` files: all 52 are valid ELF64-ARM64 little-endian objects, with zero corrupt files. All share `vermagic=6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`.
