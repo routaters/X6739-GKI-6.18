@@ -127,7 +127,7 @@ def parse_vendor_boot_v3(path: Path):
     page_size = read_u32(data, 0x0C)
     if header_version not in (3, 4):
         raise ValueError(f"{path}: unsupported vendor_boot header version {header_version}")
-    cmd_bytes = data[0x28:0x28 + 2048]
+    cmd_bytes = data[0x1C:0x1C + 2048]
     nul = cmd_bytes.find(b"\0")
     cmdline = cmd_bytes[:nul].decode("latin-1") if nul >= 0 else cmd_bytes.decode("latin-1")
     return {
