@@ -7,7 +7,9 @@ bootprof.ko
 ccci_util_lib.ko
 charger_class.ko
 clkbuf.ko
+conninfra.ko
 et5904.ko
+gz_trusty_mod.ko
 irq-dbg.ko
 leds_aw22xxx.ko
 leds_mtk.ko
@@ -30,6 +32,7 @@ mtk_printk_ctrl.ko
 mtk_sec_heap.ko
 mtk_tinysys_ipi.ko
 pinctrl-mtk-common-v2_debug.ko
+sspm.ko
 tcpc_class.ko
 thermal_interface.ko
 tran_common_class.ko
