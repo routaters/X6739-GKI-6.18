@@ -1,8 +1,39 @@
 # MT6893 Out-of-Tree Driver Port — android17-6.18 (aarch64)
 
-## PRs #51–#54 framework, bus and utility progress
+## Verified PR #51–#57 baseline
 
-PRs #51–#54 add eight real framework/bus/utility modules to the 6.18.32-4k out-of-tree port: `charger_class`, `ccci_util_lib`, `mtk_charger_algorithm_class`, `mtk_charger_framework`, `mtk_disp_notify`, `mtk_tinysys_ipi`, `tran_common_class`, and `transsion_tranlog`. Their module sources/build wiring and second-stage load entries are tracked in this branch; the new CCCI utility provides modem enable/state helpers, a proc-readable log ring, and notifier registration. Remaining highest-priority blockers include `mali_kbase_mt6893` and `mtk_cmdq_drv_ext`, followed by larger vendor subsystems in the audit; each must be sourced and built against 6.18.32-4k before being marked covered. Build status for the eight-module set should be confirmed by the PR build CI.
+The `unified-build.zip` artifact for PR #57 contains 52 `.ko` files: all 52 are valid ELF64-ARM64 little-endian objects, with zero corrupt files. All share `vermagic=6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`.
+
+`Module.symvers` records 128 exported symbols across 14 modules:
+
+| Module | Exports |
+|---|---:|
+| `clk_mt6893` | 59 |
+| `charger_class` | 15 |
+| `adapter_class` | 6 |
+| `ccci_util_lib` | 6 |
+| `mtk_disp_notify` | 6 |
+| `emi` | 5 |
+| `mtk_charger_algorithm_class` | 5 |
+| `tcpc_class` | 5 |
+| `tran_common_class` | 5 |
+| `dramc` | 4 |
+| `mtk_gpu_hal` | 4 |
+| `mtk_tinysys_ipi` | 4 |
+| `mtk_charger_framework` | 3 |
+| `transsion_tranlog` | 1 |
+| **Total** | **128** |
+
+PRs #51–#55 add 11 framework/class/bus/utility modules: `mtk_disp_notify`, `charger_class`, `mtk_tinysys_ipi`, `mtk_charger_algorithm_class`, `mtk_charger_framework`, `tran_common_class`, `transsion_tranlog`, `ccci_util_lib`, `adapter_class`, `tcpc_class`, and `mtk_gpu_hal`. PRs #56–#57 upgrade five hardware drivers to Linux 6.18 I2C drivers using regmap: `aw87xxx_main`, `haptic_nv`, `leds_aw22xxx`, `hl7138`, and `focaltech_ft3681`.
+
+The largest proprietary blockers still outstanding are `mali_kbase_mt6893`, `mtk_cmdq_drv_ext`, `ccci_md_all`, and `mcDrvModule`.
+
+Boot safety: independently confirm the device’s genuine bootloader-unlock state before any flashing. Do not use `fastboot boot`, flash slot `_b`, or pass `--set-active`.
+
+## Historical PR #51–#54 framework, bus and utility snapshot
+
+The earlier PR #51–#54 snapshot recorded eight new framework/bus/utility modules. PRs #55–#57 subsequently expanded that set; the verified current totals and artifact checks are above. Preserve the sections below as historical audits unless a later verified baseline supersedes them.
+
 
 
 ## PR #44 reconciliation update (PRs #40–#43)
