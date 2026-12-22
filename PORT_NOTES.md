@@ -1190,3 +1190,17 @@ Comparison of all 364 live names against the fragment's active `=y` mappings, wa
 
 CI baseline reported verified for PRs #43 and #48: `Image-6.18-4k` is 46,455,296 bytes, with 24/24 requested options confirmed `=y` and zero overlap with DTB at `0x47c80000` or ramoops at `0x48090000`. `unified-build` reported 41/41 genuine ELF64-ARM64 modules with vermagic `6.18.32-4k-g4c9f09783a1d`; `clk_mt6893.ko` has active `MODULE_DESCRIPTION`. These are CI artifact results, distinct from the live stock 5.10 module snapshot.
 
+## Final verified baseline after PRs #65–#69
+
+The `unified-build.zip` artifact after PR #69 contains **60 `.ko` modules**, totaling **5,581,941 bytes**. All 60 are valid ELF64, ARM64, little-endian modules; **0 are corrupt**. Every module has the same vermagic:
+
+`6.18.32-4k-g4c9f09783a1d SMP preempt mod_unload modversions aarch64`
+
+`Module.symvers` contains **197 exported symbols across 42 modules**. Compared with the PR #63 baseline of 150 symbols across 21 modules, this is **47 additional exported symbols**.
+
+Across PRs #65–#69, all non-built-in modules under `mediatek/wave3/` have been upgraded as Linux 6.18 components: six real I2C drivers using regmap, plus safe helper/registry modules. The updated groups include `leds_mtk*`; `bootprof`, `socinfo`, `log_store`; `mtk_slbc`, `slbc_mt6893`, `clkbuf`, `adaptive_ts`, `swpm_pmu`; `aee_*`, `monitor_hang`, `mrdump`, `printk_ctrl`; and `irq_dbg`, `mmc_dbg`, `pinctrl_dbg`, `mmprofile`, `mmsram`, `kpd`. Helpers avoid unverified hardware/register assumptions and raw memory or partition access.
+
+Seven modules remain built-in (`=y`) in `config-6.18-4k`: `mt6315_reg`, `mt6360_*`, `rtc_mt6397`, `pmic_keys`, `auxadc_mt635x`, and `devinfo` (seven modules represented by these configuration groups). They remain built-in and are not replaced with out-of-tree modules.
+
+The four major proprietary blockers remain unchanged: `mali_kbase_mt6893`, `mtk_cmdq_drv_ext`, `ccci_md_all`, and `mcDrvModule`.
+
