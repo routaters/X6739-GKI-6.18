@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0
+obj-m += clk_mt6893.o
+clk_mt6893-y := clk-mt6893.o clk-mtk.o clk-gate.o clk-mux.o clk-pll.o
