@@ -20,6 +20,8 @@ static LIST_HEAD(bootprof_records);
 static DEFINE_MUTEX(bootprof_lock);
 static unsigned int bootprof_count;
 
+int bootprof_record_event(const char *event);
+
 int bootprof_record_event(const char *event)
 {
 	struct bootprof_record *record, *oldest;

@@ -7,6 +7,10 @@
 #define MTK_SOCINFO_NAME "mt6893"
 #define MTK_SOCINFO_ID 0x6893U
 
+const char *mtk_socinfo_get_name(void);
+u32 mtk_socinfo_get_id(void);
+int mtk_socinfo_get_chip_id(u32 *chip_id);
+
 const char *mtk_socinfo_get_name(void)
 {
 	return MTK_SOCINFO_NAME;

@@ -18,6 +18,8 @@ static LIST_HEAD(log_store_entries);
 static DEFINE_MUTEX(log_store_lock);
 static unsigned int log_store_count;
 
+int log_store_append(const char *text);
+
 int log_store_append(const char *text)
 {
 	struct log_store_entry *entry, *oldest;
