@@ -1,13 +1,12 @@
 # Proprietary Blockers Audit: MT6893 (X6739) GKI 6.18
 
-Dokumen ini mencatat hasil audit *read-only* terhadap empat blocker proprietary terbesar pada platform MediaTek MT6893 (Infinix GT 10 Pro / X6739) untuk porting Android 17 / Linux 6.18. Audit mencakup pemetaan node Device Tree (DTB `dts/dtb_flat_0_64.dtb`, 1.177 node parsed), komponen shim/helper yang sudah tersedia di repositori `X6739-GKI-6.18`, serta analisis *gap* nyata terhadap subsistem upstream Linux.
+This document records the results of a *read-only* audit of the four largest proprietary blockers on the MediaTek MT6893 platform (Infinix GT 10 Pro / X6739) for porting Android 17 / Linux 6.18. The audit covers Device Tree (DTB `dts/dtb_flat_0_64.dtb`, 1,177 nodes parsed) node mapping, shim/helper components already available in the `X6739-GKI-6.18` repository, and actual *gap* analysis against upstream Linux subsystems.
 
 ---
 
-## 1. Pemetaan Node Device Tree (`dts/dtb_flat_0_64.dtb`)
+## 1. Device Tree Node Mapping (`dts/dtb_flat_0_64.dtb`)
 
-DTB target diekstrak dan diverifikasi secara biner dari `dts/dtb_flat_0_64.dtb` (FDT v17, 267.283 byte, total 1.177 node).
-Sesuai konvensi Device Tree specification, node tanpa properti `status` secara implisit berstatus `enabled` (dicatat sebagai `(default enabled)`).
+Target DTB extracted and verified from binary `dts/dtb_flat_0_64.dtb` (FDT v17, 267,283 bytes, total 1,177 nodes). Per Device Tree specification convention, nodes without a `status` property implicitly have status `enabled` (recorded as `(default enabled)`).
 
 ### 1.1 GPU / Mali (`mali_kbase_mt6893`)
 - **/soc/mali@13000000**
@@ -66,11 +65,10 @@ Sesuai konvensi Device Tree specification, node tanpa properti `status` secara i
   - `reg`: `none`
   - `status`: `(default enabled)`
 
-Catatan audit 6.18 (GCE/CMDQ):
-
-- `of_match_table` 6.18 tidak memuat `mediatek,mt6893-gce`, `mediatek,mt6885-gce`, maupun `mediatek,mailbox-gce-sec`.
-- Sentinel priority `0xffffffff` dan clock `gce-timer` tidak dikelola upstream.
-- `shift` dan `control_by_sw` MT6893 masih `unverified`.
+6.18 Audit Notes (GCE/CMDQ):
+- `of_match_table` 6.18 does not include `mediatek,mt6893-gce`, `mediatek,mt6885-gce`, or `mediatek,mailbox-gce-sec`.
+- Sentinel priority `0xffffffff` and clock `gce-timer` are not managed upstream.
+- `shift` and `control_by_sw` MT6893 remain `unverified`.
 
 ### 1.3 CCCI / Modem / DPMAIF (`ccci_md_all`)
 - **/soc/dpmaif@10014000** (Data Packet Management Accelerator Interface)
@@ -118,7 +116,7 @@ Catatan audit 6.18 (GCE/CMDQ):
   - `reg`: `none`
   - `status`: `(default enabled)`
 - **/soc/mtee_svp** (MediaTek TEE Secure Video Path)
-  - `compatible`: `["medaitek,svp"]` (nota bene: typo vendor pada string DT)
+  - `compatible`: `["medaitek,svp"]` (nota bene: vendor typo in DT string)
   - `reg`: `none`
   - `status`: `(default enabled)`
 - **/trusty** (Trusty TEE Base)
@@ -139,47 +137,47 @@ Catatan audit 6.18 (GCE/CMDQ):
 
 ---
 
-## 2. Komponen & Helper Tersedia di Upstream / Repo 6.18
+## 2. Components & Helpers Available in Upstream / Repo 6.18
 
-Repositori `X6739-GKI-6.18` dan defconfig fragment `port_618/x6739_gki_618.fragment` telah menyediakan landasan build dan stub interface berikut:
+The `X6739-GKI-6.18` repository and defconfig fragment `port_618/x6739_gki_618.fragment` provide the following build foundation and stub interfaces:
 
 1. **`mtk_gpu_hal`** (`mediatek/wave2/mtk_gpu_hal/`)
-   - Modul registri callback GPU frequency & voltage getter (`mtk_gpu_hal_register_ops`, `mtk_gpu_hal_get_cur_freq`, `mtk_gpu_hal_get_cur_volt`). Memunculkan entri `/proc/mtk_gpu_hal` tanpa ketergantungan privat pada `mali_kbase`.
+   - GPU frequency & voltage getter callback registration module (`mtk_gpu_hal_register_ops`, `mtk_gpu_hal_get_cur_freq`, `mtk_gpu_hal_get_cur_volt`). Exposes `/proc/mtk_gpu_hal` entry without private dependency on `mali_kbase`.
 2. **`CONFIG_MTK_CMDQ=y` & `CONFIG_MTK_CMDQ_MBOX=y`** (`port_618/x6739_gki_618.fragment`)
-   - Driver GCE Mailbox upstream Linux (`drivers/mailbox/mtk-cmdq-mailbox.c` dan `drivers/soc/mediatek/mtk-cmdq-helper.c`) diaktifkan dalam kernel image 6.18, menyediakan fungsi dasar pembuatan command buffer GCE dan transfer mailbox via Mailbox Framework.
+   - Upstream Linux GCE Mailbox driver (`drivers/mailbox/mtk-cmdq-mailbox.c` and `drivers/soc/mediatek/mtk-cmdq-helper.c`) enabled in kernel image 6.18, providing basic GCE command buffer creation and mailbox transfer via Mailbox Framework.
 3. **`cmdq_sec_drv`** (`mediatek/wave2/cmdq_sec_drv/`)
-   - Helper registri provider secure session (`mtk_cmdq_sec_provider_register`, `mtk_cmdq_sec_provider_query`) untuk menjembatani permintaan eksekusi secure CMDQ dari display/camera ke TEE/SVP.
+   - Secure session provider registration helper (`mtk_cmdq_sec_provider_register`, `mtk_cmdq_sec_provider_query`) bridging display/camera secure CMDQ execution requests to TEE/SVP.
 4. **`mdp_drv_mt6893`** (`mediatek/wave2/mdp_drv_mt6893/`)
-   - Shim pipeline callback registry (`mtk_mdp_mt6893_pipeline_register`) yang menghubungkan sub-node Media Data Path (`/soc/mdpsys@1f000000`, `mdp_rdma`, `mdp_wrot`) dengan CMDQ runner.
+   - Shim pipeline callback registry (`mtk_mdp_mt6893_pipeline_register`) connecting Media Data Path sub-nodes (`/soc/mdpsys@1f000000`, `mdp_rdma`, `mdp_wrot`) with CMDQ runner.
 5. **`ccci_util_lib`** (`mediatek/wave2/ccci_util_lib/`)
-   - Helper fungsi state modem (`ccci_util_get_md_state`, `ccci_util_set_md_state`), ring buffer log (`/proc/ccci_util_lib`), serta notifier chain AP-MD blocking.
+   - Modem state helper functions (`ccci_util_get_md_state`, `ccci_util_set_md_state`), ring buffer log (`/proc/ccci_util_lib`), and AP-MD blocking notifier chain.
 6. **`gz_trusty_mod`** (`mediatek/wave2/gz_trusty_mod/`)
-   - Modul bridge provider GenieZone/Trusty (`mtk_gz_trusty_provider_register`, `mtk_gz_trusty_provider_query`) untuk pemanggilan SMC invoke antar Trusty TEE dan hypervisor GZ.
+   - GenieZone/Trusty bridge provider module (`mtk_gz_trusty_provider_register`, `mtk_gz_trusty_provider_query`) for SMC invoke calls between Trusty TEE and GZ hypervisor.
 7. **`CONFIG_MTK_SCP=y`** (`port_618/x6739_gki_618.fragment`)
-   - Sub-driver System Control Processor (SCP) coprocessor remoteproc upstream diaktifkan, mengelola daya dan IPI dasar SCP (`/soc/scp@10700000`, `mediatek,scp`).
+   - Upstream System Control Processor (SCP) coprocessor remoteproc sub-driver enabled, managing basic SCP power and IPI (`/soc/scp@10700000`, `mediatek,scp`).
 
 ---
 
 ## 3. Real Gap Matrix: Vendor vs. Upstream Generic
 
-Terdapat perbedaan mendasar (*real gaps*) antara opsi generic upstream Linux dan driver vendor proprietary. Asumsi bahwa driver generic upstream dapat langsung menggantikan driver vendor tanpa penyesuaian adalah keliru.
+Fundamental differences (*real gaps*) exist between generic upstream Linux options and proprietary vendor drivers. The assumption that generic upstream drivers can directly replace vendor drivers without adjustment is incorrect.
 
-| Blocked Subsystem | Driver Vendor Proprietary | Opsi Upstream / Generic | Alasan Mengapa Upstream Belum Setara dengan Driver Vendor |
+| Blocked Subsystem | Vendor Proprietary Driver | Upstream / Generic Option | Why Upstream Is Not Yet Equivalent to Vendor Driver |
 | :--- | :--- | :--- | :--- |
-| **GPU Driver** | `mali_kbase_mt6893` (Mali-G77 MC9 Valhall v1 / CSF-predecessor) | `CONFIG_DRM_PANFROST` | 1. Panfrost upstream pada 6.18 berfokus pada GPU Midgard/Bifrost dan support Valhall tingkat awal; Panfrost belum mendukung struktur Job Control privat ARM/MediaTek MT6893 DVFS hint (`0x13fbb000`) & `gpueb` (`0x13c00000`).<br>2. Userland Mali DDK binari vendor (`libGLES_mali.so` di ColorOS/MIMU) terikat erat pada ABI `kbase` ioctl privat (misal `KBASE_IOCTL_JOB_SUBMIT`, custom memory allocation).<br>3. Integrasi subsistem `ged` (Global Edge Optimization) dan MTK GPU QoS untuk throttling daya/termal seluler tidak didukung oleh Panfrost generic. |
-| **GCE / CMDQ Execution** | `mtk_cmdq_drv_ext` (Refcount = 43) | `CONFIG_MTK_CMDQ` / `CONFIG_MTK_CMDQ_MBOX` | 1. Driver `mtk_cmdq_drv_ext` vendor mengekspos ioctl interface langsung ke `libcmdq.so` pengguna serta mengelola secure execution path (secure thread, SW/HW token synchronization) bersama TEE/SVP.<br>2. Upstream `mtk-cmdq-helper` hanya bertindak sebagai in-kernel mailbox client API untuk driver DRM/MDP; upstream belum menyediakan interface userland ioctl kompleks dan manajemen 43 client (Display DRM, Camera DIP/ISP/WPE, VDEC/VENC, MDP). |
-| **Modem Protocol Interface** | `ccci_md_all` (Refcount = 37) | Generic `REMOTEPROC` / WWAN / TTY | 1. Modem MT6893 berkomunikasi melalui protokol proprietary CCCI (Cross-Core Communication Interface) yang menggunakan kombinasi hardware DPMAIF (`0x10014000`), CCIF (`0x10209000`, `0x1024d000`), dan ring buffer SHM.<br>2. Generic `REMOTEPROC` hanya menangani boot/reset firmware coprocessor (seperti SCP), bukan alur paket data jaringan berkecepatan tinggi, control RPC modem, SIM hot-plug, dan NVRAM handshake yang dibutuhkan oleh daemon `muxd` / RIL vendor. |
-| **Secure OS / TEE Interface** | `mcDrvModule` (Trustonic MobiCore / TEE) | Generic `CONFIG_TEE` / OP-TEE | 1. Firmware TEE pada X6739 menggunakan Trustonic MobiCore (`trustonic,mobicore`) dan MediaTek MTEE/GenieZone (`mediatek,trusty-mtee-v1`), bukan OP-TEE.<br>2. Generic `CONFIG_TEE` upstream mengharapkan ABI SMC OP-TEE (`linaro,optee-tz`). Mengaktifkan generic TEE upstream tidak akan dapat membuka session ke Trustonic applets (Keymaster/Keystore, DRM Widevine L1, HDCP, Fingerprint) yang tersimpan pada firmware secure world MT6893. |
+| **GPU Driver** | `mali_kbase_mt6893` (Mali-G77 MC9 Valhall v1 / CSF-predecessor) | `CONFIG_DRM_PANFROST` | 1. Upstream Panfrost on 6.18 focuses on Midgard/Bifrost GPUs with early Valhall support; Panfrost does not yet support ARM/MediaTek MT6893 private Job Control structure DVFS hint (`0x13fbb000`) & `gpueb` (`0x13c00000`).<br>2. Vendor Mali DDK userspace binaries (`libGLES_mali.so` in ColorOS/MIMU) tightly bound to proprietary `kbase` ioctl ABI (e.g., `KBASE_IOCTL_JOB_SUBMIT`, custom memory allocation).<br>3. `ged` (Global Edge Optimization) subsystem and MTK GPU QoS integration for mobile power/thermal throttling not supported by generic Panfrost. |
+| **GCE / CMDQ Execution** | `mtk_cmdq_drv_ext` (Refcount = 43) | `CONFIG_MTK_CMDQ` / `CONFIG_MTK_CMDQ_MBOX` | 1. Vendor `mtk_cmdq_drv_ext` exposes direct ioctl interface to userspace `libcmdq.so` and manages secure execution path (secure thread, SW/HW token synchronization) with TEE/SVP.<br>2. Upstream `mtk-cmdq-helper` acts only as in-kernel mailbox client API for DRM/MDP drivers; upstream does not yet provide complex userspace ioctl interface and management of 43 clients (Display DRM, Camera DIP/ISP/WPE, VDEC/VENC, MDP). |
+| **Modem Protocol Interface** | `ccci_md_all` (Refcount = 37) | Generic `REMOTEPROC` / WWAN / TTY | 1. MT6893 modem communicates via proprietary CCCI (Cross-Core Communication Interface) protocol using combination of hardware DPMAIF (`0x10014000`), CCIF (`0x10209000`, `0x1024d000`), and SHM ring buffer.<br>2. Generic `REMOTEPROC` only handles coprocessor firmware boot/reset (like SCP), not high-speed network packet data flow, modem control RPC, SIM hot-plug, and NVRAM handshake required by vendor `muxd` / RIL daemon. |
+| **Secure OS / TEE Interface** | `mcDrvModule` (Trustonic MobiCore / TEE) | Generic `CONFIG_TEE` / OP-TEE | 1. X6739 TEE firmware uses Trustonic MobiCore (`trustonic,mobicore`) and MediaTek MTEE/GenieZone (`mediatek,trusty-mtee-v1`), not OP-TEE.<br>2. Upstream generic `CONFIG_TEE` expects OP-TEE SMC ABI (`linaro,optee-tz`). Enabling generic upstream TEE will not open sessions to Trustonic applets (Keymaster/Keystore, DRM Widevine L1, HDCP, Fingerprint) stored in MT6893 secure world firmware. |
 
 ---
 
-## 4. Prioritas Bring-Up Aman Berikutnya
+## 4. Next Safe Bring-Up Priorities
 
-Untuk mempertahankan kestabilan kernel dan meminimalkan risiko bootloop/panic pada tahap awal bring-up:
+To maintain kernel stability and minimize bootloop/panic risk during early bring-up:
 
-1. **Validasi DT GCE ABI Compatibility**:
-   - Telusuri kecocokan ABI node DT GCE (`mediatek,mt6893-gce` di `0x10228000` dan `mediatek,mt6885-gce` di `0x10318000`) terhadap driver mailbox kernel upstream `CONFIG_MTK_CMDQ`.
-   - Pastikan pemetaannya mendukung jumlah thread, subsys offset, dan event ID yang digunakan oleh client display (`mediatek_drm`, `mdp_drv_mt6893`).
+1. **Validate DT GCE ABI Compatibility**:
+   - Verify ABI compatibility of GCE DT nodes (`mediatek,mt6893-gce` at `0x10228000` and `mediatek,mt6885-gce` at `0x10318000`) against upstream kernel mailbox driver `CONFIG_MTK_CMDQ`.
+   - Ensure mapping supports thread count, subsys offset, and event IDs used by display clients (`mediatek_drm`, `mdp_drv_mt6893`).
 2. **Strict Driver Isolation**:
-   - **Jangan** melepaskan atau mengganti `mtk_cmdq_drv_ext` dengan implementasi stubs sebelum validasi penuh terhadap client jalur normal (*non-secure client path*) maupun *secure path* (`cmdq_sec_drv` + TEE) selesai dilakukan.
-   - Pertahankan modul registri `cmdq_sec_drv` dan `gz_trusty_mod` di *second-stage module loading* (`port_618/modules.load.second_stage`) agar ketergantungan simbol driver display/camera tetap terpenuhi.
+   - **Do not** remove or replace `mtk_cmdq_drv_ext` with stub implementations before full validation against both normal client path (*non-secure client path*) and *secure path* (`cmdq_sec_drv` + TEE) is complete.
+   - Keep `cmdq_sec_drv` and `gz_trusty_mod` registration modules in *second-stage module loading* (`port_618/modules.load.second_stage`) so display/camera driver symbol dependencies remain satisfied.
