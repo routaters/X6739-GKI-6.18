@@ -1069,6 +1069,13 @@ The `clock` bucket therefore holds its full sub-clock set inside the unchanged
 123; the 24 / 7 / 30 / 123 reconciliation and the zero-overlap / zero-collision
 checks are unaffected.
 
+## Prebuilt/external modules and CI artifact manifest
+
+Ten `port_618/modules.load.*` entries (prebuilt/external, not produced by OOT tree):
+- `system_heap.ko`, `zram.ko`, `zsmalloc.ko`, `kfifo_buf.ko`, `sec-rng.ko`, `blocktag.ko`, `clk-bringup.ko`, `mmqos-common.ko`, `mtk-mmc-autok.ko`, `mtk_mm_heap.ko`
+
+"60 .ko" manifest = CI-built outputs from `unified-build.zip` only; does not cover prebuilt/bootloader/in-kernel/vdso artifacts.
+
 ## Stage 1–3 audit note and CI artifact guard
 
 - Boot-first merged config: UFS host/Mediatek/crypto, MTK MMC/CQHCI, USB TPHY/MTU3/XHCI, configfs/FunctionFS, SPMI/PWRAP, SMI/IOMMU, MT6893 pinctrl, watchdog, serial and pstore console/pmsg were enabled `=y` in the inspected local config.
