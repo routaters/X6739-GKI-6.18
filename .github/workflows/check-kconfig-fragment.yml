@@ -43,7 +43,7 @@ jobs:
           ]
           src = next((p for p in src_candidates if os.path.isdir(p)), None)
           if not src:
-              raise SystemExit("Kernel tree tidak ditemukan di /opt/droid-ddk/src")
+              raise SystemExit("Kernel tree not found at /opt/droid-ddk/src")
 
           defined = set()
           kconfig_files = 0
