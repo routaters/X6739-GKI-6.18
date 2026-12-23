@@ -99,6 +99,11 @@ foreach ($moduleBase in $ModuleBases) {
             $mkText = [System.IO.File]::ReadAllText($mk)
         }
 
+        if ($deferred -contains $modDirName -and $moduleBase -eq 'mediatek/wave2') {
+            $passes.Add("[$moduleBase/$modDirName] deferred this pass (intentionally no obj-m target)")
+            continue
+        }
+
         # Kbuild is authoritative; fall back to Makefile if Kbuild empty of obj-m
         $kbTargets = Get-ObjTargets $kbText
         $mkTargets = Get-ObjTargets $mkText
