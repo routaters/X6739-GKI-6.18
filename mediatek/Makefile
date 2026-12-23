@@ -5,11 +5,14 @@
 # to build the unified MT6893 module tree (mediatek/mediatek.c aggregator plus
 # the real object modules). Built against the main kernel source tree (KDIR).
 
-# Active unified targets:
-#   x6739_stubs.o  (vendor stub core from port_618/stubs.c)
-#   emi.o          (MemoryEmiCen module)
-#   dramc.o        (DRAM module)
-#   infracfg.o     (Infracfg helper, GPL)
+# Active unified targets. The authoritative obj-m list for the whole tree is
+# mediatek/Kbuild; emi/dramc/infracfg are declared there as
+# wave2/<mod>/<mod>.o, so this Makefile no longer repeats them.
+#   emi.o          (MemoryEmiCen module, wave2/emi/emi.o in Kbuild)
+#   dramc.o        (DRAM module, wave2/dramc/dramc.o in Kbuild)
+#   infracfg.o     (Infracfg helper, GPL, wave2/infracfg/infracfg.o in Kbuild)
+#   Vendor stub symbols live in port_618/stubs.c (ported as x6739_stubs.o by
+#   port_618/Kbuild); the former mediatek/x6739_stubs.c duplicate is removed.
 #   bootprof.o     (/proc/bootprof early boot profiling helper, GPL)
 #   nvmem_mtk-devinfo.o (/proc/mtk_devinfo EFUSE devinfo helper, GPL)
 #   mtk-socinfo.o      (/proc/mtk_socinfo SoC metadata helper, GPL)
@@ -76,9 +79,6 @@
 # as part of the unified mediatek tree.
 
 obj-m += mediatek.o
-obj-m += emi.o
-obj-m += dramc.o
-obj-m += infracfg.o
 obj-m += bootprof.o
 obj-m += nvmem_mtk-devinfo.o
 obj-m += mtk-socinfo.o

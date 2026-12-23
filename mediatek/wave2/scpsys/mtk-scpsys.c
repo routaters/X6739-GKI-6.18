@@ -8,6 +8,8 @@
 #include <linux/io.h>
 #include <linux/iopoll.h>
 #include <linux/mfd/syscon.h>
+#include <linux/mod_devicetable.h>
+#include <linux/module.h>
 #include <linux/of_device.h>
 #include <linux/platform_device.h>
 #include <linux/pm_domain.h>
@@ -1338,3 +1340,6 @@ static struct platform_driver scpsys_drv = {
 	},
 };
 builtin_platform_driver(scpsys_drv);
+
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("MediaTek SCPSYS power domain driver (deferred)");

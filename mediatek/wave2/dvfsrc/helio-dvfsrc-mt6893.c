@@ -11,6 +11,7 @@
  * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
  */
 
+#include <linux/module.h>
 #include <linux/platform_device.h>
 #ifdef CONFIG_MEDIATEK_DRAMC
 #include <dramc.h>
@@ -698,3 +699,5 @@ int get_cur_ddr_ratio(void)
 }
 EXPORT_SYMBOL(get_cur_ddr_ratio);
 
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("MediaTek MT6893 DVFSRC SoC glue (deferred)");

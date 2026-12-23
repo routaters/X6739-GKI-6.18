@@ -237,10 +237,13 @@ boolean, no `%llx` with `unsigned long` mismatch).
    arm64 is fine, but the value is `unsigned long` while `%llx` requires
    `unsigned long long` under -Wformat). Now cast to
    `(unsigned long long)`.
-5. Build wiring: `mediatek/x6739_stubs.c` is now committed (LF, UTF-8 no BOM,
-   copied from `port_618/stubs.c`) and added to `mediatek/Kbuild` as
-   `x6739_stubs.o` alongside `mediatek.o`, `wave2/emi/emi.o`,
-   `wave2/dramc/dramc.o`, `wave2/infracfg/infracfg.o`.
+5. Build wiring: the active vendor stub source is `port_618/stubs.c`
+   (LF, UTF-8 no BOM), built standalone as `x6739_stubs.o` by
+   `port_618/Kbuild`/`port_618/Makefile`. The former
+   `mediatek/x6739_stubs.c` copy was a functional duplicate of all 26
+   `EXPORT_SYMBOL_GPL` helpers and has been removed; it is not part of
+   `mediatek/Kbuild`, whose obj-m targets are `mediatek.o` plus the
+   `wave2/<mod>/<mod>.o` and `wave2/`/`wave3/` directory modules.
 
 ### Validation
 `python3 scripts/validate_modules.ps1` -> exit 0 (all obj-m targets present,
