@@ -64,5 +64,8 @@ enum met_src_index {
 	SRC_MD_EMI_LATENCY_IDX,
 	SRC_MAX
 };
+
+int get_cur_ddr_ratio(void);
+
 #endif /* __HELIO_DVFSRC_MT6893_H */
 

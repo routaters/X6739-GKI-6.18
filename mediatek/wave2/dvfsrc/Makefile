@@ -6,6 +6,6 @@
 #
 # Compat headers (compat/memory/mediatek/dramc.h, compat/mt-plat/mtk_devinfo.h)
 # are staged next to this module by CI and exposed through -Icompat.
-obj-m += dvfsrc.o
-dvfsrc-y := helio-dvfsrc-mt6893.o helio-dvfsrc-opp-mt6893.o helio-dvfsrc-ip-v2.o helio-dvfsrc-opp.o helio-dvfsrc-qos.o helio-dvfsrc-smc-control.o
+obj-m += mtk-dvfsrc.o
+mtk-dvfsrc-y := helio-dvfsrc-mt6893.o helio-dvfsrc-opp-mt6893.o helio-dvfsrc-ip-v2.o helio-dvfsrc-opp.o helio-dvfsrc-qos.o helio-dvfsrc-smc-control.o
 ccflags-y += -I$(srctree)/compat -I. -Iinclude

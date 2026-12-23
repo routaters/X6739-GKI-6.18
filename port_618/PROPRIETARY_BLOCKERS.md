@@ -46,7 +46,7 @@ Sesuai konvensi Device Tree specification, node tanpa properti `status` secara i
   - `reg`: `0x10228000` (size `0x4000`)
   - `status`: `(default enabled)`
   - `clocks`: `gce`, `gce-timer`
-  - `#mbox-cells`: `3` (ch, event, thread)
+  - `#mbox-cells`: `3` (thread_id, priority, flag/atomic)
 - **/soc/gce_mbox_sec@10228000** (GCE Secure Core 0)
   - `compatible`: `["mediatek,mailbox-gce-sec"]`
   - `reg`: `0x10228000` (size `0x4000`)
@@ -65,6 +65,12 @@ Sesuai konvensi Device Tree specification, node tanpa properti `status` secara i
   - `compatible`: `["mediatek,ktf-cmdq-test"]` / `["mediatek,cmdq-test"]`
   - `reg`: `none`
   - `status`: `(default enabled)`
+
+Catatan audit 6.18 (GCE/CMDQ):
+
+- `of_match_table` 6.18 tidak memuat `mediatek,mt6893-gce`, `mediatek,mt6885-gce`, maupun `mediatek,mailbox-gce-sec`.
+- Sentinel priority `0xffffffff` dan clock `gce-timer` tidak dikelola upstream.
+- `shift` dan `control_by_sw` MT6893 masih `unverified`.
 
 ### 1.3 CCCI / Modem / DPMAIF (`ccci_md_all`)
 - **/soc/dpmaif@10014000** (Data Packet Management Accelerator Interface)
