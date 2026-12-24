@@ -83,6 +83,7 @@ Verified live-DTB dump (PR #77, `x6739_main.dts`):
 - `/soc/mailbox@10318000` (`phandle 0x55`): `compatible = "mediatek,mt6885-gce"`, `reg = <0x0 0x10318000 0x0 0x4000>`, `interrupts = <0x0 0xcd 0x4 0x0>` (SPI 205), `#mbox-cells = <0x3>`, `#gce-event-cells = <0x1>`, `#gce-subsys-cells = <0x2>`, `clocks = <0x1d 0x3 0x1d 0x13>` (`gce`, `gce-timer`), `power-domains = <0xc 0xe>`, `cpr-not-support-cookie`, `default_tokens = <0x2bc02bd 0x2be02bf 0x2c002c6 0x2c702aa 0x2ad02b3>`, `mboxes = <0x55 0x5 0xffffffff 0x1>`.
 - `/soc/gce_mbox_m_sec@10318000` (`phandle 0xf2`): `compatible = "mediatek,mailbox-gce-sec"`, `reg = <0x0 0x10318000 0x0 0x4000>`, `#mbox-cells = <0x3>`, `clocks = <0x1d 0x3>` (`gce`), `mboxes = <0x55 0xf 0xffffffff 0x1>`.
 - `thread-count`, `mediatek,gce-client-reg`, and `shift`/`control_by_sw` are absent from the real DT. `#mbox-cells = <3>`, the `0xffffffff` priority sentinel, and `gce-timer` must be reconciled against Linux 6.18 `drivers/mailbox/mtk-cmdq-mailbox.c` before implementing any driver changes; still no stub replacement.
+- Step 2 reconciliation spec: `port_618/CMDQ_MT6893_RECONCILIATION.md` (verified vs unverified upstream 6.18 matrix, shim export surface, boundary table and gate checklist; no stub replacement).
 
 ### 1.3 CCCI / Modem / DPMAIF (`ccci_md_all`)
 - **/soc/dpmaif@10014000** (Data Packet Management Accelerator Interface)
