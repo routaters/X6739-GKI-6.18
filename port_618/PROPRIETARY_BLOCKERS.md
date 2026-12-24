@@ -39,6 +39,15 @@ Target DTB extracted and verified from binary `dts/dtb_flat_0_64.dtb` (FDT v17, 
   - `reg`: `none`
   - `status`: `(default enabled)`
 
+Verified live-DTB dump (`x6739_main.dts`, DT_TABLE `d7b7ab1e`, FDT offset `0x40`, 267,283 bytes, 1,177 nodes):
+- `/soc/mali@13000000` (`phandle 0x149`): `compatible = "mediatek,mali", "arm,mali-valhall"`, `reg = <0x0 0x13000000 0x0 0x4000>`, 5 level-high IRQs `"GPU","MMU","JOB","EVENT","PWR"` (`0x16a`..`0x16e` / SPI 362..366), `operating-points-v2 = <0x88>`, `#cooling-cells = <0x2>`, `ged-supply = <0x89>`.
+- `/soc/mali_dvfs_hint@13fbb000`: `compatible = "mediatek,mali_dvfs_hint", "syscon"`, `reg = <0x0 0x13fbb000 0x0 0x1000>`, `#clock-cells = <0x1>`.
+- `/soc/gpufreq` (`phandle 0x90`): `compatible = "mediatek,gpufreq"`, 6 reg regions (`0x1020e000`, `0x1021e000`, `0x10023000`, `0x10025000`, `0x1002b000`, `0x1002e000`, `0x1000` each), 11 clocks (`clk_mux`, `clk_main_parent`, `clk_sub_parent`, `subsys_mfg_cg`, `mtcmos_mfg_async`, `mtcmos_mfg`, `mtcmos_mfg_core0`, `core1_2`, `core3_4`, `core5_6`, `core7_8`), `nvmem-cells` (`efuse_segment_cell`, `efuse_pod19`), supplies (`gpufreq_wrapper-supply`, `_vgpu-supply`, `_vsram_gpu-supply`).
+- `/soc/gpufreq_wrapper` (`phandle 0x8d`): `gpufreq-version = <0x2>`, `dual-buck = <0x0>`.
+- `/soc/ged` (`phandle 0x89`): `gpufreq-supply = <0x90>`.
+- `/soc/gpueb@13c00000` (`phandle 0x1f2`): `gpueb-support = <0x0>`, `gpueb-logger-support = <0x0>`, `mbox_count = <0x1>`, `mbox_size = <0xa0>`, `slot_size = <0x4>`, 6 reg windows (`0x13c40000`/`0x22000`, `0x13c5fd80`/`0x280`, `0x13c62004`, `0x13c62074`, `0x13c62000`, `0x13c62078`), IRQ `mbox0` (`0x224` / SPI 548), 8 IPI channels (`IPI_ID_PLATFORM`, `GPUFREQ`, `SLEEP`, `TIMER`, `FHCTL`, `CCF`, `GPUMPU`, `FAST_DVFS`), `MEM_ID_LOG = 0x180000`.
+- Read-only ABI record; no stub replacement for `mali_kbase_mt6893`.
+
 ### 1.2 GCE / CMDQ Engine (`mtk_cmdq_drv_ext`)
 - **/soc/mailbox@10228000** (GCE / CMDQ Primary Core)
   - `compatible`: `["mediatek,mt6893-gce"]`
@@ -120,6 +129,15 @@ Verified live-DTB dump (PR #77, `x6739_main.dts`):
   - `reg`: `none`
   - `status`: `(default enabled)`
 
+Verified live-DTB dump (`x6739_main.dts`, DT_TABLE `d7b7ab1e`, FDT offset `0x40`, 267,283 bytes, 1,177 nodes):
+- `/soc/dpmaif@10014000` (`phandle 0x1a8`): `compatible = "mediatek,dpmaif"`, 4 reg windows (`0x10014000`, `0x1022d000`, `0x1022c000`, `0x1022e000`, `0x1000` each), IRQ `0xd1` (SPI 209, level-high), `dpmaif_ver = <0x2>`, `dpmaif_cap = <0x4>`, `net_spd_ver = <0x3>`, clocks `infra-dpmaif-clk` (`<0x1d 0x4e>`) & `infra-dpmaif-blk-clk` (`<0x1d 0x27>`), interconnect `icc-mdspd-bw` (`<0x3b 0x24 0x3b 0x0>`), `required-opps = <0x3c 0x3d>`.
+- `/soc/ccifdriver@10209000` (`phandle 0x1b2`): `compatible = "mediatek,ccci_ccif"`, 2 reg windows (`0x10209000`, `0x1020a000`, `0x1000` each), `mediatek,sram_size = <0x200>`, IRQs `0xc2`, `0xc3` (SPI 194, 195), 6 clocks (`infra-ccif-ap`, `infra-ccif-md`, `infra-ccif1-ap`, `infra-ccif1-md`, `infra-ccif4-md`, `infra-ccif5-md`), `ccif-pericfg = <0x4c>`.
+- `/soc/md_ccif4@1024d000`: `compatible = "mediatek,md_ccif4"`, `reg = <0x0 0x1024d000 0x0 0x1000>`.
+- `/soc/ccci_scp@1023c000` (`phandle 0x1b5`): `compatible = "mediatek,ccci_md_scp"`, 2 reg windows (`0x1023c000`, `0x1023d000`, `0x1000` each), clocks `infra-ccif2-ap`, `infra-ccif2-md`.
+- `/soc/md_auxadc` (`phandle 0x1b3`): `io-channels = <0x32 0x2>`, `io-channel-names = "md-channel", "md-battery"`.
+- `/soc/md_ccci_rtc` (`phandle 0x1b4`): `nvmem-cells = <0x52>`, `nvmem-cell-names = "external-32k"`.
+- Read-only ABI record; no stub replacement for `ccci_md_all`.
+
 ### 1.4 TEE / Trustonic MobiCore (`mcDrvModule`) & Trusty/MTEE
 - **/soc/mobicore** (Trustonic MobiCore Kernel Driver Node)
   - `compatible`: `["trustonic,mobicore"]`
@@ -149,6 +167,13 @@ Verified live-DTB dump (PR #77, `x6739_main.dts`):
 - **/trusty/trusty-irq**, **/trusty/trusty-virtio**, **/trusty/trusty-gz-log**
   - `compatible`: `["android,trusty-irq-v1"]`, `["android,trusty-virtio-v1"]`, `["android,trusty-gz-log-v1"]`
   - `status`: `(default enabled)`
+
+Verified live-DTB dump (`x6739_main.dts`, DT_TABLE `d7b7ab1e`, FDT offset `0x40`, 267,283 bytes, 1,177 nodes):
+- `/soc/mobicore` (`phandle 0x1bc`): `compatible = "trustonic,mobicore"`, edge-rising IRQ `0x1f8` (SPI 504, trigger `0x1`), `trustonic,real-drv = <0x1>`.
+- `/soc/tee_sanity`: `compatible = "mediatek,tee_sanity"`, edge-rising IRQ `0x1f9` (SPI 505, trigger `0x1`).
+- `/soc/mtee_svp` (`phandle 0x1fa`): vendor typo `compatible = "medaitek,svp"`, children `MTEE` (`mediatek,mtk_svp_on_mtee_support`) and `SecureVideoPath` (`mediatek,mtk_sec_video_path_support`).
+- `/trusty`: `compatible = "android,trusty-smc-v1"`, `tee-id = <0x0>`, `tee-name = "trusty"`, children `mtee` (`mediatek,trusty-mtee-v1`), `gz-main` (`mediatek,trusty-gz`), `trusty-irq` (`android,trusty-irq-v1`), `trusty-virtio` (`android,trusty-virtio-v1`), `trusty-gz-log` (`android,trusty-gz-log-v1`).
+- Read-only ABI record; no stub replacement for `mcDrvModule`.
 
 ---
 
