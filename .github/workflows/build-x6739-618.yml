@@ -109,6 +109,9 @@ jobs:
       - name: Decompile DTB
         run: dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb
 
+      - name: Check GCE/CMDQ DT ABI
+        run: python3 scripts/check_gce_dt_abi.py dtb_flat_0_64.dts
+
       - name: Upload DTS artifact
         uses: actions/upload-artifact@v7
         with:

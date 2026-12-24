@@ -74,6 +74,15 @@ Target DTB extracted and verified from binary `dts/dtb_flat_0_64.dtb` (FDT v17, 
 - Run `python3 scripts/check_gce_dt_abi.py <decompiled.dts>` after the `decompile-dtb` CI job (`dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb`), or `python3 scripts/check_gce_dt_abi.py --self-test` offline.
 - Reports PASS/WARN/GAP for the four GCE nodes, three vendor compatibles, `gce-timer`, `0xffffffff` priority sentinel, `thread-count`, `gce-subsys`/`mediatek,gce-client-reg`, and `shift`/`control_by_sw`, plus the documented 6.18 `mtk-cmdq-mailbox` `of_match_table` gaps. Exit 0 by default; `--strict` exits 1 on any GAP.
 - Read-only validation only; no stub replacement for `mtk_cmdq_drv_ext` is introduced.
+- The `decompile-dtb` CI job in `.github/workflows/build-x6739-618.yml` runs `python3 scripts/check_gce_dt_abi.py dtb_flat_0_64.dts` non-strictly (exit 0 on warnings/gaps).
+
+Verified live-DTB dump (PR #77, `x6739_main.dts`):
+- DT_TABLE `d7b7ab1e`, FDT offset `0x40`, 267,283 bytes, 1,177 nodes; `check_gce_dt_abi.py` result: 11 pass, 4 warn, 3 gap.
+- `/soc/mailbox@10228000` (`phandle 0x54`): `compatible = "mediatek,mt6893-gce"`, `reg = <0x0 0x10228000 0x0 0x4000>`, `interrupts = <0x0 0xcb 0x4 0x0>` (SPI 203), `#mbox-cells = <0x3>`, `#gce-event-cells = <0x1>`, `#gce-subsys-cells = <0x2>`, `clocks = <0x1d 0x2 0x1d 0x13>` (`gce`, `gce-timer`), `power-domains = <0xc 0xf>`, `cpr-not-support-cookie`, `notifier-init`, `default_tokens = <0x2bc02bd 0x2be02bf 0x2c002c6 0x2c702aa 0x2ad02b3>`, `mboxes = <0x54 0x15 0xffffffff 0x1>`.
+- `/soc/gce_mbox_sec@10228000` (`phandle 0xaf`): `compatible = "mediatek,mailbox-gce-sec"`, `reg = <0x0 0x10228000 0x0 0x4000>`, `#mbox-cells = <0x3>`, `clocks = <0x1d 0x2>` (`gce`), `mboxes = <0x54 0xf 0xffffffff 0x1>`.
+- `/soc/mailbox@10318000` (`phandle 0x55`): `compatible = "mediatek,mt6885-gce"`, `reg = <0x0 0x10318000 0x0 0x4000>`, `interrupts = <0x0 0xcd 0x4 0x0>` (SPI 205), `#mbox-cells = <0x3>`, `#gce-event-cells = <0x1>`, `#gce-subsys-cells = <0x2>`, `clocks = <0x1d 0x3 0x1d 0x13>` (`gce`, `gce-timer`), `power-domains = <0xc 0xe>`, `cpr-not-support-cookie`, `default_tokens = <0x2bc02bd 0x2be02bf 0x2c002c6 0x2c702aa 0x2ad02b3>`, `mboxes = <0x55 0x5 0xffffffff 0x1>`.
+- `/soc/gce_mbox_m_sec@10318000` (`phandle 0xf2`): `compatible = "mediatek,mailbox-gce-sec"`, `reg = <0x0 0x10318000 0x0 0x4000>`, `#mbox-cells = <0x3>`, `clocks = <0x1d 0x3>` (`gce`), `mboxes = <0x55 0xf 0xffffffff 0x1>`.
+- `thread-count`, `mediatek,gce-client-reg`, and `shift`/`control_by_sw` are absent from the real DT. `#mbox-cells = <3>`, the `0xffffffff` priority sentinel, and `gce-timer` must be reconciled against Linux 6.18 `drivers/mailbox/mtk-cmdq-mailbox.c` before implementing any driver changes; still no stub replacement.
 
 ### 1.3 CCCI / Modem / DPMAIF (`ccci_md_all`)
 - **/soc/dpmaif@10014000** (Data Packet Management Accelerator Interface)
