@@ -70,6 +70,11 @@ Target DTB extracted and verified from binary `dts/dtb_flat_0_64.dtb` (FDT v17, 
 - Sentinel priority `0xffffffff` and clock `gce-timer` are not managed upstream.
 - `shift` and `control_by_sw` MT6893 remain `unverified`.
 
+6.18 DT ABI check (PR #76, step 1):
+- Run `python3 scripts/check_gce_dt_abi.py <decompiled.dts>` after the `decompile-dtb` CI job (`dtc -I dtb -O dts -o dtb_flat_0_64.dts dts/dtb_flat_0_64.dtb`), or `python3 scripts/check_gce_dt_abi.py --self-test` offline.
+- Reports PASS/WARN/GAP for the four GCE nodes, three vendor compatibles, `gce-timer`, `0xffffffff` priority sentinel, `thread-count`, `gce-subsys`/`mediatek,gce-client-reg`, and `shift`/`control_by_sw`, plus the documented 6.18 `mtk-cmdq-mailbox` `of_match_table` gaps. Exit 0 by default; `--strict` exits 1 on any GAP.
+- Read-only validation only; no stub replacement for `mtk_cmdq_drv_ext` is introduced.
+
 ### 1.3 CCCI / Modem / DPMAIF (`ccci_md_all`)
 - **/soc/dpmaif@10014000** (Data Packet Management Accelerator Interface)
   - `compatible`: `["mediatek,dpmaif"]`
